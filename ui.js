@@ -1,9 +1,11 @@
-import {choose,flash,install} from './radio.js';
+import {occupied,setActivity} from './activity.js';
+import {choose,flash,install,knownRuntimePorts,waitForRuntime} from './radio.js';
+import {encodeBundle,decodeBundle,MAX_BUNDLE} from './bundle.js';
 const $=id=>document.getElementById(id);
 const catalog=await fetch('./catalogue.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('目录加载失败');return r.json();});
 const byId=new Map(catalog.apps.map(a=>[a.id,a]));
 const selected=new Set(catalog.defaultApps), opts=new Set();
-let busy=false, flashedHash=null;
+let pending=null, imported=null;
 const deps=()=>{
   const ids=new Set(selected);
   for(const id of ids)for(const dep of byId.get(id).deps||[])ids.add(dep);
@@ -16,6 +18,7 @@ const features=()=>{
 };
 function report(text,value){$('progress').textContent=text;$('work').hidden=value===undefined;if(value!==undefined)$('work').value=value;}
 function render(){
+  const busy=occupied();
   const ids=deps(), flags=features(), variant=catalog.variants[flags.join(',')];
   $('features').replaceChildren(...Object.entries(catalog.features).map(([id,title])=>{
     const el=document.createElement('label');el.className='feature';const box=document.createElement('input');box.type='checkbox';box.checked=flags.includes(id);box.disabled=busy||(id==='beam'&&ids.some(i=>byId.get(i).beam));
@@ -36,7 +39,8 @@ function render(){
   const error=ids.length>45?'所选应用超过 45 个通用槽。':!variant?'扫描进度条与 Beam 组合超过主固件容量，请取消其中一项。':'';
   $('size').textContent=variant?'主固件 '+variant.bytes.toLocaleString()+' B / 120 KiB':'主固件超出容量';
   $('alert').textContent=error;
-  for(const k of ['download','flash','install'])$(k).disabled=busy||!!error;
+  for(const k of ['download','downloadBundle','flash'])$(k).disabled=busy||!!error;
+  $('importBundle').disabled=busy;
   $('reset').disabled=busy;
   const url=new URL('https://github.com/iittu/TonTo/issues/new');
   url.searchParams.set('title','[TonTo build] UV-K10 Pro');
@@ -55,33 +59,124 @@ async function appFiles(){
   const list=[{...catalog.font,file:'K10Font.app',font:true},...deps().map(id=>byId.get(id))];
   return Promise.all(list.map(async x=>({...x,data:await file(x)})));
 }
-async function task(fn){if(busy)return;busy=true;render();try{await fn();}catch(e){report(e.name==='NotFoundError'?'已取消选择端口':String(e.message||e));}finally{busy=false;render();}}
-$('download').onclick=()=>task(async()=>{
+async function prepare(){
+  const current=selection();
+  if(imported&&JSON.stringify(imported.selection)===JSON.stringify(current))return imported;
+  const [main,components]=await Promise.all([file(catalog.variants[current.features.join(',')]),appFiles()]);
+  return {selection:current,main,components};
+}
+function saveFile(name,data,type){
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const link=document.createElement('a');link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+document.addEventListener('studio-activity',render);
+async function task(label,fn){if(occupied())return;setActivity(label);try{await fn();}catch(e){report(e.name==='NotFoundError'?'已取消选择端口':String(e.message||e));}finally{setActivity(null);}}
+$('downloadBundle').onclick=()=>task('准备整包 BIN',async()=>{
   report('校验主固件、字库与所选 App…',0);
-  const archive={},e=new TextEncoder(),selectionInfo=selection(),main=catalog.variants[features().join(',')];
-  archive['f4hwn.k10.bin']=await file(main);
-  for(const item of await appFiles())archive[(item.font?'':'apps/')+item.file]=item.data;
+  const prepared=await prepare();
+  const data=encodeBundle(prepared.selection,prepared.main,prepared.components),digest=await hash(data);
+  saveFile('TonTo-K10-Pro-'+digest.slice(0,12)+'.tonto.bin',data,'application/octet-stream');
+  report('整包 BIN 已生成 · SHA-256 '+digest,1);
+});
+$('importBundle').onchange=()=>task('校验整包 BIN',async()=>{
+  const input=$('importBundle'),bundle=input.files[0];input.value='';
+  if(!bundle)return;
+  if(bundle.size>MAX_BUNDLE)throw Error('整包 BIN 超出 K10 容量。');
+  imported=await decodeBundle(await bundle.arrayBuffer(),catalog);
+  selected.clear();imported.selection.apps.forEach(id=>selected.add(id));
+  opts.clear();imported.selection.features.forEach(id=>opts.add(id));
+  report('已载入并校验整包 · '+selected.size+' 个 App。可以开始刷写。',1);
+});
+$('download').onclick=()=>task('正在打包',async()=>{
+  report('校验主固件、字库与所选 App…',0);
+  const prepared=await prepare(),archive={}, e=new TextEncoder();
+  archive['f4hwn.k10.bin']=prepared.main;
+  for(const item of prepared.components)archive[(item.font?'':'apps/')+item.file]=item.data;
   for(const [name,item] of Object.entries(catalog.licenses))archive['licenses/'+name]=await file(item);
-  archive['selection.json']=e.encode(JSON.stringify(selectionInfo,null,2)+'\n');
+  archive['selection.json']=e.encode(JSON.stringify(prepared.selection,null,2)+'\n');
   const sums=[];for(const [name,data] of Object.entries(archive))sums.push(await hash(data)+'  '+name);
   archive['SHA256SUMS.txt']=e.encode(sums.join('\n')+'\n');
-  const zip=fflate.zipSync(archive,{level:6,mtime:new Date(2000,0,1)}),url=URL.createObjectURL(new Blob([zip],{type:'application/zip'}));
-  const a=document.createElement('a');a.href=url;a.download='TonTo-K10-Pro-'+(await hash(zip)).slice(0,12)+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  report('ZIP 已生成 · SHA-256 '+await hash(zip),1);
+  const zip=fflate.zipSync(archive,{level:6,mtime:new Date(2000,0,1)}),digest=await hash(zip);
+  saveFile('TonTo-K10-Pro-'+digest.slice(0,12)+'.zip',zip,'application/zip');
+  report('ZIP 已生成 · SHA-256 '+digest,1);
 });
-$('flash').onclick=()=>$('confirm').showModal();
-$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='flash')task(async()=>{
-  const port=await choose(1);report('验证所选固件…',0);
-  const image=catalog.variants[features().join(',')];
-  await appFiles();
-  await flash(port,await file(image),report);
-  flashedHash=image.sha256;
-  report('主固件各页已确认。正常开机后，点击安装所选 App 和字库。',1);
-});});
-$('install').onclick=()=>task(async()=>{
-  if(deps().some(i=>byId.get(i).beam)&&flashedHash!==catalog.variants[features().join(',')].sha256)throw Error('本组合依赖 Beam 接口，请先从本页写入所选主固件，再连接同一台 K10。');
-  const port=await choose(65535);report('验证字库及应用…',0);await install(port,await appFiles(),report);
+function stage(current){
+  for(const [index,step] of [...$('flashSteps').children].entries()){
+    step.classList.toggle('finished',index<current);
+    if(index===current)step.setAttribute('aria-current','step');
+    else step.removeAttribute('aria-current');
+  }
+}
+function release(){
+  pending=null;
+  $('reconnect').hidden=true;
+  setActivity(null);
+}
+function waitForPermission(message){
+  setActivity('等待正常模式 USB');
+  report(message,0.58);
+  $('reconnect').hidden=false;
+  $('authorizeRuntime').focus();
+}
+async function finishInstall(port){
+  $('reconnect').hidden=true;
+  stage(2);
+  setActivity('安装并校验 App');
+  report('校验正常模式握手，检查所有目标槽位…',0.58);
+  try{
+    await install(port,pending,(message,value)=>report(message,0.58+0.42*value));
+    stage(3);
+    report('刷写完成。主固件页已确认，中文字库及 '+(pending.length-1)+' 个所选 App 读回一致。',1);
+    release();
+  }catch(e){
+    stage(1);
+    waitForPermission('App 安装尚未完成 · '+e.message+'。可连接同一台 K10 从 App 阶段继续。');
+  }
+}
+$('authorizeRuntime').onclick=async()=>{
+  if(!pending||$('authorizeRuntime').disabled)return;
+  $('authorizeRuntime').disabled=$('cancelInstall').disabled=true;
+  try{await finishInstall(await choose(65535));}
+  catch(e){waitForPermission(e.name==='NotFoundError'?'已取消端口授权。选好的组合还在，可继续连接。':e.message);}
+  finally{$('authorizeRuntime').disabled=$('cancelInstall').disabled=false;}
+};
+$('cancelInstall').onclick=()=>{
+  if(!pending)return;
+  report('已结束本次流程。主固件已写入，字库与所选 App 尚未全部确认。',0.58);
+  release();
+};
+addEventListener('beforeunload',event=>{
+  if(pending){event.preventDefault();event.returnValue='';}
 });
+$('flash').onclick=()=>{
+  $('confirm').returnValue='';
+  $('confirm').showModal();
+};
+$('startFlash').onclick=async event=>{
+  event.preventDefault();
+  if(occupied())return;
+  $('confirm').close();
+  setActivity('准备整包刷写');
+  stage(0);
+  try{
+    const port=await choose(1);
+    report('正在核验主固件、字库和全部所选 App…',0);
+    const alreadyConnected=await knownRuntimePorts().catch(()=>null);
+    const prepared=await prepare();
+    await flash(port,prepared.main,(message,value)=>report(message,0.58*value));
+    pending=prepared.components;
+    stage(1);
+    setActivity('等待重启');
+    report('主固件已写入。保持 USB 连接，等待设备进入正常模式。若仍停在 DFU，请正常关机开机。',0.58);
+    const ready=alreadyConnected?.length===0?await waitForRuntime().catch(()=>null):null;
+    if(ready)await finishInstall(ready);
+    else waitForPermission('请正常开机并授权同一台 K10。网页会接着安装字库和所选 App。');
+  }catch(e){
+    report(e.name==='NotFoundError'?'已取消选择端口。':e.message);
+    release();
+  }
+};
 $('reset').onclick=()=>{selected.clear();catalog.defaultApps.forEach(id=>selected.add(id));opts.clear();render();};
 for(const k of ['search','category','source'])$(k).oninput=render;
 render();

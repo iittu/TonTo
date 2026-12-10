@@ -50,14 +50,30 @@ class Link {
 }
 export async function choose(pid){
   check(navigator.serial,'请用支持 Web Serial 的桌面 Chrome 或 Edge 打开');
-  return navigator.serial.requestPort({filters:[{usbVendorId:0x36b7,usbProductId:pid}]});
+  return navigator.serial.requestPort({filters:(Array.isArray(pid)?pid:[pid]).map(usbProductId=>({usbVendorId:0x36b7,usbProductId}))});
 }
-async function withPort(port,pid,work){
+export async function knownRuntimePorts(serial=navigator.serial){
+  return (await serial.getPorts()).filter(port=>{
+    const info=port.getInfo();
+    return info.usbVendorId===0x36b7&&info.usbProductId===65535;
+  });
+}
+export async function waitForRuntime(serial=navigator.serial,timeout=12000){
+  const deadline=Date.now()+timeout;
+  while(Date.now()<deadline){
+    const ports=await knownRuntimePorts(serial);
+    if(ports.length>1)return null;
+    if(ports.length===1)return ports[0];
+    await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  return null;
+}
+export async function withPort(port,pid,work,signals=true){
   const info=port.getInfo();
   check(info.usbVendorId===0x36b7&&info.usbProductId===pid,'USB 模式不匹配');
   await port.open({baudRate:38400});
   let link;
-  try{await port.setSignals({dataTerminalReady:true,requestToSend:true});link=new Link(port);return await work(link);}
+  try{await port.setSignals({dataTerminalReady:signals,requestToSend:signals});link=new Link(port);return await work(link);}
   finally{if(link)await link.close().catch(()=>{});else await port.close().catch(()=>{});}
 }
 export async function flash(port,image,progress){
