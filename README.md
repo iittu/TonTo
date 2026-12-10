@@ -2,6 +2,8 @@
 
 [中文](#中文) · [English](#english) · [v1.0.0 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.0)
 
+**[下载 v1.0.0 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo/releases/download/v1.0.0/TonTo-v1.0.0-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo/releases/download/v1.0.0/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo/releases/tag/v1.0.0)
+
 ## 中文
 
 **通透（TonTo）** 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社区固件。它以 **F4HWN Fusion v7.0.0** 为基础，沿用 f0c 的 K10 板级移植，将 F4 的双 VFO、分类菜单和 App 界面适配到 K10 的实体键盘、GPS、Si4732 收音芯片和 RGB 背光。TonTo 独立计版。开机版本栏和 SystemInfo 显示 TonTo 的版本，串口握手沿用 F4HWN v7.0.0 以兼容已有工具。
