@@ -26,7 +26,7 @@
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
-网页提供完整基础固件、可选主固件功能和独立 App。勾选后会检查依赖、主固件容量与 45 个通用槽的上限。常用组合即时生成 ZIP，也可以提交 GitHub Issue，由私有 Actions 队列重新编译。选择“连接 DFU 并刷写”后，正常开机再连接一次安装字库和应用。
+网页提供完整基础固件、可选主固件功能和独立 App。勾选后点「刷写所选组合」，网页写入主固件，并在重启后接续安装字库和 App。若浏览器要求给正常模式端口授权，选同一台机器即可继续。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
 
 ### 首次安装
 
@@ -57,7 +57,7 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
 
-The web selector checks dependencies, firmware size and the 45 general-purpose app slots. Download a verified ZIP immediately from cached components or submit a GitHub Issue for a fresh native build. Flash the selected main image in DFU, then reconnect in normal mode to install the font and apps with slot readback.
+The web selector checks dependencies, firmware size and the 45 general-purpose app slots. Select your options and start one installation. The web tool flashes the DFU image and continues with the font and apps after your radio reboots. Authorize the normal-mode port if prompted. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
 
 ### First installation
 
