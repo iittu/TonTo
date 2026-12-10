@@ -4,7 +4,7 @@ set -euo pipefail
 
 APP="$(basename "$PWD")"
 APP_NAME="HF Receiver"
-APP_VER="1.0"
+APP_VER="1.3.2-k10"
 APP_API_MIN=4
 APP_VMA=${APP_VMA:-0x20000280}
 OUT="${APP_NAME// /}"
