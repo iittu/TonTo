@@ -1,30 +1,131 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172624"><title>通透 · K10 Pro 设备工作台</title><link rel="stylesheet" href="./style.css"></head><body>
-<div class="shell"><header class="rail"><a class="brand" href="#backup"><i aria-hidden="true">T</i><span>通透<strong>TonTo Studio</strong></span></a>
-<nav aria-label="工作区"><a href="#backup" data-panel="backup"><span aria-hidden="true">▤</span>备份与校准</a><a href="#firmware" data-panel="firmware"><span aria-hidden="true">▦</span>配置与刷写</a></nav>
-<div class="rail-links"><a href="https://github.com/iittu/TonTo/releases/tag/v1.0.0">正式版下载 ↗</a><a href="https://github.com/iittu/TonTo/blob/main/docs/operations.md">操作手册 ↗</a><a href="https://github.com/iittu/TonTo">固件源码 ↗</a></div></header>
-<main><div class="topline"><span>设备工作台 <b>/</b> UV-K10 Pro</span><span class="status" id="connection">串口空闲</span></div>
-<section class="hero"><div><span class="model">QUANSHENG</span><h1>UV-K10 Pro</h1><p>通透固件 <strong>v1.0.0</strong> <em>／</em> F4HWN v7</p></div>
-<figure><div class="lcd"><canvas id="lcd" width="128" height="64" aria-label="通透固件 LCD 界面预览"></canvas></div><figcaption><label for="screen">固件预览</label><select id="screen"><option value="main-zh">主界面</option><option value="SWRadio">短波接收</option><option value="SystemInfo">系统信息</option></select></figcaption></figure></section>
-<section id="backup-panel"><div class="heading"><h2>备份与校准</h2><span class="mode">正常开机 · USB-C</span></div>
-<div class="backup-layout"><div class="card"><h3>读取本机数据</h3><p class="muted">对讲机停在主界面后，用数据线直连电脑。</p>
-<fieldset class="methods"><legend>备份范围</legend><label><input type="radio" name="method" value="calibration" checked><span><b>出厂校准</b><small>独立读取两遍，核对电池、静噪、功率及晶振所在的校准扇区。</small></span><code>4 KiB</code></label>
-<label><input type="radio" name="method" value="full"><span><b>片外 Flash 可读区</b><small>511 个扇区读两遍，逐扇区比对，再单独读取校准区。</small></span><code>511 扇区</code></label></fieldset>
-<div class="buttons"><button id="readBackup" class="primary">连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
-<div id="readStatus" role="status">备份文件可下载至本地，数据只在此浏览器处理。</div><progress id="readProgress" max="1" value="0" hidden></progress>
-<div id="readResult" hidden><h4 id="verdict"></h4><dl id="details"></dl><div class="buttons"><button id="saveBin">下载校准 BIN</button><button id="saveZip">下载备份 ZIP</button></div></div></div>
-<div class="side-stack"><section class="card map"><h3>备份地址</h3><div><span>校准扇区</span><code>020000 – 020FFF</code></div><div><span>片外可读区</span><code>000000 – 1FEFFF</code></div><details><summary>查看未读取区域</summary><p id="uncovered"></p></details></section>
-<section class="card"><h3>核验已有备份</h3><p class="muted">打开以前保存的校准 BIN 或 511 扇区镜像。可同时选择两个文件，比对其中的校准数据。</p>
-<label class="pick">选择本地文件<input id="inspect" type="file" accept=".bin,application/octet-stream" multiple></label><div id="inspectResult" class="fileinfo" role="status"></div></section></div></div></section>
-<section id="firmware-panel" hidden><div class="heading"><h2>配置与刷写</h2><span class="mode">UV-K10 Pro</span></div><div class="layout"><div><section><h2>主固件选项</h2><div id="features" class="features"></div></section>
-<section id="apps"><div class="section-head"><h2>应用目录</h2><button class="plain" id="reset">恢复默认组合</button></div><div class="filters"><input type="search" id="search" placeholder="搜索应用名称" aria-label="搜索应用名称"><select id="category" aria-label="分类"><option value="">全部分类</option><option value="radio">无线电</option><option value="tools">工具</option><option value="games">游戏</option><option value="demos">演示</option></select><select id="source" aria-label="来源"><option value="">全部来源</option><option value="community">社区</option><option>F4HWN / TonTo</option></select></div><p id="count" class="note"></p><div id="choices"></div></section></div>
-<aside><h2>我的固件包</h2><div class="metric"><b id="slots">—</b><span>/ 45 个 App 槽</span></div><progress id="space" max="45" value="0"></progress><p id="size"></p><p class="note">字库使用第 45 号槽。保留机器上其他已安装的 App。</p><div id="alert" role="status"></div>
-<button class="primary" id="flash" disabled>刷写所选组合</button>
-<ol id="flashSteps" class="steps"><li>写入主固件</li><li>设备重启</li><li>安装并校验 App</li></ol>
-<div id="progress" aria-live="polite"></div><progress id="work" value="0" max="1" hidden></progress>
-<div id="reconnect" hidden><button class="secondary" id="authorizeRuntime">授权重启后的端口</button><button class="plain" id="cancelInstall">结束刷写流程</button></div>
-<details><summary>保存或载入组合</summary><button id="downloadBundle" disabled>下载整包 BIN</button><label class="pick">载入整包 BIN<input id="importBundle" type="file" accept=".bin" disabled></label><button class="plain" id="download" disabled>下载 ZIP 与校验清单</button><p>整包 BIN 由通透工作台读取，包含主固件、中文字库和所选 App。</p></details>
-<details><summary>构建来源与重新编译</summary><p>GitHub Actions 按源码编译可用组合。命中缓存时浏览器逐文件核对 SHA-256，然后组装你的 ZIP。</p><a id="fresh" target="_blank" rel="noopener">向 GitHub 提交重新编译请求 ↗</a><p>提交后保留 Issue 编号。队列每半小时检查一次，完成后可在此取包。</p><input type="number" min="1" step="1" id="issue" placeholder="Issue 编号" aria-label="Issue 编号"><button type="button" id="result">查询云端编译结果</button><div id="resultBox" aria-live="polite"></div></details>
-</aside></div>
-</section><footer><span>通透 · TonTo</span><a href="https://github.com/iittu/TonTo/blob/main/docs/k10-apps.md">App 适配记录 ↗</a><a href="https://github.com/iittu/TonTo/releases/tag/v1.0.0">正式版下载 ↗</a></footer></main></div>
-<dialog id="confirm"><h2>刷写 K10 Pro 所选组合</h2><p>在刷写前保存本机校准。关机，按住 PTT 开机进入 DFU，再选择 USB 设备。</p><p>主固件写完后，网页接续安装中文字库和所选 App。浏览器可能会要求给正常开机后的端口授权。安装完成前请保持页面和 USB 连接。</p><form method="dialog"><button value="cancel">返回</button><button id="startFlash" class="primary">选择设备并开始</button></form></dialog>
-<script src="./vendor/fflate.js"></script><script type="module" src="./studio.js"></script><script type="module" src="./ui.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f8">
+  <title>通透 · K10 Pro 设备工作台</title>
+  <link rel="stylesheet" href="./ui/41dd3c814a8d6191/style.css">
+</head>
+<body>
+<header class="toolbar">
+  <button id="menuToggle" class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="toolNav" aria-expanded="false"><span aria-hidden="true"></span></button>
+  <a class="brand" href="#firmware"><span class="brand-mark" aria-hidden="true">T</span><span>通透<small>TonTo Studio</small></span></a>
+  <span class="toolbar-title" id="toolbarTitle">固件与刷写</span>
+  <span class="status" id="connection" role="status">串口空闲</span>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="toolNav" aria-label="设备工具">
+    <div class="device-label"><span>UV-K10 Pro</span><small>TonTo · F4HWN v7</small></div>
+    <a href="#firmware" data-panel="firmware">固件与刷写</a>
+    <a href="#apps" data-panel="apps">应用目录</a>
+    <a href="#backup" data-panel="backup">备份与校准</a>
+    <div class="sidebar-bottom">
+      <a href="https://github.com/iittu/TonTo/releases/tag/v1.0.0">正式版下载 ↗</a>
+      <a href="https://github.com/iittu/TonTo/blob/main/docs/operations.md">操作手册 ↗</a>
+      <a href="https://github.com/iittu/TonTo">固件源码 ↗</a>
+    </div>
+  </nav>
+  <main id="main">
+    <div class="page-heading">
+      <div><p class="model">UV-K10 PRO</p><h1 id="pageTitle" tabindex="-1">固件与刷写</h1></div>
+      <span class="badge" id="pageMode">DFU · USB</span>
+    </div>
+    <p id="serialHelp" class="notice" hidden>当前浏览器无法打开串口。仍可配置固件和验证文件，连接设备时请使用支持 Web Serial 的浏览器。</p>
+    <section id="firmware-panel" class="workspace" aria-label="固件与应用">
+      <div class="card-stack">
+        <section id="firmware-view" class="card-stack">
+          <section class="card">
+            <div class="section-heading"><h2>固件配置</h2><span class="muted">通透 v1.0.0</span></div>
+            <h3 id="featureHeading">高级功能</h3>
+            <div id="features" class="features" aria-labelledby="featureHeading"></div>
+            <div class="configuration-link"><div><b>随固件安装的应用</b><p class="muted" id="selectedSummary"></p></div><a href="#apps" class="button">选择 App →</a></div>
+          </section>
+          <section class="card">
+            <h2>载入已有组合</h2>
+            <div class="file-row"><span id="bundleName">选择通透工作台生成的整包 BIN</span><label class="pick">选择文件<input id="importBundle" type="file" accept=".bin" aria-label="载入已有整包 BIN" disabled></label></div>
+            <details>
+              <summary>云端重新编译</summary>
+              <p>使用当前选项提交 GitHub 编译请求，完成后输入 Issue 编号查询下载。</p>
+              <a id="fresh" target="_blank" rel="noopener">提交编译请求 ↗</a>
+              <div class="inline-form"><input type="number" min="1" step="1" id="issue" placeholder="Issue 编号" aria-label="Issue 编号"><button id="result" type="button">查询</button></div>
+              <div id="resultBox" role="status"></div>
+            </details>
+          </section>
+        </section>
+        <section class="card" id="apps-view" hidden>
+          <div class="section-heading"><h2>选择应用</h2><button class="text-button" id="reset">恢复默认组合</button></div>
+          <button class="text-button app-review" type="button" id="reviewPackage">查看安装组合 ↓</button>
+          <div class="segments" aria-label="应用列表"><button id="allApps" type="button" aria-pressed="true">全部</button><button id="chosenApps" type="button" aria-pressed="false">已选 <span id="chosenCount">0</span></button></div>
+          <div class="filters">
+            <input type="search" id="search" placeholder="搜索名称或 ID" aria-label="搜索应用名称">
+            <select id="category" aria-label="分类"><option value="">全部分类</option><option value="radio">无线电</option><option value="tools">工具</option><option value="games">游戏</option><option value="demos">演示</option></select>
+            <select id="source" aria-label="来源"><option value="">全部来源</option><option value="community">社区</option><option>F4HWN / TonTo</option></select>
+          </div>
+          <div id="choices" class="choices"></div>
+          <div class="pagination"><p id="count" class="muted" role="status"></p><div><button id="previousApps" type="button" aria-label="上一页应用">上一页</button><button id="nextApps" type="button" aria-label="下一页应用">下一页</button></div></div>
+        </section>
+      </div>
+      <section class="card config-summary" aria-labelledby="packageHeading">
+        <div class="section-heading"><h2 id="packageHeading" tabindex="-1">安装组合</h2><span class="badge">中文字库</span></div>
+        <div class="capacity"><span>已选 App</span><b><span id="slots">—</span> / 45</b></div>
+        <progress id="space" max="45" value="0" aria-label="应用槽容量"></progress>
+        <p id="size" class="muted">正在读取固件目录…</p>
+        <button id="retryCatalogue" type="button" hidden>重新加载目录</button>
+        <p id="alert" role="status" class="message" hidden></p>
+        <button class="primary" id="flash" disabled>刷写所选组合</button>
+        <ol id="flashSteps" class="steps" aria-label="刷写阶段">
+          <li><b>1</b> 写主固件</li><li><b>2</b> 设备重启</li><li><b>3</b> 安装 App</li>
+        </ol>
+        <div id="progress" role="status"></div><progress id="work" value="0" max="1" aria-label="刷写进度" hidden></progress>
+        <div id="reconnect" hidden><button class="secondary" id="authorizeRuntime">授权重启后的端口</button><button class="text-button" id="cancelInstall">结束刷写流程</button></div>
+        <div class="downloads"><button id="downloadBundle" disabled>下载整包 BIN</button><button id="download" disabled>下载 ZIP</button></div>
+      </section>
+    </section>
+    <section id="backup-panel" class="workspace" aria-label="备份与校准" hidden>
+      <section class="card">
+        <h2>出厂数据</h2>
+        <div class="segments" aria-label="备份操作"><button id="readTab" type="button" aria-controls="backup-read" aria-pressed="true">从设备读取</button><button id="inspectTab" type="button" aria-controls="backup-inspect" aria-pressed="false">核验本地备份</button></div>
+        <div id="backup-read">
+          <p class="muted">让 K10 Pro 正常开机并停在主界面，再连接 USB 数据线。</p>
+          <fieldset class="methods"><legend>备份范围</legend>
+            <label><input type="radio" name="method" value="calibration" checked><span><b>出厂校准</b><small>单独读取两遍，比对校准扇区。</small></span><code>4 KiB</code></label>
+            <label><input type="radio" name="method" value="full"><span><b>片外 Flash 可读区</b><small>511 个扇区读两遍，再单独读取校准区。</small></span><code>511 扇区</code></label>
+          </fieldset>
+          <div class="buttons"><button id="readBackup" class="primary">连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
+          <p id="readStatus" role="status" class="muted">备份由浏览器本地处理，可下载保存。</p><progress id="readProgress" max="1" value="0" aria-label="备份读取进度" hidden></progress>
+          <div id="readResult" class="read-result" hidden><h3 id="verdict"></h3><dl id="details"></dl><div class="buttons"><button id="saveBin">下载校准 BIN</button><button id="saveZip">下载备份 ZIP</button></div></div>
+        </div>
+        <div id="backup-inspect" hidden>
+          <p class="muted">最多选择两个校准 BIN 或 511 扇区镜像，可比对其中的校准区。</p>
+          <div class="file-row"><span>校准 BIN 或片外 Flash 镜像</span><label class="pick">选择文件<input id="inspect" type="file" accept=".bin,application/octet-stream" aria-label="选择本地备份文件" multiple></label></div>
+          <div id="inspectResult" class="fileinfo" role="status"></div>
+        </div>
+      </section>
+      <section class="card map">
+        <h2>备份地址</h2>
+        <div><span>校准扇区</span><code>0x020000 – 0x020FFF</code></div>
+        <div><span>片外可读区</span><code>0x000000 – 0x1FEFFF</code></div>
+        <details><summary>查看未读取区域</summary><p id="uncovered"></p></details>
+      </section>
+    </section>
+    <footer>
+      <details class="preview">
+        <summary>查看固件画面示例</summary>
+        <div class="preview-body"><div class="lcd"><canvas id="lcd" width="128" height="64" aria-label="固件 LCD 画面示例"></canvas></div><label for="screen">选择画面 <select id="screen"><option value="main-zh">主界面</option><option value="SWRadio">短波接收</option><option value="SystemInfo">系统信息</option></select></label></div>
+      </details>
+      <a href="https://github.com/iittu/TonTo/blob/main/docs/k10-apps.md">App 适配记录 ↗</a>
+    </footer>
+  </main>
+</div>
+<dialog id="confirm">
+  <h2>刷写 K10 Pro 所选组合</h2>
+  <p>先保存本机校准。关机后按住 PTT 开机进入 DFU，再选择 USB 设备。</p>
+  <p>主固件写完后，网页接着安装中文字库和 App。若浏览器要求授权正常模式端口，请选择同一台 K10。安装完成前请保持页面和 USB 连接。</p>
+  <form method="dialog"><button value="cancel">返回</button><button id="startFlash" class="primary">选择设备并开始</button></form>
+</dialog>
+<script src="./ui/41dd3c814a8d6191/vendor/fflate.js"></script>
+<script type="module" src="./ui/41dd3c814a8d6191/studio.js"></script>
+<script type="module" src="./ui/41dd3c814a8d6191/ui.js"></script>
+</body>
+</html>
