@@ -4,6 +4,8 @@
 
 **[下载 v1.0.0 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo/releases/download/v1.0.0/TonTo-v1.0.0-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo/releases/download/v1.0.0/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo/releases/tag/v1.0.0)
 
+**[在线选择 App、下载与刷写 / Configure, download and flash](https://iittu.github.io/TonTo/)** · [K10 App 适配目录 / Porting notes](docs/k10-apps.md)
+
 ## 中文
 
 **通透（TonTo）** 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社区固件。它以 **F4HWN Fusion v7.0.0** 为基础，沿用 f0c 的 K10 板级移植，将 F4 的双 VFO、分类菜单和 App 界面适配到 K10 的实体键盘、GPS、Si4732 收音芯片和 RGB 背光。TonTo 独立计版。开机版本栏和 SystemInfo 显示 TonTo 的版本，串口握手沿用 F4HWN v7.0.0 以兼容已有工具。
@@ -23,6 +25,8 @@
 | 定时位置报告 | APRS 中按 5 循环选择关闭、1、5、10 或 30 分钟。退出到主屏后继续计时，绑定启用时的发射频率，信道忙时等待。接收解码在 APRS 前台运行。 |
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
+
+网页提供完整基础固件、可选主固件功能和独立 App。勾选后会检查依赖、主固件容量与 45 个通用槽的上限。常用组合即时生成 ZIP，也可以提交 GitHub Issue，由私有 Actions 队列重新编译。选择“连接 DFU 并刷写”后，正常开机再连接一次安装字库和应用。
 
 ### 首次安装
 
@@ -52,6 +56,8 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 | Periodic position reports | In APRS, press 5 to select Off, 1, 5, 10 or 30 minutes. The timer continues on the home screen, stays bound to the transmit frequency selected when armed, and waits on a busy channel. Packet reception runs while the APRS screen is open. |
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
+
+The web selector checks dependencies, firmware size and the 45 general-purpose app slots. Download a verified ZIP immediately from cached components or submit a GitHub Issue for a fresh native build. Flash the selected main image in DFU, then reconnect in normal mode to install the font and apps with slot readback.
 
 ### First installation
 
