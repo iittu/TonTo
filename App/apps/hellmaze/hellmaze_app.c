@@ -68,8 +68,13 @@
 #define APP_VERSION "dev"
 #endif
 
-#define GPIOB_IDR (*(const volatile uint32_t *)0x50000410u)
+#ifdef APP_K10
+#define PTT_INPUT (*(const volatile uint32_t *)0x50000810u)
+#define PTT_PIN 13u
+#else
+#define PTT_INPUT (*(const volatile uint32_t *)0x50000410u)
 #define PTT_PIN   10u        /* PB10, low while pressed */
+#endif
 
 #define W        128
 #define VIEW_H   56          /* framebuffer rows under the status line     */
@@ -545,7 +550,7 @@ void app_main(const app_api_t *api)
             last = A->cycles_48mhz();
             continue;
         }
-        const bool trigger = key == APP_KEY_5 || !(GPIOB_IDR & (1u << PTT_PIN));
+        const bool trigger = key == APP_KEY_5 || !(PTT_INPUT & (1u << PTT_PIN));
         const bool pressed = trigger && !prevFire;
         prevFire = trigger;
         if (key != prevKey) {

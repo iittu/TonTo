@@ -1,3 +1,6 @@
+#ifdef APP_K10
+#include "k10_map.c"
+#else
 /* Copyright 2026 Armel F4HWN
  * Licensed under the Apache License, Version 2.0.
  *
@@ -1030,3 +1033,5 @@ void app_main(const app_api_t *api)
         A->backlight_update();
     }
 }
+
+#endif

@@ -534,14 +534,18 @@ static void help(void){
 /* Until a key is pressed, or the AUTO deadline: beep, flash, invert. */
 __attribute__((noinline)) static void alarm(bool autoExit){
     const app_api_t *A = g.A;
+#ifndef APP_K10
     const uint32_t torch = GPIOC_ODR & TORCH;
+#endif
     draw();
     const uint32_t started = A->ticks_ms();
     uint8_t key = APP_KEY_INVALID;
     for (unsigned k = 0; key == APP_KEY_INVALID; k++) {
         unsigned t = 0;
         if (!(k & 3u)) { A->play_tone(BEEP_HZ, BEEP_MS); t = BEEP_MS; }   /* part of the wait */
+#ifndef APP_K10
         GPIOC_ODR ^= TORCH;
+#endif
         A->led(!(k & 1u));
         uint8_t *p = A->status_line;   /* the status line, then the 7 frame lines */
         for (unsigned n = 0; n < 8u * 128u; n++, p++) {
@@ -555,7 +559,9 @@ __attribute__((noinline)) static void alarm(bool autoExit){
         if (autoExit && A->ticks_ms() - started >= AUTO_ALARM_MS) break;
     }
     A->led(false);
+#ifndef APP_K10
     GPIOC_ODR = (GPIOC_ODR & ~TORCH) | torch;
+#endif
 }
 
 static void draw(void){

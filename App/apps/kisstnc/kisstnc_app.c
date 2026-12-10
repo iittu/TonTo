@@ -232,6 +232,10 @@ static uint32_t clkCyc(void){
 static void waitCyc(uint32_t t){ while((int32_t)(clkCyc()-t)<0){} }
 
 /* ---- PA4 bias and ADC (APRS RX) ---- */
+#ifdef APP_K10
+/* The resident driver selects the K10 AF input and restores it around battery reads. */
+#define adcRead() (g.A->af_capture_sample())
+#else
 static void biasOn(uint32_t moder,uint32_t rcc){
     GPIOA_MODER=moder|(3u<<8);
     RCC_APBENR1=rcc|RCC_DACEN;
@@ -249,6 +253,8 @@ static uint16_t adcRead(void){
     for(uint16_t n=0; !(ADC_SR&ADC_SR_EOC) && n<2000u; n++){}
     return (uint16_t)(ADC_DR&0x0FFFu);
 }
+
+#endif
 
 /* ---- USB link state: host present, and the events since the last call ---- */
 static void usbState(void){
@@ -584,9 +590,13 @@ static void house(bool bz){
     if(++g.slot>=DRAW_SLOTS){ g.slot=0; g.redraw=true; usbState(); }
     if(!g.redraw) return;
     g.redraw=false;
-    adcRestore();                /* the battery is on ADC channel 8 */
+#ifndef APP_K10
+    adcRestore();
+#endif
     A->battery_sample();
+#ifndef APP_K10
     adcSelPA4();
+#endif
     draw();
 }
 
@@ -602,7 +612,9 @@ static void listen(void){
     sl[1].wa=1; sl[1].wb=1;
     sl[2].wa=3; sl[2].wb=2;
 
+#ifndef APP_K10
     adcSelPA4();
+#endif
     clkStart();
     uint32_t next=0;
     uint16_t cnt=0;
@@ -624,7 +636,9 @@ static void listen(void){
         house(bz);
         next=clkCyc();                  /* skip the samples the slot took */
     }
+#ifndef APP_K10
     adcRestore();
+#endif
 }
 
 __attribute__((section(".text.entry"),used))
@@ -636,10 +650,14 @@ void app_main(const app_api_t *api){
     g.prevKey=APP_KEY_INVALID;
     g.kIn=true;                 /* a first frame without its leading FEND still parses */
 
+#ifdef APP_K10
+    api->af_capture_open();
+#else
     g.savedSqr3=ADC_SQR3; g.savedSmpr3=ADC_SMPR3;
     const uint32_t savedModer=GPIOA_MODER, savedDac=DAC_CR;
     const uint32_t savedRcc=RCC_APBENR1, savedDhr=DAC_DHR12R1;
     biasOn(savedModer,savedRcc);
+#endif
     api->backlight_on();
     api->cfg_load(&g.spk,1);
     g.spk=(uint8_t)(g.spk==1u);
@@ -651,7 +669,11 @@ void app_main(const app_api_t *api){
 
     listen();
 
+#ifdef APP_K10
+    api->af_capture_close();
+#else
     DAC_CR=savedDac; DAC_DHR12R1=savedDhr; RCC_APBENR1=savedRcc; GPIOA_MODER=savedModer;
+#endif
     api->set_af(APP_AF_MUTE);
     api->audio_path(false);
 }

@@ -11,3 +11,4 @@ App/apps/*/*.app
 App/apps/*/*_app_blob.h
 App/apps/*/*_assets.h
 App/apps/*/test/out/
+App/apps/tpmsrx/build/

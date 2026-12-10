@@ -121,7 +121,11 @@ static struct {
 } g;
 
 /* The flashlight on (1) or off (0): the decode alarm. */
+#ifdef APP_K10
+static void torch(uint32_t on){ if(on) g.A->backlight_on(); }
+#else
 static void torch(uint32_t on){ GPIOC_ODR=(GPIOC_ODR&~TORCH)|(on<<13); }
+#endif
 
 /* ---- formatting ---- */
 static char *put(char *o,const char *s){ while(*s)*o++=*s++; return o; }
