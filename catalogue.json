@@ -1,0 +1,1573 @@
+{
+  "target": "UV-K10 Pro",
+  "commit": "b290ebfd26c227c5f1ac68d38db3cf15d706eaaa",
+  "defaultApps": [
+    "sysinfo",
+    "siradio",
+    "fm"
+  ],
+  "features": {
+    "scan-progress": "扫描进度条",
+    "volume": "接收音量菜单",
+    "ctcss-tail": "CTCSS 反相收尾",
+    "beam": "Beam / Scan406 接口"
+  },
+  "variants": {
+    "": {
+      "url": "files/fdbef3a65d990d0590bba6b5a4bbbd9c4854dc6019f76bf6e6fddbf2e8d10970.bin",
+      "sha256": "fdbef3a65d990d0590bba6b5a4bbbd9c4854dc6019f76bf6e6fddbf2e8d10970",
+      "bytes": 120764
+    },
+    "beam": {
+      "url": "files/584b6d0b27101f98c57ae26fa13efb02a059f88aea1265b3ab1583833986fa8d.bin",
+      "sha256": "584b6d0b27101f98c57ae26fa13efb02a059f88aea1265b3ab1583833986fa8d",
+      "bytes": 121508
+    },
+    "ctcss-tail": {
+      "url": "files/a9fc21a5c9f42181d5c557afb97b18803d93a7140927fde618f03dab75d49107.bin",
+      "sha256": "a9fc21a5c9f42181d5c557afb97b18803d93a7140927fde618f03dab75d49107",
+      "bytes": 120764
+    },
+    "beam,ctcss-tail": {
+      "url": "files/dd9ec7cebd592928e0d3aa16dc46e52bc00c4196d30e36b226784e9db764c772.bin",
+      "sha256": "dd9ec7cebd592928e0d3aa16dc46e52bc00c4196d30e36b226784e9db764c772",
+      "bytes": 121508
+    },
+    "volume": {
+      "url": "files/0796d9caef7d0e901b0db10bdab212a5adddeea20eb038149a4e2726b9de7b34.bin",
+      "sha256": "0796d9caef7d0e901b0db10bdab212a5adddeea20eb038149a4e2726b9de7b34",
+      "bytes": 120820
+    },
+    "beam,volume": {
+      "url": "files/ec35088f8259c0837a0be6ab0db7a1469a9f09d1a9f47c1fde363e5a59c2b96f.bin",
+      "sha256": "ec35088f8259c0837a0be6ab0db7a1469a9f09d1a9f47c1fde363e5a59c2b96f",
+      "bytes": 121564
+    },
+    "ctcss-tail,volume": {
+      "url": "files/c14a01d2ad58d91aa6c586b68444f95b7fe291294d7baa507889e98e5be54b8b.bin",
+      "sha256": "c14a01d2ad58d91aa6c586b68444f95b7fe291294d7baa507889e98e5be54b8b",
+      "bytes": 120820
+    },
+    "beam,ctcss-tail,volume": {
+      "url": "files/0e5151aaf1d251fdeea6e96f697a8314060151bed7f03437cb8a35fd741b34f7.bin",
+      "sha256": "0e5151aaf1d251fdeea6e96f697a8314060151bed7f03437cb8a35fd741b34f7",
+      "bytes": 121564
+    },
+    "scan-progress": {
+      "url": "files/c5fbe9df6f21fc8622b4a8a13dbc40992e02cb2560a52ce2a72c0003efc291b1.bin",
+      "sha256": "c5fbe9df6f21fc8622b4a8a13dbc40992e02cb2560a52ce2a72c0003efc291b1",
+      "bytes": 122676
+    },
+    "ctcss-tail,scan-progress": {
+      "url": "files/bd2af597d9a54ce3ddf2b35790c90914ba0332310668713d120a63d158b3c666.bin",
+      "sha256": "bd2af597d9a54ce3ddf2b35790c90914ba0332310668713d120a63d158b3c666",
+      "bytes": 122676
+    },
+    "scan-progress,volume": {
+      "url": "files/59ae45ca84932183eca634bc16125e810ce05fc679094ee5264296fafa5e990a.bin",
+      "sha256": "59ae45ca84932183eca634bc16125e810ce05fc679094ee5264296fafa5e990a",
+      "bytes": 122728
+    },
+    "ctcss-tail,scan-progress,volume": {
+      "url": "files/d9ace71dcafaedaa4ae53149cf2422b898e060ce390a592511fe5e7be1a0c497.bin",
+      "sha256": "d9ace71dcafaedaa4ae53149cf2422b898e060ce390a592511fe5e7be1a0c497",
+      "bytes": 122728
+    }
+  },
+  "font": {
+    "url": "files/23a4a6a0571d6d0a7bdb8c4a02bb343b3c8138db370c02090167497044e37abc.app",
+    "sha256": "23a4a6a0571d6d0a7bdb8c4a02bb343b3c8138db370c02090167497044e37abc",
+    "bytes": 5844
+  },
+  "apps": [
+    {
+      "id": "acarsrx",
+      "name": "ACARS RX",
+      "file": "ACARSRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/acarsrx",
+      "url": "files/1215c9af7617b39a2a182ddd9de96e324b0629f96f5bede4ead1749eee8793c9.app",
+      "sha256": "1215c9af7617b39a2a182ddd9de96e324b0629f96f5bede4ead1749eee8793c9",
+      "bytes": 4032
+    },
+    {
+      "id": "afscope",
+      "name": "AF Scope",
+      "file": "AFScope.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/afscope",
+      "url": "files/56d6c218491908b33ab4f6c1f8bf0bde0606b96a6e6cb622c40b817b06781e6a.app",
+      "sha256": "56d6c218491908b33ab4f6c1f8bf0bde0606b96a6e6cb622c40b817b06781e6a",
+      "bytes": 5566
+    },
+    {
+      "id": "afspectro",
+      "name": "AF Spectro",
+      "file": "AFSpectro.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/afspectro",
+      "url": "files/87a3d480207db9e055d38317c6fc506096851683b68654a4762a4e56f6bc30b7.app",
+      "sha256": "87a3d480207db9e055d38317c6fc506096851683b68654a4762a4e56f6bc30b7",
+      "bytes": 4324
+    },
+    {
+      "id": "aisrx",
+      "name": "AIS RX",
+      "file": "AISRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/aisrx",
+      "url": "files/b5cd4255efd3c3516f8a0656329f405e711c68a12718fefb40a425609136dde5.app",
+      "sha256": "b5cd4255efd3c3516f8a0656329f405e711c68a12718fefb40a425609136dde5",
+      "bytes": 4487
+    },
+    {
+      "id": "aprsdigi",
+      "name": "APRS DIGI",
+      "file": "APRSDIGI.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/aprsdigi",
+      "url": "files/2e951b85d8614b17c8909e515774ffd2fea2d2e11c75fca6efa36bfde8a9f8e8.app",
+      "sha256": "2e951b85d8614b17c8909e515774ffd2fea2d2e11c75fca6efa36bfde8a9f8e8",
+      "bytes": 3552
+    },
+    {
+      "id": "aprsedit",
+      "name": "APRS Edit",
+      "file": "APRSEdit.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/aprsedit",
+      "url": "files/a6effbafaf29c949b2766acb80434413ebe95fd81d13590aa3c01bc5c4a1439b.app",
+      "sha256": "a6effbafaf29c949b2766acb80434413ebe95fd81d13590aa3c01bc5c4a1439b",
+      "bytes": 7102
+    },
+    {
+      "id": "aprslink",
+      "name": "APRS Link",
+      "file": "APRSLink.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [
+        "aprslinked",
+        "aprslinktx"
+      ],
+      "beam": false,
+      "source": "https://github.com/RedLighterr/uv-k1-k5v3-firmware-custom/blob/v6.3.0-work/App/apps/aprslink/README.md",
+      "url": "files/c1058a067901428a694a830bfc6144baa92b8b0314400241786a3937c81bcb37.app",
+      "sha256": "c1058a067901428a694a830bfc6144baa92b8b0314400241786a3937c81bcb37",
+      "bytes": 7916
+    },
+    {
+      "id": "aprslinked",
+      "name": "APRS Link Ed",
+      "file": "APRSLinkEd.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/RedLighterr/uv-k1-k5v3-firmware-custom/blob/v6.3.0-work/App/apps/aprslinked/README.md",
+      "url": "files/1e11f2367cba151e6ea6e78a934bfc11c4f89ff09571a42fc48be26088f26cc8.app",
+      "sha256": "1e11f2367cba151e6ea6e78a934bfc11c4f89ff09571a42fc48be26088f26cc8",
+      "bytes": 7162
+    },
+    {
+      "id": "aprslinktx",
+      "name": "APRS Link TX",
+      "file": "APRSLinkTX.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [
+        "aprslinked"
+      ],
+      "beam": false,
+      "source": "https://github.com/RedLighterr/uv-k1-k5v3-firmware-custom/blob/v6.3.0-work/App/apps/aprslinktx/README.md",
+      "url": "files/f22da8ca0bb3a866d86bc0fe048b05f7802148050674849c84101898a4c58938.app",
+      "sha256": "f22da8ca0bb3a866d86bc0fe048b05f7802148050674849c84101898a4c58938",
+      "bytes": 6433
+    },
+    {
+      "id": "aprsrx",
+      "name": "APRS RX",
+      "file": "APRSRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/aprsrx",
+      "url": "files/f9ed753356e93cea94f8b83120b130af1f26b3ec8ac739366150b38f1244d34e.app",
+      "sha256": "f9ed753356e93cea94f8b83120b130af1f26b3ec8ac739366150b38f1244d34e",
+      "bytes": 7840
+    },
+    {
+      "id": "aprstx",
+      "name": "APRS TX",
+      "file": "APRSTX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/aprstx",
+      "url": "files/f7e5d4eec379eea3462dcd49a752c0f6b38b1e8eacb621fe8bc5f43d3bae812f.app",
+      "sha256": "f7e5d4eec379eea3462dcd49a752c0f6b38b1e8eacb621fe8bc5f43d3bae812f",
+      "bytes": 7321
+    },
+    {
+      "id": "atisdscrx",
+      "name": "ATIS DSC RX",
+      "file": "ATISDSCRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/atisdscrx",
+      "url": "files/31d732e463c507bf02e020d518b4bd963ddde03a7bdd423f07c8804e50d290f1.app",
+      "sha256": "31d732e463c507bf02e020d518b4bd963ddde03a7bdd423f07c8804e50d290f1",
+      "bytes": 5522
+    },
+    {
+      "id": "atisrx",
+      "name": "ATIS RX",
+      "file": "ATISRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/atisrx",
+      "url": "files/0cd98330f3324a7310ada4afaa1e2daa85c2ea7d931a8600bdee4c3d3fc6861b.app",
+      "sha256": "0cd98330f3324a7310ada4afaa1e2daa85c2ea7d931a8600bdee4c3d3fc6861b",
+      "bytes": 3492
+    },
+    {
+      "id": "beacon",
+      "name": "Beacon",
+      "file": "Beacon.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/beacon",
+      "url": "files/02a7dc9fd93bf9db9e07c7fa2ca555afdea85492891f2842c80d88a6cf69d17b.app",
+      "sha256": "02a7dc9fd93bf9db9e07c7fa2ca555afdea85492891f2842c80d88a6cf69d17b",
+      "bytes": 4107
+    },
+    {
+      "id": "beam",
+      "name": "Beam",
+      "file": "Beam.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": true,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/beam",
+      "url": "files/83d7ab4a9367d93bcc1589245e6a87ecedeb3053078226a98085c47116f26a69.app",
+      "sha256": "83d7ab4a9367d93bcc1589245e6a87ecedeb3053078226a98085c47116f26a69",
+      "bytes": 1404
+    },
+    {
+      "id": "breakout",
+      "name": "Breakout",
+      "file": "Breakout.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/breakout",
+      "url": "files/3f28a7d6535c38386dbcaa3e7aece5db0d43790dce23dc8831cb73211d7ec299.app",
+      "sha256": "3f28a7d6535c38386dbcaa3e7aece5db0d43790dce23dc8831cb73211d7ec299",
+      "bytes": 3043
+    },
+    {
+      "id": "cbskaner",
+      "name": "CBSkaner",
+      "file": "CBSkaner.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/Kriss80/uv-k1-cb/blob/main/README.md",
+      "url": "files/7159c19333107fbd6577f031a598f1c89b17c4218d52874c5ceebca741f9867e.app",
+      "sha256": "7159c19333107fbd6577f031a598f1c89b17c4218d52874c5ceebca741f9867e",
+      "bytes": 2116
+    },
+    {
+      "id": "channelbook",
+      "name": "ChannelBook",
+      "file": "ChannelBook.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/channelbook",
+      "url": "files/a3bb081777e566493b6bec9dfcebb790df3879363758c3ce5767be50d5e12477.app",
+      "sha256": "a3bb081777e566493b6bec9dfcebb790df3879363758c3ce5767be50d5e12477",
+      "bytes": 4946
+    },
+    {
+      "id": "chspectrum",
+      "name": "Ch Spectrum",
+      "file": "ChSpectrum.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/Oraaaaange/uvk1-ch-spectrum-scanner/blob/main/README.md",
+      "url": "files/fb2bb0f5f9fc679bb1924b966714228bb70ee6888b823a13d1634d81553c9d07.app",
+      "sha256": "fb2bb0f5f9fc679bb1924b966714228bb70ee6888b823a13d1634d81553c9d07",
+      "bytes": 2480
+    },
+    {
+      "id": "cssfinder",
+      "name": "CSS Finder",
+      "file": "CSSFinder.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/RedLighter/uv-k1-k5v3-firmware-custom/blob/v6.3.0-work/App/apps/cssfinder/README.md",
+      "url": "files/2610d63f08efc54d882f5a5490a7db4594597e953fc9e84dab4c90e31aa2b81a.app",
+      "sha256": "2610d63f08efc54d882f5a5490a7db4594597e953fc9e84dab4c90e31aa2b81a",
+      "bytes": 3274
+    },
+    {
+      "id": "cube3d",
+      "name": "Cube3D",
+      "file": "Cube3D.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cube3d",
+      "url": "files/2360a1dc25580c361af00f6b1f03dabf5f097a1f8401f48323e2ba4f0f899889.app",
+      "sha256": "2360a1dc25580c361af00f6b1f03dabf5f097a1f8401f48323e2ba4f0f899889",
+      "bytes": 3744
+    },
+    {
+      "id": "cwdecode",
+      "name": "CW Decode",
+      "file": "CWDecode.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwdecode",
+      "url": "files/3d0d33acc294bc5c56927a40b7d5754b4693ef1f224f08793611406aab7cba54.app",
+      "sha256": "3d0d33acc294bc5c56927a40b7d5754b4693ef1f224f08793611406aab7cba54",
+      "bytes": 4651
+    },
+    {
+      "id": "cwkeyer",
+      "name": "CW Keyer",
+      "file": "CWKeyer.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwkeyer",
+      "url": "files/c7c6aaab37c760945d614a558e3487c352299d864ce9852b3ff08e2b6eb8c4db.app",
+      "sha256": "c7c6aaab37c760945d614a558e3487c352299d864ce9852b3ff08e2b6eb8c4db",
+      "bytes": 3935
+    },
+    {
+      "id": "cwmem",
+      "name": "CW Mem",
+      "file": "CWMem.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwmem",
+      "url": "files/ff16dbbc1aa3d46342264e8e3176562dbfbf58e6047e2955c2d04655caccb20d.app",
+      "sha256": "ff16dbbc1aa3d46342264e8e3176562dbfbf58e6047e2955c2d04655caccb20d",
+      "bytes": 4846
+    },
+    {
+      "id": "cwmemedit",
+      "name": "CW Mem Edit",
+      "file": "CWMemEdit.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwmemedit",
+      "url": "files/a9b8730cb6d1e631749f341f2cf5103a0c9b9abd5421d9952e2b416ede64fd98.app",
+      "sha256": "a9b8730cb6d1e631749f341f2cf5103a0c9b9abd5421d9952e2b416ede64fd98",
+      "bytes": 1971
+    },
+    {
+      "id": "cwqsoauto",
+      "name": "CW QSO Auto",
+      "file": "CWQSOAuto.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwqsoauto",
+      "url": "files/40d20652b008e8134b26faf5e69116b8335ffb3a7c944819d4c15abdbc5d037b.app",
+      "sha256": "40d20652b008e8134b26faf5e69116b8335ffb3a7c944819d4c15abdbc5d037b",
+      "bytes": 6434
+    },
+    {
+      "id": "cwqsotrainer",
+      "name": "CW QSO Trainer",
+      "file": "CWQSOTrainer.app",
+      "origin": "community",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/airqualityanthony/cwqsotrainer/blob/main/README.md",
+      "url": "files/9cb512de5c8c5853d7e9bd8f81d66998495ff3640d491482bfe589da58ce9dda.app",
+      "sha256": "9cb512de5c8c5853d7e9bd8f81d66998495ff3640d491482bfe589da58ce9dda",
+      "bytes": 5652
+    },
+    {
+      "id": "cwtrainer",
+      "name": "CW Trainer",
+      "file": "CWTrainer.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwtrainer",
+      "url": "files/a8bb9738821e73dc67743b735fc10a99bb8486dd8f83efacbf11177d2eb083c5.app",
+      "sha256": "a8bb9738821e73dc67743b735fc10a99bb8486dd8f83efacbf11177d2eb083c5",
+      "bytes": 6883
+    },
+    {
+      "id": "cwusb",
+      "name": "CW USB",
+      "file": "CWUSB.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/cwusb",
+      "url": "files/454b99b37c3cec86ba2182f4fd308006d97f3e71e7f7085c3e344a1bea975b12.app",
+      "sha256": "454b99b37c3cec86ba2182f4fd308006d97f3e71e7f7085c3e344a1bea975b12",
+      "bytes": 4519
+    },
+    {
+      "id": "doppler",
+      "name": "Doppler",
+      "file": "Doppler.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/MarcBoettinger/uv-k1-k5v3_Doppler",
+      "url": "files/04af58898387c66a7f0ed8743648fd69c2d1528edea352382da893c7ecdff614.app",
+      "sha256": "04af58898387c66a7f0ed8743648fd69c2d1528edea352382da893c7ecdff614",
+      "bytes": 4096
+    },
+    {
+      "id": "epirb406",
+      "name": "EPIRB 406",
+      "file": "EPIRB406.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/epirb406",
+      "url": "files/b22d03589ee6654ae7d9826f4597f0b1a72743268f9e74c73c9165994f7ae55c.app",
+      "sha256": "b22d03589ee6654ae7d9826f4597f0b1a72743268f9e74c73c9165994f7ae55c",
+      "bytes": 4998
+    },
+    {
+      "id": "flashmap",
+      "name": "FlashMap",
+      "file": "FlashMap.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/flashmap",
+      "url": "files/18de0c9fcc2d8ec0b1ed7eac5da3222fd8a3df4e2f1fa2b35207ac11b34baa51.app",
+      "sha256": "18de0c9fcc2d8ec0b1ed7eac5da3222fd8a3df4e2f1fa2b35207ac11b34baa51",
+      "bytes": 1935
+    },
+    {
+      "id": "fm",
+      "name": "BroadcastFM",
+      "file": "BroadcastFM.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "device",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/fm",
+      "url": "files/eeeb4de429faab860fdb04e8d15c105405e73b91c1b1b03494a9e906b9c7ef36.app",
+      "sha256": "eeeb4de429faab860fdb04e8d15c105405e73b91c1b1b03494a9e906b9c7ef36",
+      "bytes": 2781
+    },
+    {
+      "id": "foxhunt",
+      "name": "FoxHunt",
+      "file": "FoxHunt.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/foxhunt",
+      "url": "files/99258421ad4c502a86a0f97291873c9b0a2188a30fba73fd0f940a58f66377b4.app",
+      "sha256": "99258421ad4c502a86a0f97291873c9b0a2188a30fba73fd0f940a58f66377b4",
+      "bytes": 3269
+    },
+    {
+      "id": "geonav",
+      "name": "GeoNav",
+      "file": "GeoNav.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/geonav",
+      "url": "files/38aeff0bbede18860dd817a986fe6b6ff4c2e722f4ed7be397a9bc3da57b2a6c.app",
+      "sha256": "38aeff0bbede18860dd817a986fe6b6ff4c2e722f4ed7be397a9bc3da57b2a6c",
+      "bytes": 3963
+    },
+    {
+      "id": "handoffa",
+      "name": "Handoff A",
+      "file": "HandoffA.app",
+      "origin": "F4HWN / TonTo",
+      "category": "demos",
+      "status": "built",
+      "deps": [
+        "handoffb"
+      ],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/handoffa",
+      "url": "files/aab98714d601b92bb27b26c4db119e464c371e5ce540c363df7549b01a84b300.app",
+      "sha256": "aab98714d601b92bb27b26c4db119e464c371e5ce540c363df7549b01a84b300",
+      "bytes": 1512
+    },
+    {
+      "id": "handoffb",
+      "name": "Handoff B",
+      "file": "HandoffB.app",
+      "origin": "F4HWN / TonTo",
+      "category": "demos",
+      "status": "built",
+      "deps": [
+        "handoffa"
+      ],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/handoffb",
+      "url": "files/12ff96e84df49b424da4041b5081a96b0d748a5ef7ba3a14276caa3774b8bdec.app",
+      "sha256": "12ff96e84df49b424da4041b5081a96b0d748a5ef7ba3a14276caa3774b8bdec",
+      "bytes": 1512
+    },
+    {
+      "id": "hellmaze",
+      "name": "Hell Maze",
+      "file": "HellMaze.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/hellmaze",
+      "url": "files/3ff2bbe6d8c047a6f23d32135050e8a8946fe18727902f977965f677f1a7f09a.app",
+      "sha256": "3ff2bbe6d8c047a6f23d32135050e8a8946fe18727902f977965f677f1a7f09a",
+      "bytes": 5086
+    },
+    {
+      "id": "kchat",
+      "name": "KChat",
+      "file": "KChat.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/dobrishinov/uvk1-kchat-suite/blob/main/kchat/README.md",
+      "url": "files/c27359267f799441c7271449fa7383014ce096b12bf64e4f4aece67bd028443f.app",
+      "sha256": "c27359267f799441c7271449fa7383014ce096b12bf64e4f4aece67bd028443f",
+      "bytes": 7999
+    },
+    {
+      "id": "kisstnc",
+      "name": "KISS TNC",
+      "file": "KISSTNC.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/kisstnc",
+      "url": "files/2ab97671632ca7309249bc946c045e911ac85ca11525e0de7cd8d8fa1c47b5d7.app",
+      "sha256": "2ab97671632ca7309249bc946c045e911ac85ca11525e0de7cd8d8fa1c47b5d7",
+      "bytes": 3807
+    },
+    {
+      "id": "klink",
+      "name": "KLink",
+      "file": "KLink.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/dobrishinov/uvk1-kchat-suite/blob/main/klink/README.md",
+      "url": "files/43977ee8d11a15f4cc877d37db2cd3da73002f7600baa0ad1f70fbe82032424c.app",
+      "sha256": "43977ee8d11a15f4cc877d37db2cd3da73002f7600baa0ad1f70fbe82032424c",
+      "bytes": 7990
+    },
+    {
+      "id": "krelay",
+      "name": "KRelay",
+      "file": "KRelay.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/dobrishinov/uvk1-kchat-suite/blob/main/krelay/README.md",
+      "url": "files/6e960f2387fa25b24347f26d1e5e541c3a50b75562f5eb320a9eb4dae99dccb0.app",
+      "sha256": "6e960f2387fa25b24347f26d1e5e541c3a50b75562f5eb320a9eb4dae99dccb0",
+      "bytes": 7609
+    },
+    {
+      "id": "marinevhf",
+      "name": "Marine VHF",
+      "file": "MarineVHF.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": true,
+      "source": "https://github.com/Nosen92/F4HWN-app-Marine-VHF",
+      "url": "files/e3c554de0c10cd9913fdf2a6720812a89e8834cf3e26187351d309ec6d70343c.app",
+      "sha256": "e3c554de0c10cd9913fdf2a6720812a89e8834cf3e26187351d309ec6d70343c",
+      "bytes": 5518
+    },
+    {
+      "id": "minesweeper",
+      "name": "Minesweeper",
+      "file": "Minesweeper.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/minesweeper",
+      "url": "files/4858c5e48a6fb7a16f9382fda4527fc52f33d62a87c305dde38368c609f2d1c1.app",
+      "sha256": "4858c5e48a6fb7a16f9382fda4527fc52f33d62a87c305dde38368c609f2d1c1",
+      "bytes": 3926
+    },
+    {
+      "id": "pickray",
+      "name": "PICKRAY",
+      "file": "PICKRAY.app",
+      "origin": "community",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/lu-meiagui/PICKRAY-F4HWN-APP",
+      "url": "files/e334e48772b0d5b7a387044ba48176e9919ffe610e71801c2db7738e86cc28f1.app",
+      "sha256": "e334e48772b0d5b7a387044ba48176e9919ffe610e71801c2db7738e86cc28f1",
+      "bytes": 6901
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "file": "Plasma.app",
+      "origin": "F4HWN / TonTo",
+      "category": "demos",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/plasma",
+      "url": "files/a5207385fb5423734f220072755b188a3f97209b097e59d11c94dc5d73479935.app",
+      "sha256": "a5207385fb5423734f220072755b188a3f97209b097e59d11c94dc5d73479935",
+      "bytes": 2389
+    },
+    {
+      "id": "pocsagrx",
+      "name": "POCSAG RX",
+      "file": "POCSAGRX.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/pocsagrx",
+      "url": "files/0dce7d622475d947370449d1628d22f7cec70067ca2cc509610f129975d37198.app",
+      "sha256": "0dce7d622475d947370449d1628d22f7cec70067ca2cc509610f129975d37198",
+      "bytes": 4184
+    },
+    {
+      "id": "qrmap",
+      "name": "QR Map",
+      "file": "QRMap.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/qrmap",
+      "url": "files/30cb48ba760554500486fb588cbeca8fef0b22643ea84e9e1cb82bba280c029b.app",
+      "sha256": "30cb48ba760554500486fb588cbeca8fef0b22643ea84e9e1cb82bba280c029b",
+      "bytes": 2931
+    },
+    {
+      "id": "rapidroll",
+      "name": "RapidRoll",
+      "file": "RapidRoll.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/rapidroll",
+      "url": "files/287fa397aac80d278f433efe9f1a601e98032081aace62c9c927a8bd892b07b9.app",
+      "sha256": "287fa397aac80d278f433efe9f1a601e98032081aace62c9c927a8bd892b07b9",
+      "bytes": 3559
+    },
+    {
+      "id": "resistor",
+      "name": "Resistor",
+      "file": "Resistor.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/resistor",
+      "url": "files/91b53199d7f55415eb98319a7a83dace7fa6661faa3a9f00ea3e2fa046c94127.app",
+      "sha256": "91b53199d7f55415eb98319a7a83dace7fa6661faa3a9f00ea3e2fa046c94127",
+      "bytes": 3205
+    },
+    {
+      "id": "satfm",
+      "name": "Sat FM",
+      "file": "SatFM.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/laurentneg/uv-k1-k5v3-firmware-custom/blob/satelite/App/apps/satfm/README.md",
+      "url": "files/958d657814e61aefba4b2162e67cc0f322017533057a92d36cf1e89c5409ca72.app",
+      "sha256": "958d657814e61aefba4b2162e67cc0f322017533057a92d36cf1e89c5409ca72",
+      "bytes": 3867
+    },
+    {
+      "id": "scan406",
+      "name": "Scan 406",
+      "file": "Scan406.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": true,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/scan406",
+      "url": "files/3c84d9246a5061de9318d832fd870f27bace78cf7c91461f84d6f52aef1ccca5.app",
+      "sha256": "3c84d9246a5061de9318d832fd870f27bace78cf7c91461f84d6f52aef1ccca5",
+      "bytes": 4564
+    },
+    {
+      "id": "selcall",
+      "name": "SelCall",
+      "file": "SelCall.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/Nosen92/F4HWN-app-ccir-selcall-decoder/blob/main/README.md",
+      "url": "files/f10eee70909a07f2549b8cef36ee92caac90e39ccb174cb34ca2f158242ce3be.app",
+      "sha256": "f10eee70909a07f2549b8cef36ee92caac90e39ccb174cb34ca2f158242ce3be",
+      "bytes": 3264
+    },
+    {
+      "id": "sigfind",
+      "name": "Sig Finder",
+      "file": "SigFinder.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sigfind",
+      "url": "files/92cd420d7b6aae941aa377ef6562b2f3376b479a7fb07f4020efb4fa1c4f12cd.app",
+      "sha256": "92cd420d7b6aae941aa377ef6562b2f3376b479a7fb07f4020efb4fa1c4f12cd",
+      "bytes": 3669
+    },
+    {
+      "id": "siradio",
+      "name": "SW Radio",
+      "file": "SWRadio.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "device",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/siradio",
+      "url": "files/e8cf554350fcc2cccb66ef1d8d371ab49a6bcd5b4bfbad3faada643ae74e467f.app",
+      "sha256": "e8cf554350fcc2cccb66ef1d8d371ab49a6bcd5b4bfbad3faada643ae74e467f",
+      "bytes": 4032
+    },
+    {
+      "id": "snake",
+      "name": "Snake",
+      "file": "Snake.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/snake",
+      "url": "files/d3140db4f636e220b52571711816ee5d360723ce3a0d34dda14edaa456cb72b4.app",
+      "sha256": "d3140db4f636e220b52571711816ee5d360723ce3a0d34dda14edaa456cb72b4",
+      "bytes": 3102
+    },
+    {
+      "id": "sokoban",
+      "name": "Sokoban",
+      "file": "Sokoban.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sokoban",
+      "url": "files/46ae43441661694a2d9e1fe2caeb74481d71a7d0771b4b824ced5094cf5197e3.app",
+      "sha256": "46ae43441661694a2d9e1fe2caeb74481d71a7d0771b4b824ced5094cf5197e3",
+      "bytes": 4396
+    },
+    {
+      "id": "sondedfm17",
+      "name": "Sonde DFM17",
+      "file": "SondeDFM17.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/jjlamont/uv-k1-k5v3-firmware-custom/tree/sondedfm17/App/apps/sondedfm17",
+      "url": "files/f5f457edf1f48d72e33ac6683e534bd3373e85eb214b5bc092cf69de3f170c01.app",
+      "sha256": "f5f457edf1f48d72e33ac6683e534bd3373e85eb214b5bc092cf69de3f170c01",
+      "bytes": 4490
+    },
+    {
+      "id": "sondem10",
+      "name": "Sonde M10",
+      "file": "SondeM10.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sondem10",
+      "url": "files/baeb70b9c33c1f2e818c5d04b5449a8e625c87adf06363953fe1cb24ae86e30c.app",
+      "sha256": "baeb70b9c33c1f2e818c5d04b5449a8e625c87adf06363953fe1cb24ae86e30c",
+      "bytes": 4580
+    },
+    {
+      "id": "sondem20",
+      "name": "Sonde M20",
+      "file": "SondeM20.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sondem20",
+      "url": "files/fec724c9ed42a8a3395160698a410cd680221ee7f773c81248a127542ed7b09a.app",
+      "sha256": "fec724c9ed42a8a3395160698a410cd680221ee7f773c81248a127542ed7b09a",
+      "bytes": 4674
+    },
+    {
+      "id": "sondemrz",
+      "name": "Sonde MRZ",
+      "file": "SondeMRZ.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sondemrz",
+      "url": "files/27ec4f3d4adefd5e239dba821318281f0541c11f470149805449f81151f0538f.app",
+      "sha256": "27ec4f3d4adefd5e239dba821318281f0541c11f470149805449f81151f0538f",
+      "bytes": 4434
+    },
+    {
+      "id": "sonders41",
+      "name": "Sonde RS41",
+      "file": "SondeRS41.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sonders41",
+      "url": "files/33c9deba2b1a559ba88a276f2651ed5bc6a98c239e241a9bcd979d2a7439c14b.app",
+      "sha256": "33c9deba2b1a559ba88a276f2651ed5bc6a98c239e241a9bcd979d2a7439c14b",
+      "bytes": 4510
+    },
+    {
+      "id": "spaceimpact",
+      "name": "SpaceImpact",
+      "file": "SpaceImpact.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/spaceimpact",
+      "url": "files/1ac89e7a6222f060c27fb2d900d3da109c38f916051025a692874f237f142652.app",
+      "sha256": "1ac89e7a6222f060c27fb2d900d3da109c38f916051025a692874f237f142652",
+      "bytes": 4485
+    },
+    {
+      "id": "spectrum3d",
+      "name": "Spectrum3D",
+      "file": "Spectrum3D.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/spectrum3d",
+      "url": "files/935f2d40d657216c8b234c8efff59e1881e700f05a9646f0049eb7120b17722a.app",
+      "sha256": "935f2d40d657216c8b234c8efff59e1881e700f05a9646f0049eb7120b17722a",
+      "bytes": 4275
+    },
+    {
+      "id": "spectrumlink",
+      "name": "SpectrumLink",
+      "file": "SpectrumLink.app",
+      "origin": "community",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/lishuangtong/SpectrumLink",
+      "url": "files/42ce452c0f34deca4145efe8528819af8aae735792f3b8714ed97e78ec9c67dc.app",
+      "sha256": "42ce452c0f34deca4145efe8528819af8aae735792f3b8714ed97e78ec9c67dc",
+      "bytes": 3320
+    },
+    {
+      "id": "sstv",
+      "name": "SSTV",
+      "file": "SSTV.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sstv",
+      "url": "files/c03bb229ab1a83159bf86b9cceee84edd2ed06092de4ed4a80375b2e44ccdc26.app",
+      "sha256": "c03bb229ab1a83159bf86b9cceee84edd2ed06092de4ed4a80375b2e44ccdc26",
+      "bytes": 6466
+    },
+    {
+      "id": "sysinfo",
+      "name": "SystemInfo",
+      "file": "SystemInfo.app",
+      "origin": "F4HWN / TonTo",
+      "category": "tools",
+      "status": "device",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/sysinfo",
+      "url": "files/861f959e6d84b6042e22b71567b02979050f88deff8d4779f28c689b04f78adb.app",
+      "sha256": "861f959e6d84b6042e22b71567b02979050f88deff8d4779f28c689b04f78adb",
+      "bytes": 5842
+    },
+    {
+      "id": "temp433",
+      "name": "Temp 433",
+      "file": "Temp433.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/Maciekbac/temp433/blob/main/README.md",
+      "url": "files/d46823fc3d124a57bd69cebb3566734d932a4cddf2fb31ff260df90c3369d2eb.app",
+      "sha256": "d46823fc3d124a57bd69cebb3566734d932a4cddf2fb31ff260df90c3369d2eb",
+      "bytes": 6325
+    },
+    {
+      "id": "tetris",
+      "name": "Tetris",
+      "file": "Tetris.app",
+      "origin": "F4HWN / TonTo",
+      "category": "games",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/tetris",
+      "url": "files/4551f5d2e36acad6d736ce73bd24954945e00c2eadc2d7c8c7be34501274ae83.app",
+      "sha256": "4551f5d2e36acad6d736ce73bd24954945e00c2eadc2d7c8c7be34501274ae83",
+      "bytes": 3968
+    },
+    {
+      "id": "thermo",
+      "name": "Thermo",
+      "file": "Thermo.app",
+      "origin": "community",
+      "category": "tools",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/dobrishinov/uvk1-thermo/blob/main/docs/MANUAL.md",
+      "url": "files/9e2d1e548ba2b246047c7e7799d9a30086431ca2aa95f38c21471289a31f9670.app",
+      "sha256": "9e2d1e548ba2b246047c7e7799d9a30086431ca2aa95f38c21471289a31f9670",
+      "bytes": 4406
+    },
+    {
+      "id": "tonecall",
+      "name": "ToneCall",
+      "file": "ToneCall.app",
+      "origin": "F4HWN / TonTo",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/tonecall",
+      "url": "files/b5dd55357e5cd42e21b74ae9d6bad572709a5851b0eac18441e4e1a1439ac0c0.app",
+      "sha256": "b5dd55357e5cd42e21b74ae9d6bad572709a5851b0eac18441e4e1a1439ac0c0",
+      "bytes": 2912
+    },
+    {
+      "id": "tpmseu",
+      "name": "TPMS EU",
+      "file": "TPMSEU.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
+      "url": "files/7256b71b8fbef99072815b395c7a1e1e61455ccbc0fb3e3c5bc9b5838faeacde.app",
+      "sha256": "7256b71b8fbef99072815b395c7a1e1e61455ccbc0fb3e3c5bc9b5838faeacde",
+      "bytes": 4400
+    },
+    {
+      "id": "tpmseu2",
+      "name": "TPMS EU2",
+      "file": "TPMSEU2.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
+      "url": "files/e486965af3810e0ba23dc33eb6c271cd422edb97330a18cdca091a7edd0b1950.app",
+      "sha256": "e486965af3810e0ba23dc33eb6c271cd422edb97330a18cdca091a7edd0b1950",
+      "bytes": 4100
+    },
+    {
+      "id": "tpmseu3",
+      "name": "TPMS EU3",
+      "file": "TPMSEU3.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
+      "url": "files/598b70ba1d750f485536a26c367b1536507127ccc2362f96d747a797c3a5bd66.app",
+      "sha256": "598b70ba1d750f485536a26c367b1536507127ccc2362f96d747a797c3a5bd66",
+      "bytes": 4068
+    },
+    {
+      "id": "tpmsna",
+      "name": "TPMS NA",
+      "file": "TPMSNA.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
+      "url": "files/2d9f3dc9a48b02a8cfc3f5e7786059b72f327c3ca9ebd98635e1fb1ee6c683d6.app",
+      "sha256": "2d9f3dc9a48b02a8cfc3f5e7786059b72f327c3ca9ebd98635e1fb1ee6c683d6",
+      "bytes": 4396
+    },
+    {
+      "id": "tpmsna2",
+      "name": "TPMS NA2",
+      "file": "TPMSNA2.app",
+      "origin": "community",
+      "category": "radio",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
+      "url": "files/301d357483b3f8f83d273e7f7148c1c268d55b82e0f070533fe8c2eb5c523c3d.app",
+      "sha256": "301d357483b3f8f83d273e7f7148c1c268d55b82e0f070533fe8c2eb5c523c3d",
+      "bytes": 4176
+    },
+    {
+      "id": "vfotest",
+      "name": "VFO Test",
+      "file": "VFOTest.app",
+      "origin": "F4HWN / TonTo",
+      "category": "demos",
+      "status": "built",
+      "deps": [],
+      "beam": false,
+      "source": "https://github.com/iittu/TonTo/tree/b290ebfd26c227c5f1ac68d38db3cf15d706eaaa/App/apps/vfotest",
+      "url": "files/ac418ae098720f16e480ffa895a141176362dcce7aaa48016b1c7d828b95595c.app",
+      "sha256": "ac418ae098720f16e480ffa895a141176362dcce7aaa48016b1c7d828b95595c",
+      "bytes": 2652
+    },
+    {
+      "id": "aprsmap",
+      "name": "APRS MAP",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "上游提交包只有已编译的 .app",
+      "source": "https://github.com/zengdingguang/aprsmap/blob/main/README.md"
+    },
+    {
+      "id": "badapple1",
+      "name": "BAD APPLE 1",
+      "origin": "community",
+      "category": "demos",
+      "status": "pending",
+      "detail": "视频资源和源码的再分发许可待确认",
+      "source": "https://github.com/lu-meiagui/BAD-APPLE-F4HWN-APP"
+    },
+    {
+      "id": "bandscan",
+      "name": "BandScan",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/21"
+    },
+    {
+      "id": "cpr110",
+      "name": "CPR110",
+      "origin": "community",
+      "category": "tools",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/85"
+    },
+    {
+      "id": "cwpractice",
+      "name": "CW PRACTICE",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/37"
+    },
+    {
+      "id": "cwtx",
+      "name": "CW TX",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "源码的再分发许可待确认",
+      "source": "https://github.com/lu-meiagui/CW-F4HWN-APP"
+    },
+    {
+      "id": "cwtxrx",
+      "name": "CW Tx Rx",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/33"
+    },
+    {
+      "id": "fcscan",
+      "name": "FC Scan",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/71"
+    },
+    {
+      "id": "flexrx",
+      "name": "FLEX RX",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/25"
+    },
+    {
+      "id": "hfreceiver",
+      "name": "HF Receiver",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "上游面向 K1 外接 Si4732，使用独立 I²C、复位线路和五个补丁槽，需改接 K10 驻留驱动",
+      "source": "https://github.com/fastenaught-byte/HF-SI4732-app-for-F4HWN-forked-from-FM-app/releases/tag/MENU"
+    },
+    {
+      "id": "horusrx",
+      "name": "Horus RX",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/27"
+    },
+    {
+      "id": "invaudio",
+      "name": "InvAudio",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/18"
+    },
+    {
+      "id": "messenger",
+      "name": "MESSENGER",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/36"
+    },
+    {
+      "id": "noisefind",
+      "name": "NOISE FIND",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/30"
+    },
+    {
+      "id": "rttyrx",
+      "name": "RTTY RX",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/34"
+    },
+    {
+      "id": "simpliham",
+      "name": "SimpliHam",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/79"
+    },
+    {
+      "id": "simpliship",
+      "name": "SimpliShip",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/80"
+    },
+    {
+      "id": "smsforfun",
+      "name": "SMS for fun",
+      "origin": "community",
+      "category": "tools",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/55"
+    },
+    {
+      "id": "subghzread",
+      "name": "SubGHz Read",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "社区提交未附可构建源码",
+      "source": "https://github.com/armel/fusion-community/issues/52"
+    },
+    {
+      "id": "wrcx212cb40",
+      "name": "WRCX212 CB-40",
+      "origin": "community",
+      "category": "radio",
+      "status": "pending",
+      "detail": "作者公开了参考实现，尚缺对应发布版构建源码",
+      "source": "https://github.com/Iceburgh746/Iceburgh746/blob/main/uv-k1-cb40-multimode/OPERATING-MANUAL.md"
+    }
+  ],
+  "licenses": {
+    "LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "NOTICE": {
+      "url": "files/0cbee0495b0ef1c3a5db74d8c42e07d07b49970c414d95f473b9957aa5c4b65a.txt",
+      "sha256": "0cbee0495b0ef1c3a5db74d8c42e07d07b49970c414d95f473b9957aa5c4b65a",
+      "bytes": 3220
+    },
+    "FONT-NOTICE.txt": {
+      "url": "files/9fea76af49895d979910a2cbc990a075bbe6a8b2a5bfd5a310ebbbcab61f1c8e.txt",
+      "sha256": "9fea76af49895d979910a2cbc990a075bbe6a8b2a5bfd5a310ebbbcab61f1c8e",
+      "bytes": 2686
+    },
+    "APRS-LICENSE": {
+      "url": "files/f71ea3eab46b8a431afed7f1a2ea3e2af3098cf5d453db9d96bcdcec1c2ded8d.txt",
+      "sha256": "f71ea3eab46b8a431afed7f1a2ea3e2af3098cf5d453db9d96bcdcec1c2ded8d",
+      "bytes": 1089
+    },
+    "temp433-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "temp433-UPSTREAM": {
+      "url": "files/cfb3a0d1d3959f4630716bcc1a5dbe9313dde9d090aa3df7b086423a26630f93.txt",
+      "sha256": "cfb3a0d1d3959f4630716bcc1a5dbe9313dde9d090aa3df7b086423a26630f93",
+      "bytes": 119
+    },
+    "tpmsrx-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "tpmsrx-UPSTREAM": {
+      "url": "files/932273cca14cd2b0566cec09305a32ef6c9cfe1ab815ca94bc54a3d5e195dedc.txt",
+      "sha256": "932273cca14cd2b0566cec09305a32ef6c9cfe1ab815ca94bc54a3d5e195dedc",
+      "bytes": 132
+    },
+    "pickray-LICENSE": {
+      "url": "files/b682bd2cfb960590306512c008527b438240f42aae8b6ef5467ee57403610d45.txt",
+      "sha256": "b682bd2cfb960590306512c008527b438240f42aae8b6ef5467ee57403610d45",
+      "bytes": 1299
+    },
+    "pickray-UPSTREAM": {
+      "url": "files/49bd3cdb711dd07221c2adddf2708aca9ba00876a8e13b5bd1f946b39d3e60b5.txt",
+      "sha256": "49bd3cdb711dd07221c2adddf2708aca9ba00876a8e13b5bd1f946b39d3e60b5",
+      "bytes": 66
+    },
+    "chscan-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "chscan-UPSTREAM": {
+      "url": "files/4b2af0287b1b83c7acee4f7ba9ecc153d1876b8e54c77af6b2d5edb275e47b85.txt",
+      "sha256": "4b2af0287b1b83c7acee4f7ba9ecc153d1876b8e54c77af6b2d5edb275e47b85",
+      "bytes": 137
+    },
+    "aprslinktx-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "aprslinktx-UPSTREAM": {
+      "url": "files/a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0.txt",
+      "sha256": "a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0",
+      "bytes": 140
+    },
+    "cwqsotrainer-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "cwqsotrainer-UPSTREAM": {
+      "url": "files/a75c2bb43caf7dda63d24334b868c560226f411a9df3f36c18a978d59a046489.txt",
+      "sha256": "a75c2bb43caf7dda63d24334b868c560226f411a9df3f36c18a978d59a046489",
+      "bytes": 96
+    },
+    "aprslink-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "aprslink-UPSTREAM": {
+      "url": "files/a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0.txt",
+      "sha256": "a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0",
+      "bytes": 140
+    },
+    "aprslinked-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "aprslinked-UPSTREAM": {
+      "url": "files/a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0.txt",
+      "sha256": "a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0",
+      "bytes": 140
+    },
+    "marine-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "marine-UPSTREAM": {
+      "url": "files/6fbb0f3ebc2eb4f4e2f3c5ed96d3d93bd371506bbefe4fdcbb7bfe5672c3ae6e.txt",
+      "sha256": "6fbb0f3ebc2eb4f4e2f3c5ed96d3d93bd371506bbefe4fdcbb7bfe5672c3ae6e",
+      "bytes": 130
+    },
+    "spectrumlink-LICENSE": {
+      "url": "files/459bb8157e0a356302e1daf27d6c542b7c7ebe526504e1d6597cf9db9a767a5b.txt",
+      "sha256": "459bb8157e0a356302e1daf27d6c542b7c7ebe526504e1d6597cf9db9a767a5b",
+      "bytes": 18571
+    },
+    "spectrumlink-UPSTREAM": {
+      "url": "files/166b9d2ebec5de1490a9b1da94bbe2cc6b6a3b12c1f0c843ca358570bbf024bc.txt",
+      "sha256": "166b9d2ebec5de1490a9b1da94bbe2cc6b6a3b12c1f0c843ca358570bbf024bc",
+      "bytes": 127
+    },
+    "kchat-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "kchat-UPSTREAM": {
+      "url": "files/7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7.txt",
+      "sha256": "7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7",
+      "bytes": 130
+    },
+    "krelay-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "krelay-UPSTREAM": {
+      "url": "files/7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7.txt",
+      "sha256": "7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7",
+      "bytes": 130
+    },
+    "doppler-LICENSE": {
+      "url": "files/baefbcf135b292435f1d748260750da99b8f096c08731be3acce797f3a4ad535.txt",
+      "sha256": "baefbcf135b292435f1d748260750da99b8f096c08731be3acce797f3a4ad535",
+      "bytes": 1071
+    },
+    "doppler-UPSTREAM": {
+      "url": "files/8f18158f48fb38e0e02c5d074f029c43fe5190fd70b37db73d1478b9e71abd04.txt",
+      "sha256": "8f18158f48fb38e0e02c5d074f029c43fe5190fd70b37db73d1478b9e71abd04",
+      "bytes": 135
+    },
+    "thermo-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "thermo-UPSTREAM": {
+      "url": "files/8662249d8330d5bc1b2f9b0a6a4ad7be5e69e831ce7846ba16d5d4bff94396f7.txt",
+      "sha256": "8662249d8330d5bc1b2f9b0a6a4ad7be5e69e831ce7846ba16d5d4bff94396f7",
+      "bytes": 125
+    },
+    "cssfinder-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "cssfinder-UPSTREAM": {
+      "url": "files/a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0.txt",
+      "sha256": "a769e80eaaf76cdd9559b9662224d9f3a2a78ce87a4f27977fc8aaafa479eff0",
+      "bytes": 140
+    },
+    "satfm-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "satfm-UPSTREAM": {
+      "url": "files/dbcfeac9d6cbc3633765c0ec0ad32a040b373f66c36be5ee0208f783adbbd797.txt",
+      "sha256": "dbcfeac9d6cbc3633765c0ec0ad32a040b373f66c36be5ee0208f783adbbd797",
+      "bytes": 139
+    },
+    "selcall-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "selcall-UPSTREAM": {
+      "url": "files/40069b130046b97372106373d752f8bf0967456b49573f964ae8e3a17c200646.txt",
+      "sha256": "40069b130046b97372106373d752f8bf0967456b49573f964ae8e3a17c200646",
+      "bytes": 140
+    },
+    "klink-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "klink-UPSTREAM": {
+      "url": "files/7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7.txt",
+      "sha256": "7e932e8340e9d65f2bbdc770dec4ef05b3377b586010ebc450f34fc8f34839b7",
+      "bytes": 130
+    },
+    "sondedfm17-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "sondedfm17-UPSTREAM": {
+      "url": "files/8c386bcab8b0ede796c205480f3d23b27fdfd153f468b68ee1efe2f423bd1255.txt",
+      "sha256": "8c386bcab8b0ede796c205480f3d23b27fdfd153f468b68ee1efe2f423bd1255",
+      "bytes": 137
+    },
+    "cbskaner-LICENSE": {
+      "url": "files/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "cbskaner-UPSTREAM": {
+      "url": "files/8eeaf86688629dba023d007da8bda46ef139cc045e9b3883b37c9fc571ef4e9c.txt",
+      "sha256": "8eeaf86688629dba023d007da8bda46ef139cc045e9b3883b37c9fc571ef4e9c",
+      "bytes": 118
+    }
+  }
+}
