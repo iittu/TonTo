@@ -16,11 +16,15 @@
 
     cmake --preset K10
     cmake --build --preset K10
-    mkdir -p build/Apps-K10
-    for app in sysinfo siradio fm; do
-        (cd "App/apps/$app" && APP_EXTRA_CFLAGS=-DAPP_K10 bash build.sh) || break
-        cp "App/apps/$app"/*.app build/Apps-K10/
-    done
+    (
+        set -e
+        mkdir -p build/Apps-K10
+        for app in sysinfo siradio fm; do
+            (cd "App/apps/$app" && APP_EXTRA_CFLAGS=-DAPP_K10 bash build.sh)
+            cp "App/apps/$app"/*.app build/Apps-K10/
+        done
+        python3 tools/check_k10_build.py
+    )
 
 主镜像输出到 `build/K10/f4hwn.k10.bin`。上游 Docker 构建入口为 `./compile-firmware.sh K10` 和 `APP_TARGET=k10 ./compile-app.sh sysinfo siradio fm`。首批只交付已检查的三个 App，FlashMap 仍含 K1 的地址常量，其余 App 需逐个审核板型假设。固件内有编译时间，复现某次二进制须固定源码、工具链、构建时间和环境。
 
