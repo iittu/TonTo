@@ -83,3 +83,9 @@ and attribution notices, and NOTICE files.
 Attribution in this file does not imply endorsement by Dual Tachyon,
 OneOfEleven, fagci, Egzumer, muzkr, Armel / F4HWN or any other
 contributor.
+
+UV-K10 Pro port
+---------------
+The K10 board adaptation is derived from f0c/uv-k10-pro-firmware-custom
+(commit f59b10e779f6aad19c3cb7d667d45f738c432c0c). Local changes and
+board-specific limitations are described in README.md and docs/architecture.md.

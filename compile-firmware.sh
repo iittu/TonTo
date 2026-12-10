@@ -18,7 +18,6 @@ set -euo pipefail
 
 IMAGE=uvk1-uvk5v3
 RELEASE_PRESETS=(Fusion Service K10)
-FLASH_LIMIT=$((118 * 1024))
 RAM_LIMIT=$((16 * 1024))
 ASSETS_LIMIT=$((16 * 1024))   # firmware asset zone of a slot (MB_ASSET_SLOT_SIZE)
 
@@ -250,22 +249,26 @@ build_preset() {
 
 print_summary() {
   local i
-  local flash_used flash_free flash_bp flash_pct
+  local flash_limit flash_used flash_free flash_bp flash_pct
   local flash_used_kib100 flash_free_kib100 flash_used_kib flash_free_kib
   local ram_used ram_free ram_bp ram_pct
   local ram_used_kib100 ram_free_kib100 ram_used_kib ram_free_kib
 
   echo ""
-  printf "💾 Flash (limit: %d B / %d.00 KiB)\n" "$FLASH_LIMIT" "$((FLASH_LIMIT / 1024))"
+  printf "💾 Application flash (K10: 120 KiB, K1: 118 KiB)\n"
   printf "%-10s | %10s | %10s | %10s | %10s | %7s\n" \
     "Preset" "Used (B)" "Used (KiB)" "Free (B)" "Free (KiB)" "Usage"
   printf "%-10s-+-%10s-+-%10s-+-%10s-+-%10s-+-%7s\n" \
     "----------" "----------" "----------" "----------" "----------" "-------"
 
   for i in "${!RESULT_PRESETS[@]}"; do
+    flash_limit=$((118 * 1024))
+    if [[ "${RESULT_PRESETS[$i]}" == K10 ]]; then
+      flash_limit=$((120 * 1024))
+    fi
     flash_used="${RESULT_FLASH_SIZES[$i]}"
-    flash_free=$((FLASH_LIMIT - flash_used))
-    flash_bp=$(((flash_used * 10000 + FLASH_LIMIT / 2) / FLASH_LIMIT))
+    flash_free=$((flash_limit - flash_used))
+    flash_bp=$(((flash_used * 10000 + flash_limit / 2) / flash_limit))
     flash_used_kib100=$(((flash_used * 100 + 512) / 1024))
     flash_free_kib100=$(((flash_free * 100 + 512) / 1024))
     printf -v flash_pct "%d.%02d%%" "$((flash_bp / 100))" "$((flash_bp % 100))"
