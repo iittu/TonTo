@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const catalog=await fetch('./catalogue.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('目录加载失败');return r.json();});
 const byId=new Map(catalog.apps.map(a=>[a.id,a]));
 const selected=new Set(catalog.defaultApps), opts=new Set();
-let busy=false;
+let busy=false, flashedHash=null;
 const deps=()=>{
   const ids=new Set(selected);
   for(const id of ids)for(const dep of byId.get(id).deps||[])ids.add(dep);
@@ -27,7 +27,7 @@ function render(){
     const el=document.createElement('label');el.className='choice'+(a.status==='pending'?' pending':'');const box=document.createElement('input');box.type='checkbox';box.checked=ids.includes(a.id);box.disabled=busy||a.status==='pending'||(box.checked&&!selected.has(a.id));
     box.onchange=()=>{if(box.checked)selected.add(a.id);else selected.delete(a.id);render();};
     const s=document.createElement('span'),note=document.createElement('small');
-    note.textContent=(a.origin==='community'?'社区':'F4 / 通透')+' · '+(a.status==='pending'?a.detail:a.status==='device'?'已有实机记录':'已编译，待上机')+(a.beam?' · Beam':'');
+    note.textContent=(a.version?a.version+' · ':'')+(a.origin==='community'?'社区':'F4 / 通透')+' · '+(a.status==='pending'?a.detail:a.status==='device'?'已有实机记录':'已编译，待上机')+(a.beam?' · Beam':'');
     s.append(document.createTextNode(a.name),note);el.append(box,s);
     const link=document.createElement('a');link.href=a.source;link.target='_blank';link.rel='noopener';link.textContent='↗';link.ariaLabel=a.name+' 源码或上游记录';el.append(link);return el;
   }));
@@ -72,12 +72,30 @@ $('download').onclick=()=>task(async()=>{
 $('flash').onclick=()=>$('confirm').showModal();
 $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='flash')task(async()=>{
   const port=await choose(1);report('验证所选固件…',0);
-  await flash(port,await file(catalog.variants[features().join(',')]),report);
+  const image=catalog.variants[features().join(',')];
+  await appFiles();
+  await flash(port,await file(image),report);
+  flashedHash=image.sha256;
   report('主固件各页已确认。正常开机后，点击安装所选 App 和字库。',1);
 });});
 $('install').onclick=()=>task(async()=>{
+  if(deps().some(i=>byId.get(i).beam)&&flashedHash!==catalog.variants[features().join(',')].sha256)throw Error('本组合依赖 Beam 接口，请先从本页写入所选主固件，再连接同一台 K10。');
   const port=await choose(65535);report('验证字库及应用…',0);await install(port,await appFiles(),report);
 });
 $('reset').onclick=()=>{selected.clear();catalog.defaultApps.forEach(id=>selected.add(id));opts.clear();render();};
 for(const k of ['search','category','source'])$(k).oninput=render;
 render();
+
+$('result').onclick=async()=>{
+  const n=$('issue').value,box=$('resultBox');
+  if(!/^[1-9][0-9]{0,8}$/.test(n)){box.textContent='请输入有效的 Issue 编号';return;}
+  try{
+    const r=await fetch('./jobs/'+n+'.json',{cache:'no-cache'});
+    if(r.status===404){box.textContent='尚无结果。请确认请求已提交，稍后重试。';return;}
+    if(!r.ok)throw Error('无法读取编译结果');
+    const info=await r.json();
+    const link=document.createElement('a');link.href='./jobs/'+n+'.zip';link.download='TonTo-build-'+n+'.zip';
+    link.textContent='下载第 '+n+' 号编译包';
+    box.replaceChildren(link,document.createElement('br'),document.createTextNode('SHA-256 '+info.sha256));
+  }catch(e){box.textContent=e.message;}
+};
