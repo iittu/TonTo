@@ -1,10 +1,14 @@
-# TonTo v1.0.0 · Quansheng UV-K10 Pro
+# 通透 TonTo v1.0.0 · Quansheng UV-K10 Pro
 
 [中文](#中文) · [English](#english) · [v1.0.0 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.0)
 
 ## 中文
 
-TonTo 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社区固件。它以 **F4HWN Fusion v7.0.0** 为基础，沿用 f0c 的 K10 板级移植，将 F4 的双 VFO、分类菜单和 App 界面适配到 K10 的实体键盘、GPS、Si4732 收音芯片和 RGB 背光。TonTo 独立计版。开机版本栏和 SystemInfo 显示 TonTo 的版本，串口握手沿用 F4HWN v7.0.0 以兼容已有工具。
+**通透（TonTo）** 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社区固件。它以 **F4HWN Fusion v7.0.0** 为基础，沿用 f0c 的 K10 板级移植，将 F4 的双 VFO、分类菜单和 App 界面适配到 K10 的实体键盘、GPS、Si4732 收音芯片和 RGB 背光。TonTo 独立计版。开机版本栏和 SystemInfo 显示 TonTo 的版本，串口握手沿用 F4HWN v7.0.0 以兼容已有工具。
+
+![通透 v1.0.0 中文界面，展示开机、主屏、语言菜单、应用列表、系统信息、短波、调频广播和 APRS](docs/screenshots/ui-zh.png)
+
+图中是固件实际绘制的 128 × 64 LCD 帧，在 ARM 仿真中采集并等比放大。频率、电量和位置均为演示输入。
 
 ### K10 Pro 上可以做什么
 
@@ -29,7 +33,11 @@ TonTo 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社�
 
 ## English
 
-TonTo is community firmware for the **Quansheng UV-K10 Pro with GPS and a dedicated shortwave antenna connector**. It combines **F4HWN Fusion v7.0.0** and f0c’s K10 board port with support for the K10 keypad, GNSS receiver, Si4732 receiver and RGB backlight. TonTo has its own version number on the startup screen and in SystemInfo. The serial handshake retains the F4HWN v7.0.0 identity for compatibility with existing tools.
+**TonTo (通透)** is community firmware for the **Quansheng UV-K10 Pro with GPS and a dedicated shortwave antenna connector**. It combines **F4HWN Fusion v7.0.0** and f0c’s K10 board port with support for the K10 keypad, GNSS receiver, Si4732 receiver and RGB backlight. TonTo has its own version number on the startup screen and in SystemInfo. The serial handshake retains the F4HWN v7.0.0 identity for compatibility with existing tools.
+
+![TonTo v1.0.0 English UI showing startup, home, language, launcher, SystemInfo, shortwave, broadcast FM and APRS](docs/screenshots/ui-en.png)
+
+These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enlarged with nearest-neighbor scaling. Frequencies, battery readings and coordinates use demonstration inputs.
 
 ### What works on the K10 Pro
 

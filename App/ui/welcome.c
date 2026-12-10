@@ -27,6 +27,9 @@
 #include "misc.h"
 #include "ui/helper.h"
 #include "ui/welcome.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #include "ui/status.h"
 #include "version.h"
 #include "bitmaps.h"
@@ -236,7 +239,50 @@ void UI_DisplayReleaseKeys(void)
     ST7565_BlitFullScreen();
 }
 
-void UI_DisplayWelcome(void)
+#ifdef ENABLE_FEAT_F4HWN
+static void draw_version_label(void)
+{
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+        char label[24];
+        sprintf(label, "%s %s", LCD_STR("TonTo", "通透"), TONTO_VERSION);
+        ZH_Draw(label, 0, LCD_WIDTH - 1, 32, 6);
+        return;
+    }
+#endif
+    const char *const kCapsule = DisplayVersion;
+    const size_t version_width = strlen(kCapsule) * (FONT_SMALL_PITCH);
+    const uint8_t version_x = version_width < LCD_WIDTH
+        ? (uint8_t)((LCD_WIDTH - version_width + 1u) / 2u)
+        : 0u;
+    const uint8_t capsule_left = version_x > 2u ? (uint8_t)(version_x - 3u) : 0u;
+    const size_t capsule_right_candidate = version_x + version_width + 2u;
+    const uint8_t capsule_right = capsule_right_candidate < LCD_WIDTH
+        ? (uint8_t)capsule_right_candidate
+        : (LCD_WIDTH - 1u);
+
+    UI_PrintStringSmallNormal(kCapsule, version_x, 0, 4);
+
+    if (capsule_left > 0u)
+    {
+        UI_DrawLineBuffer(gFrameBuffer, 0, 35, capsule_left - 1u, 35, 1);
+    }
+    gFrameBuffer[4][capsule_left] ^= 0x7F;
+    for (uint8_t x = capsule_left + 1u; x < capsule_right; x++)
+    {
+        gFrameBuffer[4][x] ^= 0xFF;
+        gFrameBuffer[3][x] ^= 0x80;
+    }
+    gFrameBuffer[4][capsule_right] ^= 0x7F;
+    if (capsule_right < LCD_WIDTH - 1u)
+    {
+        UI_DrawLineBuffer(gFrameBuffer, capsule_right + 1u, 35, LCD_WIDTH - 1u, 35, 1);
+    }
+}
+#endif
+
+/* Keep the boot screen callable for framebuffer regression captures. */
+__attribute__((noinline)) void UI_DisplayWelcome(void)
 {
     UI_StatusClear();
 
@@ -322,34 +368,7 @@ void UI_DisplayWelcome(void)
         UI_PrintString(WelcomeString1, 0, 127, 2, 10);
 
 #ifdef ENABLE_FEAT_F4HWN
-        const char *const kCapsule = DisplayVersion;
-        const size_t version_width = strlen(kCapsule) * (FONT_SMALL_PITCH);
-        const uint8_t version_x = version_width < LCD_WIDTH
-            ? (uint8_t)((LCD_WIDTH - version_width + 1u) / 2u)
-            : 0u;
-        const uint8_t capsule_left = version_x > 2u ? (uint8_t)(version_x - 3u) : 0u;
-        const size_t capsule_right_candidate = version_x + version_width + 2u;
-        const uint8_t capsule_right = capsule_right_candidate < LCD_WIDTH
-            ? (uint8_t)capsule_right_candidate
-            : (LCD_WIDTH - 1u);
-
-        UI_PrintStringSmallNormal(kCapsule, version_x, 0, 4);
-
-        if (capsule_left > 0u)
-        {
-            UI_DrawLineBuffer(gFrameBuffer, 0, 35, capsule_left - 1u, 35, 1);
-        }
-        gFrameBuffer[4][capsule_left] ^= 0x7F;
-        for (uint8_t x = capsule_left + 1u; x < capsule_right; x++)
-        {
-            gFrameBuffer[4][x] ^= 0xFF;
-            gFrameBuffer[3][x] ^= 0x80;
-        }
-        gFrameBuffer[4][capsule_right] ^= 0x7F;
-        if (capsule_right < LCD_WIDTH - 1u)
-        {
-            UI_DrawLineBuffer(gFrameBuffer, capsule_right + 1u, 35, LCD_WIDTH - 1u, 35, 1);
-        }
+        draw_version_label();
 
         /*
         #ifdef ENABLE_FEAT_F4HWN_MEM

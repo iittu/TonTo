@@ -23,6 +23,8 @@ class Display(Radio):
         super().__init__(build / "f4hwn.k10.elf")
         self.hook("WaitWIP.lto_priv.0", lambda *_: None)
         install_font(self, build)
+        self.cpu.mem_write(self.sym["gBatteryVoltageAverage"], struct.pack("<H", 763))
+        self.cpu.mem_write(self.sym["gBatteryDisplayLevel"], b"\x05")
         def read(addr, buf, size, _):
             if 0x1fc000 <= addr < 0x1fe000: return self.read(addr, buf, size, _)
             raise AssertionError(f"unexpected physical flash read at {addr:x}")
@@ -44,6 +46,16 @@ def screens(build, nor):
     r = Display(build, nor)
     def byte(sym, val):
         r.cpu.mem_write(r.sym[sym], bytes([val]))
+    display_field, message = layout(build, ["offsetof(__typeof__(gEeprom),POWER_ON_DISPLAY_MODE)",
+                                            "POWER_ON_DISPLAY_MODE_MESSAGE"])
+    r.cpu.mem_write(r.sym["gEeprom"] + display_field, bytes([message]))
+    r.nor[0xa0c8:0xa0e8] = b"UV-K10 Pro".ljust(16,b"\0") + b"GPS / SW".ljust(16,b"\0")
+    r.hook("ST7565_ContrastAndInv", lambda *_: None)
+    for lang, flag in (("en",1), ("zh",0)):
+        byte("gK10English",flag)
+        r.call("UI_DisplayWelcome")
+        yield "welcome-" + lang, r.frame()
+
     for symbol, val in (("gMenuCategory",0),("gMenuLevel",0),("gMenuCursor",0)):
         byte(symbol,val)
     r.call("UI_MENU_BuildCategoryScreen")
@@ -79,8 +91,11 @@ def screens(build, nor):
         r.cpu.mem_write(ee+channel+2*i,struct.pack("<H",ch))
     r.cpu.mem_write(ee+dual,b"\x01")
     r.call("RADIO_SelectVfos")
-    r.call("UI_DisplayMain")
-    yield "main",r.frame()
+    for lang, flag in (("en",1), ("zh",0)):
+        byte("gK10English",flag)
+        r.call("UI_DisplayMain")
+        r.call("UI_DisplayStatus.part.0")
+        yield "main-" + lang, r.frame()
 
     # Compare all 144 pixels with Dondji's shipped glyph, without scaling.
     r.call("UI_DisplayClear")
@@ -96,6 +111,11 @@ def screens(build, nor):
 
     # Exercise the actual message editor (including EXIT) at every row boundary.
     r.hook("KEYBOARD_GetKey", lambda *_: r.cpu.reg_write(REGS[0], next(keys)))
+    for lang, flag in (("en",1), ("zh",0)):
+        byte("gK10English",flag)
+        keys = iter((19,13))
+        r.call("edit_position")
+        yield "aprs-position-" + lang, r.frame()
     for length in (0, 9, 18, 36, 54, 67):
         keys = iter((19,13))
         title = "目标呼号" if length == 9 else "消息正文"
