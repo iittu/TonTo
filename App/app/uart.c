@@ -1097,17 +1097,10 @@ static bool K10_StockCommand(uint32_t Port, uint8_t *b)
         return true;
     }
 
-    case 0x02C5: {  /* write external flash, physical: addr, size, flag, session, data */
-        const uint32_t addr = rd32(b + 4);
-        const uint16_t n    = rd16(b + 8);
-        if (rd32(b + 12) != *k10_ts(Port) || addr >= 0x1FF000u || addr + n > 0x1FF000u ||
-            n + 12u > rd16(b + 2))
-            return true;
-        PY25Q16_WriteBufferPhys(addr, b + 16, n);
-        memcpy(r + 4, b + 4, 4);
-        k10_reply(Port, 0x02C6, r, 4);
+    case 0x02C5:
+        /* Stock CPS addresses are physical. Allow backup via 0x02C3, but do
+         * not acknowledge or modify unowned sectors from a programming app. */
         return true;
-    }
 
     case 0x02CF:    /* RSSI: REG_67 & 0x1FF, noise REG_65 & 0x7F, glitch REG_63,
                      * plus calibrated per-VFO dBm (gK10VfoRssi[0..1], int16 LE) */

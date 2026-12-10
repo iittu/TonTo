@@ -74,7 +74,6 @@ static volatile bool TC_Flag;
  * shared calibration mirror / logo / log at 0xD0000, >= 0x20000 physical
  * (the stock data stays untouched). See the K10 map in mb_flash.h. */
 static uint32_t BankBase = 0x000C0000u;
-static bool gNoBankMap;   /* PY25Q16_WriteBufferPhys: stock-protocol writes by physical address */
 
 void PY25Q16_SetBankBase(uint32_t Base)
 {
@@ -83,7 +82,7 @@ void PY25Q16_SetBankBase(uint32_t Base)
 
 static inline uint32_t BankMap(uint32_t Address)
 {
-    if (gNoBankMap || Address >= 0x20000u)
+    if (Address >= 0x20000u)
         return Address;
     return Address < PY25Q16_BANK_SHARED_FROM ? Address + BankBase : Address + 0xC0000u;
 }
@@ -115,10 +114,9 @@ static inline uint32_t BankMap(uint32_t Address)
  *   0x10000-0x1FFFF -> 0xD0000   calibration mirror (built from 0x20000 on first
  *                                boot, see SETTINGS_K10_InitCalibration), logo, log
  * Addresses >= 0x20000 are physical (stock calibration is read there directly). */
-static bool gNoBankMap;   /* PY25Q16_WriteBufferPhys: stock-protocol writes by physical address */
 static inline uint32_t BankMap(uint32_t Address)
 {
-    return (Address < 0x20000u && !gNoBankMap) ? (Address + 0xC0000u) : Address;
+    return (Address < 0x20000u) ? (Address + 0xC0000u) : Address;
 }
 #else
 static inline uint32_t BankMap(uint32_t Address)
@@ -498,16 +496,6 @@ void PY25Q16_WriteBuffer(uint32_t Address, const void *pBuffer, uint32_t Size, b
 #ifdef ENABLE_K10
 #endif
 }
-
-#ifdef ENABLE_K10
-/* Read-modify-write by physical address (stock K10 protocol 0x02C5). */
-void PY25Q16_WriteBufferPhys(uint32_t Address, const void *pBuffer, uint32_t Size)
-{
-    gNoBankMap = true;
-    PY25Q16_WriteBuffer(Address, pBuffer, Size, false);
-    gNoBankMap = false;
-}
-#endif
 
 void PY25Q16_SectorErase(uint32_t Address)
 {

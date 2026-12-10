@@ -278,8 +278,13 @@ static void load_system_info(void)
     const uint32_t reset_flags =
         *(const volatile uint32_t *)RCC_CSR_ADDRESS;
 
-    g.core.flash_used = (uint32_t)(uintptr_t)A->sys_flash_end - 0x08002800u;
-    g.core.flash_total = 118u * 1024u;
+#ifdef APP_K10
+    const uint32_t app_base = 0x08002000u;
+#else
+    const uint32_t app_base = 0x08002800u;
+#endif
+    g.core.flash_used = (uint32_t)(uintptr_t)A->sys_flash_end - app_base;
+    g.core.flash_total = 0x08020000u - app_base;
     g.core.ram_used = (uint32_t)(uintptr_t)A->sys_ram_end - 0x20000000u;
     g.core.ram_total = 16u * 1024u;
     refresh_memory();
@@ -610,7 +615,13 @@ static void format_item_value(uint8_t item, char *out)
         A->asset_read(T_IWDG_STOP + ((g.core.option_modes >> 4) & 1u) *
                       T_IWDG_STOP_STRIDE, out, T_IWDG_STOP_STRIDE);
         break;
-    case 41: A->asset_read(T_SPI_FLASH, out, T_SPI_FLASH_LEN); break;
+    case 41:
+#ifdef APP_K10
+        put_text(out, "UNPROBED");
+#else
+        A->asset_read(T_SPI_FLASH, out, T_SPI_FLASH_LEN);
+#endif
+        break;
     case 42: format_size(out, g.core.ram_free_now, 0u); break;
     case 43: format_size(out, g.core.ram_free_min, 0u); break;
     case 44: format_size(out, g.core.stack_used_max, 0u); break;

@@ -80,6 +80,9 @@ enable_feature(ENABLE_K10_TX)   # K10 TX path checked against stock 0x8006a98:
                                 # GPIO0 RX off, GPIO3/4 band path, GPIO1 PA on,
                                 # PA6 + GPIO2 audio off; same as K5/K1
 if(ENABLE_K10)
+    if(ENABLE_FEAT_F4HWN_MULTIBOOT)
+        message(FATAL_ERROR "K10 slot 0 overlaps the factory logo at 0x045000. Select the single-image K10 layout.")
+    endif()
     if(ENABLE_SWD)
         message(FATAL_ERROR "ENABLE_K10: PA13/PA14 are backlight and keypad column, ENABLE_SWD must be OFF.")
     endif()
