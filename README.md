@@ -1,33 +1,90 @@
-# UV-K10 Pro · F4HWN v7.0 移植
+# TonTo v1.0.0 · Quansheng UV-K10 Pro
 
-面向带 GPS、短波的泉盛 UV-K10 Pro。当前交付是可以离线重建的实验固件，尚待原厂机串口备份、首刷和回退验证。
+[中文](#中文) · [English](#english) · [v1.0.0 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.0)
 
-- [工程架构、板级连接与片内/片外地址图](docs/architecture.md)
-- [从备份、编译和刷写到验收、救砖与发布的操作流程](docs/operations.md)
-- [第一阶段验证记录与未决问题](docs/phase1.md)
+## 中文
 
-常驻程序继承 f0c 的 K10 板级适配和 F4HWN Fusion v7.0.0。主界面、菜单、App 调度和 K10 GNSS/Si4732 驱动沿用其实现。本版本关闭多启动以保护 0x045000 的原厂图，禁用原厂协议的通用物理写命令，保留常规物理读取和 App 安装通路。SystemInfo 按 K10 的 120 KiB 应用窗显示占用；外置器件容量显示 UNPROBED，等待本机识别。
+TonTo 是面向**带 GPS 和独立短波天线口的泉盛 UV-K10 Pro** 的社区固件。它以 **F4HWN Fusion v7.0.0** 为基础，沿用 f0c 的 K10 板级移植，将 F4 的双 VFO、分类菜单和 App 界面适配到 K10 的实体键盘、GPS、Si4732 收音芯片和 RGB 背光。TonTo 独立计版。开机版本栏和 SystemInfo 显示 TonTo 的版本，串口握手沿用 F4HWN v7.0.0 以兼容已有工具。
 
-## 构建
+### K10 Pro 上可以做什么
 
-从仓库根目录运行。原生工具链使用 Arm GNU Toolchain 13.3.Rel1（arm-none-eabi），另需 CMake ≥3.22、Ninja、Python 3 和 Bash。本次 macOS 工作区已将工具链放入忽略目录，可直接设置：
+| 功能 | 操作与表现 |
+| --- | --- |
+| 中英文切换 | 在「显示 → 语言」或 **Display → Lang** 选择并按 MENU 保存。主界面、菜单和三个配套 App 随之切换。中文使用 Dondji 的文泉驿字形，英文使用 F4 的原始标签、字体和菜单排版。 |
+| 面板操作 | A/B 切换活动行，V/M 切换频率与信道，Band 切换频段。调数值时左减右加，浏览列表时左上一项、右下一项。信道库为空时，V/M 可引导保存首个信道。长按 6 到达门槛即打开 Apps。 |
+| 短波与调频广播 | **SW Radio** 支持 AM、LSB、USB、FM。短按 3 Mod 切解调，MENU 选择带宽或步进，左右键调值。优化后的 Si4732 冷加载在一台样机上约 1.27 秒，LSB 与 USB 之间切换复用已加载的补丁。主屏按 0 可进入 **BroadcastFM**。 |
+| GPS 与内置 APRS | GPSpos 显示定位状态、坐标、UTC、海拔和卫星数。主屏按 2 Msg 进入 APRS，可接收 Bell 202 / AX.25 包，发送位置或文字。位置可选实时 GPS 或手动坐标。首次手动编辑预填上海参考点，按 MENU 才保存。 |
+| 定时位置报告 | APRS 中按 5 循环选择关闭、1、5、10 或 30 分钟。退出到主屏后继续计时，绑定启用时的发射频率，信道忙时等待。接收解码在 APRS 前台运行。 |
+| 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
+| 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
-    export PATH="$PWD/local/toolchains/arm-gnu-toolchain-13.3.rel1-darwin-arm64-arm-none-eabi/bin:$PATH"
+### 首次安装
 
-    cmake --preset K10
-    cmake --build --preset K10
-    (
-        set -e
-        mkdir -p build/Apps-K10
-        for app in sysinfo siradio fm; do
-            (cd "App/apps/$app" && APP_EXTRA_CFLAGS=-DAPP_K10 bash build.sh)
-            cp "App/apps/$app"/*.app build/Apps-K10/
-        done
-        python3 tools/check_k10_build.py
-    )
+1. 在原厂固件正常开机时，用 USB 数据线连接手台。安装 Python 的 `pyserial`，运行 `python3 tools/k10_backup.py --list` 查看端口，再运行 `python3 tools/k10_backup.py --port <端口>`。保存并核对两遍镜像、独立校准文件和校验清单。备份范围是原厂串口开放的片外区域，MCU Bootloader 和片内应用需单独考虑。[备份与恢复流程](docs/operations.md)
+2. 按下方命令构建 **K10-ZH** 双语版。关机，按住 PTT 开机进入 K10 DFU，用支持 UV-K10 Pro 原始应用镜像的上传工具写入下表的主固件。
+3. 正常重启，用支持 F4 App 槽位的安装工具先装字库，再装三个同版 App。表中槽号从 0 起算；若安装工具从 1 编号，请按表中物理地址核对。覆盖前先检查槽位内容。
+4. 打开 SystemInfo 查看版本，在 Display 切一次语言，然后依次打开短波和调频广播。APRS 已内置，主屏短按 2 即可进入。[完整键位说明](docs/k10-panel.md) · [双语界面验收](docs/k10-zh.md)
 
-主镜像输出到 `build/K10/f4hwn.k10.bin`。上游 Docker 构建入口为 `./compile-firmware.sh K10` 和 `APP_TARGET=k10 ./compile-app.sh sysinfo siradio fm`。首批只交付已检查的三个 App，FlashMap 仍含 K1 的地址常量，其余 App 需逐个审核板型假设。固件内有编译时间，复现某次二进制须固定源码、工具链、构建时间和环境。
+**验证范围。** 开发样机完成了短波与 FM 广播接收，并与运行 F4 v7 的 UV-K1 在 438.800 MHz 完成无亚音双向语音测试。发布前的双语构建已在样机写入，三个 App 和字库槽位逐字节回读通过，原厂校准与同机备份一致。APRS 编解码、手动位置和后台定时逻辑通过软件回环或 ARM 仿真。APRS 空口收发、手机端 BLE 写频及射频仪表指标仍待实机验收。
 
-## 来源与发布
+## English
 
-根目录是独立 Git 仓库。固件源树取自 f0c 的不可变提交，保留许可证、依赖声明和 NOTICE。上游非构建用归档、预编译原厂包、M5 工具和网页服务未导入。原版 K1 的参照构建位于本机 `local/reference-builds/K1-Fusion-v7.0.0/`。所有设备资料与官网二进制集中在忽略目录 `local/`。公开仓库和刷机页面安排在实机验收后的发布阶段。
+TonTo is community firmware for the **Quansheng UV-K10 Pro with GPS and a dedicated shortwave antenna connector**. It combines **F4HWN Fusion v7.0.0** and f0c’s K10 board port with support for the K10 keypad, GNSS receiver, Si4732 receiver and RGB backlight. TonTo has its own version number on the startup screen and in SystemInfo. The serial handshake retains the F4HWN v7.0.0 identity for compatibility with existing tools.
+
+### What works on the K10 Pro
+
+| Feature | How to use it |
+| --- | --- |
+| English and Simplified Chinese | Select **Display → Lang** and press MENU. The setting applies to the home screen, menus and three companion apps. Chinese uses the WenQuanYi glyphs from Dondji. English uses the original F4 labels, fonts and menu layout. |
+| K10 keypad | A/B selects the active VFO, V/M switches between frequency and memory, and Band selects the band. Left decreases a value or selects the previous list item. Right increases it or selects the next item. V/M offers to save the first channel when memory is empty. Hold 6 to open Apps as soon as the hold threshold is reached. |
+| Shortwave and broadcast FM | **SW Radio** supports AM, LSB, USB and FM. Press 3 Mod to change demodulation, MENU to select bandwidth or tuning step, and the arrows to adjust. One test unit took about 1.27 seconds for the optimized Si4732 cold start. LSB and USB share the loaded patch. Press 0 on the home screen for **BroadcastFM**. |
+| GPS and resident APRS | GPSpos shows fix status, coordinates, UTC, altitude and satellite count. Press 2 Msg for the Bell 202 / AX.25 receiver, position reports and text messages. Choose a live GPS fix or enter coordinates manually. The editor initially suggests a Shanghai reference point and saves it only when confirmed. |
+| Periodic position reports | In APRS, press 5 to select Off, 1, 5, 10 or 30 minutes. The timer continues on the home screen, stays bound to the transmit frequency selected when armed, and waits on a busy channel. Packet reception runs while the APRS screen is open. |
+| Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
+| Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
+
+### First installation
+
+1. Boot stock firmware normally and connect a USB data cable. Install the Python package `pyserial`. Run `python3 tools/k10_backup.py --list`, then `python3 tools/k10_backup.py --port <port>`. Keep both external-flash images, the calibration copy and the verification manifest. The stock serial window excludes the internal MCU application and bootloader.
+2. Build **K10-ZH** using the commands below. Power off, hold PTT and power on to enter K10 DFU. Use a UV-K10 Pro uploader that accepts a raw K10 application image to write the main firmware.
+3. Reboot normally. Use an installer that supports the F4 app-slot protocol to install the matching font pack first, then the three companion apps. The table uses **zero-based** slots. Check the physical address if the installer numbers them from one, and inspect a slot before overwriting it.
+4. Check the version in SystemInfo, switch languages in Display, and open SW Radio and BroadcastFM. APRS ships in the main firmware and opens with a short press of 2 on the home screen.
+
+**Verification scope.** A development unit received shortwave and FM broadcasts and exchanged two-way voice at 438.800 MHz without subtones with an F4 v7 UV-K1. The pre-release bilingual build was installed on the K10. All three app slots and the font slot passed byte-for-byte readback, and factory calibration matched the original backup. Software loopback and ARM emulation covered APRS frames, manual coordinates and the background timer. Over-the-air APRS, phone-based BLE programming and instrumented RF measurements still need hardware acceptance.
+
+## 构建与文件 / Build and files
+
+工具 / Requirements: Arm GNU Toolchain **13.3.Rel1** (`arm-none-eabi-gcc` on PATH), CMake ≥ 3.22, Ninja, Python 3, Bash. 从仓库根目录执行 / Run from the repository root:
+
+```bash
+git clone --branch v1.0.0 https://github.com/iittu/TonTo.git
+cd TonTo
+cmake --preset K10-ZH
+cmake --build --preset K10-ZH
+(
+    set -e
+    mkdir -p build/K10-ZH/apps
+    for app in sysinfo siradio fm; do
+        (cd "App/apps/$app" && APP_LANG=zh_CN APP_EXTRA_CFLAGS=-DAPP_K10 bash build.sh)
+        cp "App/apps/$app/"*.app build/K10-ZH/apps/
+    done
+    python3 tools/check_k10_build.py --build-dir build/K10-ZH
+)
+```
+
+| `build/K10-ZH/` 下的产物 / Output | 写入位置 / Destination |
+| --- | --- |
+| `f4hwn.k10.bin` | MCU application at `0x08002000`, 120 KiB window |
+| `K10Font.app` | External flash slot 45, `0x1FC000` |
+| `apps/SystemInfo.app` | Slot 0, `0x1A2000` |
+| `apps/SWRadio.app` | Slot 1, `0x1A4000` |
+| `apps/BroadcastFM.app` | Slot 2, `0x1A6000` |
+
+## 来源与许可 / Credits and licenses
+
+- F4HWN Fusion v7.0.0 · [Armel / F4HWN and contributors](https://github.com/armel/uv-k1-k5v3-firmware-custom)
+- K10 board support · [f0c/uv-k10-pro-firmware-custom](https://github.com/f0c/uv-k10-pro-firmware-custom/tree/f59b10e779f6aad19c3cb7d667d45f738c432c0c)
+- Chinese glyphs · [claychow/Dondji](https://github.com/claychow/Dondji/tree/c80bea0ec52303c565070922a9db85bac2e8e5d1) · [WenQuanYi font notice](App/ui/fonts/k10-zh/NOTICE.txt)
+- APRS modem · [guanzi008/uv-k10pro-firmware](https://github.com/guanzi008/uv-k10pro-firmware) · [MIT license](App/app/k10_aprs.LICENSE)
+- 主固件采用 Apache-2.0，各组件保留各自许可。The main firmware is Apache-2.0 licensed. Bundled components retain their respective licenses. [LICENSE](LICENSE) · [NOTICE](NOTICE)
+- [板级架构与 Flash 地址图 / Board architecture and flash map](docs/architecture.md) · [操作流程 / Operations](docs/operations.md)

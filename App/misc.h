@@ -222,6 +222,10 @@ extern enum BacklightOnRxTx_t gSetting_backlight_on_tx_rx;
     extern bool               gSetting_set_tmr;
 #ifdef ENABLE_K10
     extern bool               gSetting_k10_gps;
+    extern uint8_t            gSetting_k10_rgb;
+#ifdef ENABLE_K10_ZH
+    extern uint8_t gK10English;
+#endif
     extern bool               gSetting_k10_ble;
 #endif
     extern bool               gSetting_set_ptt_session;

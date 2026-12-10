@@ -15,6 +15,7 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
 #include <string.h>
 
 #include "app/dtmf.h"
@@ -186,7 +187,7 @@ void SETTINGS_InitEEPROM(void)
     #endif
     gEeprom.KEY_LOCK = (Data[4] & 0x01) != 0;
 #ifdef ENABLE_K10
-    gEeprom.SET_NAV = false;
+    gEeprom.SET_NAV = true;
 #else
     gEeprom.SET_NAV = (Data[4] & 0x40) != 0;
 #endif
@@ -565,9 +566,13 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         */
 
         const uint8_t display_settings = Data[5];
-        // Bit 5 is reserved and cleared by SETTINGS_SaveSettings().
-        // If it is set, the display settings byte is not initialized.
+#ifdef ENABLE_K10
+        /* Bit 5 belongs to GNSS on this board; the erased/first-boot
+         * patterns have no user-selected display values yet. */
+        const bool display_settings_valid = display_settings != 0xff && display_settings != 0xef;
+#else
         const bool display_settings_valid = (display_settings & 0x20u) == 0u;
+#endif
         int tmp = display_settings_valid ? (display_settings >> 4) : 0;
 
 #ifdef ENABLE_FEAT_F4HWN_INV
@@ -581,7 +586,13 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         gEeprom.KEY_3_LONG_PRESS_ACTION  = (Data[1] < ACTION_OPT_LEN) ? Data[1] : ACTION_OPT_GPS;
         /* K10: bit 7 of this byte = BLE on (the lock mode only uses low bits) */
         gSetting_k10_ble = (Data[2] != 0xFF) && (Data[2] & 0x80);
-        gSetting_set_lck = ((Data[2] & 0x7F) < SET_LCK_LEN) ? (Data[2] & 0x7F) : SET_LCK_KEYS;
+        gSetting_k10_rgb = Data[2] == 0xff ? 0 : (Data[2] >> 4) & 7;
+        if (gSetting_k10_rgb > 6) gSetting_k10_rgb = 0;
+        gSetting_set_lck = (Data[2] & 7) < SET_LCK_LEN ? (Data[2] & 7) : SET_LCK_KEYS;
+#ifdef ENABLE_K10_ZH
+        gK10EnglishPreference = Data[2] != 0xff && (Data[2] & 8u);
+        ZH_RefreshLanguage();
+#endif
 #else
         gSetting_set_lck = (Data[2] < SET_LCK_LEN) ? Data[2] : SET_LCK_KEYS;
 #endif
@@ -591,7 +602,7 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         /* K10: GPS on when this bit is 0. The upstream first-boot reset writes
          * back an erased 0xFF with only bit 4 cleared (0xEF), so a 1 must mean
          * "off" or every new install starts with GPS on. */
-        gSetting_k10_gps = ((tmp >> 1) & 0x01) == 0;
+        gSetting_k10_gps = (display_settings & 0x20u) == 0;
 #endif
 #ifdef ENABLE_FEAT_F4HWN_SET_FNT
         gSetting_set_fnt = (Data[3] < FONT_VARIANT_COUNT)
@@ -974,8 +985,11 @@ void SETTINGS_FactoryReset(bool bIsAll)
     uint8_t Data8[0x10];
     PY25Q16_ReadBuffer(0x00A000, Data8, sizeof(Data8));
 
-    // SET_NAV to false
+#ifdef ENABLE_K10
+    Data8[4] |= 0x40;
+#else
     Data8[4] &= (uint8_t)~0x40;  // Clear bit 6 (SET_NAV) for UV-K1 by default
+#endif
 
     #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
         // MENU_LOCK & KEY_LOCK to 0
@@ -993,7 +1007,7 @@ void SETTINGS_FactoryReset(bool bIsAll)
     PY25Q16_WriteBuffer(0x00A000, Data8, sizeof(Data8), false);
 
     // Keep RAM consistent with the persisted defaults.
-    gEeprom.SET_NAV = false;
+    gEeprom.SET_NAV = (Data8[4] & 0x40) != 0;
     #ifdef ENABLE_FEAT_F4HWN_SET_FNT
         if (bIsAll)
             gSetting_set_fnt = FONT_VARIANT_DEFAULT;
@@ -1356,6 +1370,10 @@ void SETTINGS_SaveSettings(void)
 #endif
     State[2] = gSetting_set_lck;
 #ifdef ENABLE_K10
+    State[2] |= gSetting_k10_rgb << 4;
+#ifdef ENABLE_K10_ZH
+    if (gK10EnglishPreference) State[2] |= 8u;
+#endif
     if (gSetting_k10_ble)
         State[2] |= 0x80;
 #endif

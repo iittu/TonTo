@@ -75,6 +75,7 @@
 #else
 #define APP_SLOT_COUNT    64u
 #endif
+#define K10_FONT_SLOT 45u
 #define APP_SLOT_READ_MAX 128u          /* largest host read of one slot          */
 #define APP_SLOT_BASE(s)  (APP_REGION_BASE + (uint32_t)(s) * APP_SLOT_STRIDE)
 
@@ -136,6 +137,9 @@
 /* Serial ports (serial_read / serial_write / serial_ctl, API level 3): the
  * USB-C port; serial_ctl tells which ports this firmware has (APP_SERIAL_OK). */
 #define APP_CAP_SERIAL        0x00000040u
+#define APP_CAP_SYSINFO_COLLECT 0x00000200u
+#define APP_CAP_UI_LANGUAGE  0x00000100u /* live display language via the K10 API tail */
+#define APP_CAP_K10_ZH        0x00000080u /* GB2312 LCD renderer */
 
 /* Aligned RAM objects; app_overlay.c pins every serialized field offset. */
 typedef struct {

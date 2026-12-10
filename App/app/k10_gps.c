@@ -13,6 +13,7 @@
  * restores 38400 so the K-port programming protocol works again.
  * Soft power-off still works here through the SysTick fallback (board.c). */
 
+#include "ui/language.h"
 #include <string.h>
 #include "app/k10_gps.h"
 #include "driver/bk4819.h"
@@ -24,6 +25,7 @@
 #include "external/printf/printf.h"
 #include "misc.h"
 #include "settings.h"
+#include "scheduler.h"
 #include "ui/helper.h"
 #include "ui/ui.h"
 #include "py32f071_ll_dma.h"
@@ -42,6 +44,8 @@ typedef struct {
 } gps_info_t;
 
 static gps_info_t gGps;
+static uint32_t lastRmc;
+static bool pagePower;
 static bool       gSi;   /* Si4732 fitted (detected when the page opens) */
 static char       gLine[96];
 static uint8_t    gLineLen;
@@ -91,10 +95,15 @@ static void parse_line(void)
             split3(gGps.time, f, ':');
         field(2, f, sizeof(f));
         gGps.valid = f[0];
+        lastRmc = SCHEDULER_GetTick10ms();
+        gGps.lat[0] = gGps.lon[0] = 0;
         field(3, f, 11); field(4, h, sizeof(h));
-        if (f[0]) sprintf(gGps.lat, "%s %s", f, h);
+        if (f[0] && (h[0]=='N' || h[0]=='S') && !h[1])
+            sprintf(gGps.lat, "%s %c", f, h[0]);
         field(5, f, 12); field(6, h, sizeof(h));
-        if (f[0]) sprintf(gGps.lon, "%s %s", f, h);
+        if (f[0] && (h[0]=='E' || h[0]=='W') && !h[1])
+            sprintf(gGps.lon, "%s %c", f, h[0]);
+        if (!gGps.lat[0] || !gGps.lon[0]) gGps.valid = 'V';
         field(9, f, sizeof(f));
         if (strlen(f) >= 6)
             split3(gGps.date, f, '/');
@@ -121,25 +130,60 @@ static void feed(uint8_t c)
         gLine[gLineLen++] = (char)c;
 }
 
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+static bool details_page;
+#endif
+
 static void draw(bool on)
 {
-    char s[24];
+    char s[36];
     UI_DisplayClear();
     (void)on;
-    sprintf(s, "GPS %s  %s", gSetting_k10_gps ? "ON" : "PAGE",
-            gGps.valid == 'A' ? "FIX" : (gGps.sentences ? "NO FIX" : "--"));
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    UI_StatusClear();
+    sprintf(s, "GPS %s   < >   %s", gSetting_k10_gps ? "ON" : "PAGE", details_page ? "2/2" : "1/2");
+    GUI_DisplaySmallest(s, 2, 1, true, true);
+    ST7565_BlitStatusLine();
+    const bool fix = K10_GPS_HasFix();
+    if (details_page) {
+        ZH_Draw(LCD_STR("GPS details", "定位详情"), 0, 127, 0, 6);
+        sprintf(s, "UTC %s %s", gGps.time[0] ? gGps.time : "--:--:--", gGps.date);
+        ZH_Draw(s, 1, 0, 14, 6);
+        sprintf(s, "NMEA %u   SI4732 %s", (unsigned)gGps.sentences, gSi ? "+" : "-");
+        ZH_Draw(s, 1, 0, 28, 6);
+        ZH_Draw(gSetting_k10_gps ? LCD_STR("* GPS OFF   EXIT", "*关闭定位  EXIT") : LCD_STR("* GPS ON   EXIT", "*开启定位  EXIT"), 0, 127, 43, 6);
+    } else {
+        ZH_Draw(fix ? LCD_STR("GPS fix", "已定位") : LCD_STR("No GPS fix", "未定位"), 0, 127, 0, 6);
+        sprintf(s, LCD_STR("Lat  %s", "纬度  %s"), fix && gGps.lat[0] ? gGps.lat : "-");
+        ZH_Draw(s, 2, 0, 14, 6);
+        sprintf(s, LCD_STR("Lon  %s", "经度  %s"), fix && gGps.lon[0] ? gGps.lon : "-");
+        ZH_Draw(s, 2, 0, 28, 6);
+        sprintf(s, LCD_STR("Alt %sm", "海拔 %sm"), gGps.alt[0] ? gGps.alt : "-");
+        ZH_Draw(s, 2, 0, 43, 6);
+        sprintf(s, LCD_STR("S %s", "星 %s"), gGps.sats[0] ? gGps.sats : "-");
+        ZH_Draw(s, 95, 0, 43, 6);
+    }
+        ST7565_BlitFullScreen();
+        return;
+    }
+#endif
+    sprintf(s, "GPS %s  %s", gSetting_k10_gps ? LCD_STR("ON", "开") : LCD_STR("PAGE", "查看"),
+            K10_GPS_HasFix() ? LCD_STR("FIX", "已定位") : (gGps.sentences ? LCD_STR("NO FIX", "未定位") : "--"));
     UI_PrintStringSmallBold(s, 0, 0, 0);
     sprintf(s, "UTC %s %s", gGps.time[0] ? gGps.time : "--:--:--", gGps.date);
     UI_PrintStringSmallNormal(s, 0, 0, 1);
-    sprintf(s, "LAT %s", gGps.lat[0] ? gGps.lat : "-");
+    sprintf(s, LCD_STR("LAT %s", "纬度 %s"), K10_GPS_HasFix() && gGps.lat[0] ? gGps.lat : "-");
     UI_PrintStringSmallNormal(s, 0, 0, 2);
-    sprintf(s, "LON %s", gGps.lon[0] ? gGps.lon : "-");
+    sprintf(s, LCD_STR("LON %s", "经度 %s"), K10_GPS_HasFix() && gGps.lon[0] ? gGps.lon : "-");
     UI_PrintStringSmallNormal(s, 0, 0, 3);
-    sprintf(s, "ALT %sm SAT %s", gGps.alt[0] ? gGps.alt : "-", gGps.sats[0] ? gGps.sats : "-");
+    sprintf(s, LCD_STR("ALT %sm SAT %s", "海拔 %sm 星数 %s"), gGps.alt[0] ? gGps.alt : "-", gGps.sats[0] ? gGps.sats : "-");
     UI_PrintStringSmallNormal(s, 0, 0, 4);
-    sprintf(s, "NMEA %u  SI4732 %s", (unsigned)gGps.sentences, gSi ? "YES" : "NO");
+    sprintf(s, "NMEA %u  SI4732 %s", (unsigned)gGps.sentences, gSi ? LCD_STR("YES", "有") : LCD_STR("NO", "无"));
     UI_PrintStringSmallNormal(s, 0, 0, 5);
-    UI_PrintStringSmallNormal(gSetting_k10_gps ? "* GPS OFF  EXIT" : "* GPS ON   EXIT", 0, 0, 6);
+    UI_PrintStringSmallNormal(gSetting_k10_gps ? LCD_STR("* GPS OFF  EXIT", "* 关闭定位 EXIT") : LCD_STR("* GPS ON   EXIT", "* 开启定位 EXIT"), 0, 0, 6);
+
     ST7565_BlitFullScreen();
 }
 
@@ -182,7 +226,7 @@ bool K10_GPS_Active(void)
 
 bool K10_GPS_HasFix(void)
 {
-    return gApplied && gGps.valid == 'A';
+    return gApplied && gGps.valid == 'A' && SCHEDULER_GetTick10ms() - lastRmc < 1500;
 }
 
 /* APRS position "ddmm.mmN" / "dddmm.mmE" from the last RMC (fix only) */
@@ -210,10 +254,16 @@ bool K10_GPS_ParseAprs(const char *la, const char *lo, int32_t *lat_ude, int32_t
 {
     if (la[4] != '.' || lo[5] != '.' || (la[7] != 'N' && la[7] != 'S') || (lo[8] != 'E' && lo[8] != 'W'))
         return false;
+    for (unsigned i = 0; i < 8; i++) {
+        if (i < 7 && i != 4 && (la[i] < '0' || la[i] > '9')) return false;
+        if (i != 5 && (lo[i] < '0' || lo[i] > '9')) return false;
+    }
+    if (la[2] > '5' || lo[3] > '5') return false;
     #define D(c) ((c) - '0')
     int32_t a = (D(la[0]) * 10 + D(la[1])) * 1000000 + ((D(la[2]) * 1000 + D(la[3]) * 100 + D(la[5]) * 10 + D(la[6])) * 10000) / 60;
     int32_t b = (D(lo[0]) * 100 + D(lo[1]) * 10 + D(lo[2])) * 1000000 + ((D(lo[3]) * 1000 + D(lo[4]) * 100 + D(lo[6]) * 10 + D(lo[7])) * 10000) / 60;
     #undef D
+    if (a > 90000000 || b > 180000000) return false;
     *lat_ude = la[7] == 'S' ? -a : a;
     *lon_ude = lo[8] == 'W' ? -b : b;
     return true;
@@ -255,9 +305,9 @@ void K10_GPS_Service10ms(void)
     static uint8_t boot;
     const bool was = gApplied;
 #ifdef ENABLE_FEAT_F4HWN_SLEEP
-    apply(gSetting_k10_gps && !gWakeUp);      /* follows the menu / side-key setting, off in deep sleep */
+    apply(pagePower || (gSetting_k10_gps && !gWakeUp));      /* follows the menu / side-key setting, off in deep sleep */
 #else
-    apply(gSetting_k10_gps);      /* follows the menu / side-key setting */
+    apply(pagePower || gSetting_k10_gps);      /* follows the menu / side-key setting */
 #endif
     if (gApplied && !was)
         boot = 100;                           /* send the stock sentence setup in 1 s */
@@ -277,18 +327,27 @@ void K10_GPS_Service10ms(void)
 
 /* Status page. With the GPS setting off the module is powered only while the
  * page is open; '*' toggles the setting itself (saved). */
+void K10_GPS_PagePower(bool on)
+{
+    pagePower = on;
+    K10_GPS_Service10ms();
+}
+
 void K10_GPS_Page(void)
 {
     KEY_Code_t last = KEYBOARD_Poll();       /* the key that opened us is still down */
     bool beacon_was = true, armed = false;   /* opened by a beacon-key press */
     uint8_t tick = 0;
 
+#ifdef ENABLE_K10_ZH
+    details_page = false;
+#endif
     gSi = SI4732_Detect();
-    apply(true);
+    K10_GPS_PagePower(true);
     draw(true);
 
     for (;;) {
-        drain();
+        K10_GPS_Service10ms();
         SYSTEM_DelayMs(10);
 
         /* keys act on release */
@@ -298,6 +357,12 @@ void K10_GPS_Page(void)
             if (key == KEY_INVALID) {
                 if (last == KEY_EXIT)
                     break;
+#ifdef ENABLE_K10_ZH
+                if (!LCD_IS_ENGLISH && (last == KEY_UP || last == KEY_DOWN)) {
+                    details_page = !details_page;
+                    draw(true);
+                }
+#endif
                 if (last == KEY_STAR) {
                     gSetting_k10_gps = !gSetting_k10_gps;
                     SETTINGS_SaveSettings();
@@ -319,7 +384,8 @@ void K10_GPS_Page(void)
         }
     }
 
-    apply(gSetting_k10_gps);         /* back to the saved setting */
+    gUpdateStatus = true;
+    K10_GPS_PagePower(false);         /* back to the saved setting */
 }
 
 /* ------------------------------------------------ position for the apps */

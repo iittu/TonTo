@@ -493,7 +493,12 @@ static void k10_rgb_apply(void)
     if (k10_rgb_flags & 0x80u) {
         if (k10_rgb_flags & 2u)      r = true;
         else if (k10_rgb_flags & 1u) g = true;
-        else                         r = g = b = true;
+        else {
+            const uint8_t mask = gSetting_k10_rgb ? gSetting_k10_rgb : 7;
+            r = mask & 1;
+            g = mask & 2;
+            b = mask & 4;
+        }
     } else if (k10_rgb_flags & 2u) {
         r = true;   /* allow red LED pulse in deep sleep / TX when backlight is off */
     }

@@ -53,6 +53,9 @@ SHORTCUTS = {
     "tonecall": cdefine("app_overlay.h", "APP_SHORTCUT_TONECALL"),
 }
 CAPABILITIES = {
+    "sysinfo-collect": cdefine("app_overlay.h", "APP_CAP_SYSINFO_COLLECT"),
+    "ui-language": cdefine("app_overlay.h", "APP_CAP_UI_LANGUAGE"),
+    "k10-zh": cdefine("app_overlay.h", "APP_CAP_K10_ZH"),
     "fm": cdefine("app_overlay.h", "APP_CAP_FM"),
     "beam2": cdefine("app_overlay.h", "APP_CAP_BEAM2"),
     "sysinfo": cdefine("app_overlay.h", "APP_CAP_SYSINFO"),

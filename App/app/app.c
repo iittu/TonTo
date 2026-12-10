@@ -51,6 +51,7 @@
 #include "board.h"
 #ifdef ENABLE_K10
 #include "app/k10_gps.h"
+#include "app/k10_aprs.h"
 #include "app/k10_clock.h"
 #include "app/k10_proto.h"
 int16_t gK10VfoRssi[2] = { -200, -200 };
@@ -1820,19 +1821,11 @@ void CheckKeys(void)
     // scan the hardware keys
     KEY_Code_t Key = KEYBOARD_Poll();
 #ifdef ENABLE_K10
-    /* K10 A/B, V/M, BAND: KEYBOARD_Poll returns KEY_2/3/1 for them; on the main
-     * screen they act as F+2 / F+3 / F+1 (the digit's release then runs the F
-     * function), elsewhere (menus) they are ignored so they never type digits. */
     if (KEYBOARD_K10ExtraKey()) {
-        if (gScreenToDisplay == DISPLAY_MAIN)
-            gWasFKeyPressed = true;
-        else
+        if (gScreenToDisplay != DISPLAY_MAIN)
             Key = KEY_INVALID;
-    }
-    {
-        extern bool gK10ExtraF;
-        if (Key != KEY_INVALID)
-            gK10ExtraF = KEYBOARD_K10ExtraKey();
+        else
+            Key = Key == KEY_2 ? KEY_K10_AB : Key == KEY_3 ? KEY_K10_VM : KEY_K10_BAND;
     }
     /* K10 left/right: left lowers values and frequency (KEY_DOWN), but in a
      * menu list left must go to the previous entry, i.e. KEY_UP (user M10) */
@@ -1912,6 +1905,7 @@ void APP_TimeSlice10ms(void)
 #ifdef ENABLE_K10
     BOARD_K10_PowerPoll10ms();
     K10_GPS_Service10ms();
+    K10_APRS_Service();
 
 
     /* dual watch: remember the level of whichever channel is being listened to

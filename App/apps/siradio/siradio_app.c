@@ -5,18 +5,18 @@
  * 0x801a060, 0x8019e5c, 0x8019bdc); the SSB patch is stock's, in external
  * flash at 0xA0000.
  *
- * Keys: UP/DOWN tune (hold = repeat) · MENU or V/M: mode FM/AM/LSB/USB ·
- *   * step · 2 or A/B: bandwidth · 0 or BAND: next broadcast band ·
- *   F + 0/4-9 (or F F, then any digits) = frequency in kHz, F/MENU to set
- *   it, EXIT to cancel · EXIT quits.
+ * Arrows tune or edit the MENU-selected bandwidth/step. 3 cycles mode.
+ * # enters kHz directly. MENU confirms entry; EXIT backs out or closes.
  * SSB below 1 kHz is the BFO (property 0x0100), the display shows the sum.
  */
 
+#include "../../ui/language.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include "../app_api.h"
 
+enum { EDIT_TUNE, EDIT_BW, EDIT_STEP };
 enum { M_FM, M_AM, M_LSB, M_USB, M_N };
 
 typedef struct {
@@ -32,7 +32,8 @@ typedef struct __attribute__((packed)) {   /* saved: within the 16-byte local co
 
 struct globals {
     uint8_t  inLen, rssi, snr, powered;
-    bool     running, entry, ok, fArm;
+    bool     running, entry, ok;
+    uint8_t  edit;
     char     in[6];
     cfg_t    c;
     const app_api_t *A;
@@ -56,6 +57,7 @@ static const uint32_t kStep[3][6] = {
 };
 /* AM_CHANNEL_FILTER codes 0..6 = 6/4/3/2/1/1.8/2.5 kHz; SSB AUDIOBW 0..5 = 1.2/2.2/3/4/0.5/1 kHz */
 static const char kBwAm[7][4]  = { "6k", "4k", "3k", "2k", "1k", "1.8", "2.5" };
+static const uint8_t kBwOrder[2][7] = {{4,5,3,6,2,1,0}, {4,5,0,1,2,3}}; /* narrow to wide, chip codes */
 static const char kBwSsb[6][4] = { "1.2", "2.2", "3k", "4k", ".5k", "1k" };
 /* broadcast bands, kHz */
 static const uint16_t kBand[] = { 531, 3200, 3900, 4750, 5900, 7200, 9400, 11600, 13570,
@@ -113,20 +115,31 @@ static void tune(void)
     io(c, n, 0, 0, 100);
 }
 
-static void powerUp(void)
+#define FREQUENCY_PAGE LCD_TEXT(1, 0)
+static void drawStatus(void);
+
+static void powerUp(uint32_t start)
 {
+    if (isSsb()) {
+        A->display_clear();
+        drawStatus();
+        A->draw_frequency(g.c.hz[g.c.mode] / 10u, 16, FREQUENCY_PAGE);
+        A->print_normal(LCD_STR("Loading SSB patch...", "加载单边带补丁"), 0, 127, 4);
+        A->blit_full();
+    }
     powerDown();
     const uint8_t m = g.c.mode;
     const uint8_t c[3] = { 0x01, m == M_FM ? 0x10 : isSsb() ? 0x31 : 0x11, 0x05 };
+    g.powered = 1; /* A timed-out power-up or incomplete patch still needs POWER_DOWN. */
     g.ok = io(c, 3, 0, 0, 800);
-    if (g.ok && isSsb()) {
-        for (uint8_t l = 3; l < 7; l++) clearLine(l);
-        A->print_normal("Loading SSB patch...", 0, 127, 4);
-        A->blit_full();
-        g.ok = A->si_patch();
-    }
-    if (!g.ok) return;
-    g.powered = 1;
+    uint32_t up = A->cycles_48mhz();
+    if (g.ok && isSsb()) g.ok = A->si_patch();
+    uint32_t patched = A->cycles_48mhz();
+    uint8_t rev[9];
+    static const uint8_t getRev[] = { 0x10 };
+    if (g.ok) g.ok = io(getRev, 1, rev, sizeof(rev), 50) &&
+                     !(rev[0] & 0x40u) && rev[1] == 0x20;
+    if (!g.ok) { powerDown(); return; }
     prop(0x4000, 63);                                  /* RX_VOLUME */
     {   /* GPO2 = AM/SW antenna path (stock 0x8019ee0): high for AM/SSB, low for FM */
         static const uint8_t ctl[2] = { 0x80, 0x04 };
@@ -141,6 +154,22 @@ static void powerUp(void)
     prop(0x0201, A->si_refclk());                      /* REFCLK_FREQ calibration */
     bw();
     tune();
+    /* Bench record over an open USB connection only. Read TUNE_STATUS to
+     * distinguish an accepted command from the receiver reaching the station. */
+    if (isSsb() && A->serial_ctl && (A->serial_ctl(APP_SERIAL_USB, 0) & APP_SERIAL_HOST)) {
+        static const uint8_t status[] = { 0x42, 0 };
+        uint8_t r[8];
+        uint32_t tuned = A->cycles_48mhz();
+        uint16_t khz = (g.c.hz[m] + 500u) / 1000u;
+        bool ready;
+        do {
+            ready = io(status, 2, r, sizeof(r), 20) && (r[0] & 0xc1u) == 0x81u &&
+                    (uint16_t)((r[2] << 8) | r[3]) == khz;
+        } while (!ready && A->cycles_48mhz() - tuned < 4800000u);
+        uint32_t record[] = { 0x31525753u, up - start, patched - up, tuned - start,
+                              A->cycles_48mhz() - start, ready ? khz : 0u };
+        A->serial_write(APP_SERIAL_USB, record, sizeof(record));
+    }
 }
 
 static void rsq(void)
@@ -165,7 +194,7 @@ static void stepText(char *o, uint32_t s)
  * a whole-screen blit is heard as a flutter while the speaker is on */
 static void drawRsq(bool blit)
 {
-    char b[24], *o;
+    char b[32], *o;
     clearLine(5); clearLine(6);
     if (!g.ok) return;
     o = put(b, "RSSI "); o = putu(o, g.rssi); o = put(o, "dBuV SNR "); o = putu(o, g.snr); *o = 0;
@@ -179,42 +208,51 @@ static void drawStatus(void)
 {
     A->status_clear();
     A->draw_battery();
-    A->print_tiny("SI4732", 2, 1, true, true);
-    if (g.fArm) A->print_tiny("F", 30, 1, true, true);
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    char hint[18];
+    char *end = put(put(hint, "3:"), kMode[g.c.mode]);
+    *put(end, "   MENU:SET") = 0;
+    A->print_tiny(g.entry ? "DIAL kHz" : hint, 2, 1, true, true);
+    } else
+#endif
+    {
+    A->print_tiny(g.entry ? "DIAL kHz" : "3 MOD   MENU SET", 2, 1, true, true);
+    }
     A->blit_status();
 }
 
 /* lines 1-2: the frequency alone (pages 2, 3), for tuning steps */
 static void drawFreq(void)
 {
-    clearLine(1); clearLine(2);
-    A->draw_frequency(g.c.hz[g.c.mode] / 10u, 16, 1);
-    A->blit_page(2); A->blit_page(3);
+    clearLine(FREQUENCY_PAGE); clearLine(FREQUENCY_PAGE + 1);
+    A->draw_frequency(g.c.hz[g.c.mode] / 10u, 16, FREQUENCY_PAGE);
+    A->blit_page(FREQUENCY_PAGE + 1); A->blit_page(FREQUENCY_PAGE + 2);
 }
 
 static void draw(void)
 {
-    char b[24], *o;
+    char b[32], *o;
     A->display_clear();
     drawStatus();
     if (!g.ok) {
-        A->print_normal("Si4732 not ready", 0, 127, 3);
+        A->print_normal(LCD_STR("Si4732 not ready", "芯片未就绪"), 0, 127, 3);
         A->blit_full();
         return;
     }
     if (g.entry) {
         o = put(b, "> "); for (uint8_t i = 0; i < g.inLen; i++) *o++ = g.in[i];
         o = put(o, " kHz"); *o = 0;
-        A->print_string(b, 0, 127, 1, 8);
+        A->print_string(b, 0, 127, FREQUENCY_PAGE, 8);
     } else {
-        A->draw_frequency(g.c.hz[g.c.mode] / 10u, 16, 1);
+        A->draw_frequency(g.c.hz[g.c.mode] / 10u, 16, FREQUENCY_PAGE);
     }
-    o = put(b, kMode[g.c.mode]);
-    o = put(o, "  BW ");
+    o = put(b, LCD_TEXT(kMode[g.c.mode], ""));
+    o = put(o, g.edit == EDIT_BW ? LCD_STR(" >BW ", ">带宽") : LCD_STR("  BW ", "带宽"));
     o = put(o, g.c.mode == M_AM ? kBwAm[g.c.bw[0]] : isSsb() ? kBwSsb[g.c.bw[1]] : "-");
-    o = put(o, "  ST ");
+    o = put(o, g.edit == EDIT_STEP ? LCD_STR(" >ST ", "  >步进") : LCD_STR("  ST ", "  步进"));
     stepText(o, kStep[si()][g.c.step[si()]]);
-    A->print_normal(b, 0, 127, 4);
+    A->print_normal(b, 0, 127, LCD_TEXT(4,3));
     drawRsq(false);
     A->blit_full();
 }
@@ -263,32 +301,49 @@ static void onKey(uint8_t k)
         }
         return;
     }
-    if (g.fArm) {                     /* F + key; K10 BAND / V/M / A/B arrive as F+1 / F+3 / F+2 */
-        g.fArm = false;
-        if (k == APP_KEY_1) { nextBand(); return; }
-        if (k == APP_KEY_3) { k = APP_KEY_MENU; }            /* mode */
-        else if (k == APP_KEY_2) { /* bandwidth, below */ }
-        else if (k == APP_KEY_F) { g.entry = true; g.inLen = 0; return; }
-        else if (k <= APP_KEY_9) { g.entry = true; g.inLen = 1; g.in[0] = (char)('0' + k); return; }
-    }
     switch (k) {
     case APP_KEY_UP:
-    case APP_KEY_DOWN: stepTune(A->nav_dir(k)); break;
-    case APP_KEY_MENU: g.c.mode = (uint8_t)((g.c.mode + 1u) % M_N); powerUp(); break;
-    case APP_KEY_STAR: {
-        uint8_t *s = &g.c.step[si()];
-        *s = (uint8_t)(*s + 1u);
-        if (*s >= 6 || kStep[si()][*s] == 0) *s = 0;
+    case APP_KEY_DOWN: {
+        int8_t dir = A->nav_dir(k);
+        if (g.edit == EDIT_TUNE) { stepTune(dir); break; }
+        unsigned group = si();
+        uint8_t *value = g.edit == EDIT_BW ? &g.c.bw[isSsb()] : &g.c.step[group];
+        unsigned count = g.edit == EDIT_BW ? (isSsb() ? 6 : 7) : (4 + group);
+        unsigned index = *value;
+        if (g.edit == EDIT_BW) {
+            const uint8_t *order = kBwOrder[isSsb()];
+            index = 0;
+            while (index + 1 < count && order[index] != *value) ++index;
+            *value = order[(index + count + dir) % count];
+            bw();
+        } else {
+            *value = (uint8_t)((index + count + dir) % count);
+        }
         break;
     }
-    case APP_KEY_2:
-        if (g.c.mode == M_AM) g.c.bw[0] = (uint8_t)((g.c.bw[0] + 1u) % 7u);
-        else if (isSsb()) g.c.bw[1] = (uint8_t)((g.c.bw[1] + 1u) % 6u);
-        bw();
+    case APP_KEY_MENU:
+        if (g.edit == EDIT_TUNE && g.c.mode != M_FM) g.edit = EDIT_BW;
+        else if (g.edit != EDIT_STEP) g.edit = EDIT_STEP;
+        else g.edit = EDIT_TUNE;
         break;
+    case APP_KEY_3: {
+        uint8_t old = g.c.mode;
+        g.c.mode = (uint8_t)((old + 1u) % M_N);
+        g.edit = EDIT_TUNE;
+        if (old != M_FM && g.c.mode != M_FM)
+            g.c.hz[g.c.mode] = g.c.hz[old];
+        if (old >= M_LSB && isSsb() && g.ok && g.powered)
+            tune(); /* LSB and USB share the same live patch and bandwidth. */
+        else
+            powerUp(A->cycles_48mhz());
+        break;
+    }
     case APP_KEY_0: nextBand(); break;
-    case APP_KEY_F: g.fArm = true; break;
-    case APP_KEY_EXIT: g.running = false; break;
+    case APP_KEY_F: g.entry = true; g.inLen = 0; g.edit = EDIT_TUNE; break;
+    case APP_KEY_EXIT:
+        if (g.edit != EDIT_TUNE) g.edit = EDIT_TUNE;
+        else g.running = false;
+        break;
     default: break;
     }
 }
@@ -334,18 +389,19 @@ void app_main(const app_api_t *api)
 {
     A = api;
     A->backlight_on();
-    if (A->api_size < APP_API_SIZE_K10 || !A->si_detect || !A->si_detect()) {
+    if (A->api_size < APP_API_SIZE_K10 || !A->si_io || !A->si_patch) {
         A->display_clear();
-        A->print_normal("No Si4732 / K10 FW", 0, 127, 3);
+        A->print_normal(LCD_STR("No Si4732 / K10 FW", "需K10短波固件"), 0, 127, 3);
         A->blit_full();
         A->delay_ms(1500);
         return;
     }
+    uint32_t start = A->cycles_48mhz();
     load();
 
     A->set_af(APP_AF_MUTE);                 /* BK4829 quiet, Si4732 owns the speaker */
     A->audio_path(true);
-    powerUp();
+    powerUp(start);
 
     g.running = true;
     uint8_t held = APP_KEY_INVALID, t = 0;
@@ -363,10 +419,10 @@ void app_main(const app_api_t *api)
         } else if (key != held) {
             A->backlight_on();
             held = key; heldMs = 0;
-            const bool tuneOnly = (key == APP_KEY_UP || key == APP_KEY_DOWN) && !g.entry && !g.fArm;
+            const bool tuneOnly = (key == APP_KEY_UP || key == APP_KEY_DOWN) && !g.entry && g.edit == EDIT_TUNE && g.ok;
             onKey(key);
             if (tuneOnly) drawFreq(); else dirty = true;
-        } else if (key == APP_KEY_UP || key == APP_KEY_DOWN) {
+        } else if (!g.entry && g.edit == EDIT_TUNE && g.ok && (key == APP_KEY_UP || key == APP_KEY_DOWN)) {
             heldMs = (uint16_t)(heldMs + 50u);
             if (heldMs >= 400u) { onKey(key); drawFreq(); }   /* repeat: frequency lines only */
         }
@@ -376,11 +432,12 @@ void app_main(const app_api_t *api)
             t = 0; rsq();
             if (!saver) drawRsq(true);
         }
+        if (!g.running) break;
         for (uint8_t i = 0; i < 5; i++) { A->delay_ms(10); A->backlight_update(); }
     }
 
-    while (A->get_key() != APP_KEY_INVALID) A->delay_ms(10);
     powerDown();
     A->audio_path(false);
+    while (A->get_key() != APP_KEY_INVALID) A->delay_ms(10);
     save();
 }

@@ -1,30 +1,29 @@
 /* Si4732 (UV-K10 Pro, optional AM/SW/SSB receiver on the PB8/PB9 bus shared
  * with the BK1080). Command interface as stock 0x8019c34 / 0x801a180 /
  * 0x801a1b8: 8-bit address 0x22 (write) / 0x23 (read), every command waits for
- * CTS (status bit 7) first. Only detection for now; the receiver itself
- * (AM/SSB tuning, the 15,832 B SSB patch at external flash 0xA0000) is still to
- * be written once a unit with the chip is confirmed. */
+ * CTS (status bit 7) first. Both the resident API and the SW Radio overlay
+ * use this bus. */
 
 #include "driver/si4732.h"
 #include "py32f0xx.h"
 #include "driver/i2c.h"
 #include "driver/system.h"
 #include "driver/py25q16.h"
+#include "scheduler.h"
 
 #define SI_W 0x22u
 #define SI_R 0x23u
 
 static int8_t gSi4732Present = -1;   /* -1 unknown, 0 no, 1 yes */
 
-/* Like stock (0x801a1b8), a missing ACK is not an error: a bus without the
- * chip reads 0xFF, which GET_REV (part 0x20) rejects. */
+/* A missing ACK on the shared bus means there is no valid status byte. */
 static bool si_status(uint8_t *status)
 {
     I2C_Start();
-    I2C_Write(SI_R);
-    *status = I2C_Read(true);
+    bool ack = I2C_Write(SI_R) == 0;
+    if (ack) *status = I2C_Read(true);
     I2C_Stop();
-    return true;
+    return ack;
 }
 
 /* Poll CTS for up to timeout_ms; false if no chip answers or it never clears. */
@@ -44,10 +43,9 @@ static bool si_wait_cts(uint16_t timeout_ms)
 static bool si_cmd(const uint8_t *cmd, uint8_t n)
 {
     I2C_Start();
-    I2C_Write(SI_W);
-    I2C_WriteBuffer(cmd, n);
+    bool ack = I2C_Write(SI_W) == 0 && I2C_WriteBuffer(cmd, n) == 0;
     I2C_Stop();
-    return true;
+    return ack;
 }
 
 static bool si_resp(uint8_t *buf, uint8_t n)
@@ -150,17 +148,49 @@ bool SI4732_Io(const uint8_t *cmd, uint8_t n, uint8_t *resp, uint8_t rn, uint16_
     return rn == 0 || si_resp(resp, rn);
 }
 
-/* SSB patch (stock 0x8019af4): 15,832 B of 8-byte commands at external flash
- * 0xA0000, sent right after POWER_UP 01 31 05 (patch mode, AM). ~2 s. */
+/* CTS gates every patch command. Consecutive I2C status reads already pace
+ * polling, so use a real deadline without adding millisecond sleeps. */
+static bool patch_ready(bool hw)
+{
+    uint32_t start = SCHEDULER_Cycles();
+    do {
+        uint8_t st;
+        if (!(hw ? I2C_PatchStatus(&st) : si_status(&st)) || (st & 0x40u)) return false;
+        if (st & 0x80u) return true;
+    } while (SCHEDULER_Cycles() - start < SystemCoreClock / 50u);
+    return false;
+}
+
+/* Each 8-byte Si4732 command needs its own CTS and STOP. NOR can stream
+ * many such commands in one physical read, including the short last block. */
+static bool transfer_patch(bool hw)
+{
+    enum { PATCH_SIZE = 15832 };
+    uint8_t block[128];
+    for (unsigned off = 0; off < PATCH_SIZE; off += sizeof(block)) {
+        unsigned n = PATCH_SIZE - off;
+        if (n > sizeof(block)) n = sizeof(block);
+        PY25Q16_ReadBufferPhysical(0x0A0000u + off, block, n);
+        for (unsigned i = 0; i < n; i += 8) {
+            if (!patch_ready(hw)) return false;
+            if (!(hw ? I2C_PatchWrite(block + i) : si_cmd(block + i, 8))) return false;
+        }
+    }
+    return patch_ready(hw);
+}
+
 bool SI4732_LoadSsbPatch(void)
 {
-    uint8_t b[8];
-    for (uint16_t off = 0; off < 15832u; off += 8u) {
-        PY25Q16_ReadBufferPhysical(0x0A0000u + off, b, sizeof(b));
-        if (!si_wait_cts(20) || !si_cmd(b, sizeof(b)))
-            return false;
-    }
-    return si_wait_cts(50);
+    if (!I2C_PatchBegin()) return transfer_patch(false);
+    bool ok = transfer_patch(true);
+    I2C_PatchEnd(ok);
+    if (ok) return true;
+
+    /* The chip may have consumed part of the failed line. Re-enter patch
+     * mode and resend from byte zero at the normal board timing. */
+    const uint8_t down[] = {0x11}, up[] = {0x01, 0x31, 0x05};
+    return si_run(down, sizeof(down), 50) && si_run(up, sizeof(up), 800)
+        && transfer_patch(false);
 }
 
 void SI4732_PowerDown(void)

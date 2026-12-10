@@ -322,11 +322,7 @@ void UI_DisplayWelcome(void)
         UI_PrintString(WelcomeString1, 0, 127, 2, 10);
 
 #ifdef ENABLE_FEAT_F4HWN
-#ifdef ENABLE_K10
-        static const char kCapsule[] = "K10 Edition 7.0 r1";
-#else
         const char *const kCapsule = DisplayVersion;
-#endif
         const size_t version_width = strlen(kCapsule) * (FONT_SMALL_PITCH);
         const uint8_t version_x = version_width < LCD_WIDTH
             ? (uint8_t)((LCD_WIDTH - version_width + 1u) / 2u)

@@ -49,6 +49,12 @@
 #include "settings.h"
 #include "ui/inputbox.h"
 #include "ui/main.h"
+#ifdef ENABLE_K10
+#include "app/k10_aprs.h"
+#include "driver/st7565.h"
+#include "driver/system.h"
+#include "ui/helper.h"
+#endif
 #include "ui/menu.h"
 #include "ui/ui.h"
 #include <stdlib.h>
@@ -1083,9 +1089,9 @@ void ACTION_Update(void);
 /* ---- UV-K10 Pro stock key layout (user manual "Key Operation Instructions") ----
  * On the main screen the digits are function keys (short / long press); '#'
  * short opens frequency / channel entry, '#' long locks the keypad. While an
- * entry is open (or a scan runs, or A/B/V/M/BAND emulate F) the digits keep
+ * entry is open or a scan runs, the digits keep
  * their F4HWN meaning. */
-static bool gK10LongDone;
+
 
 static void k10_menu_at(uint8_t id)
 {
@@ -1094,7 +1100,7 @@ static void k10_menu_at(uint8_t id)
     UI_MENU_BuildView();
     gMenuLevel = MENU_LEVEL_ITEMS;
 #endif
-    gMenuCursor = UI_MENU_GetMenuIdx(id);
+    gMenuCursor = UI_MENU_GetViewPos(id);
     gIsInSubMenu = false;
     gFlagRefreshSetting = true;
     gRequestDisplayScreen = DISPLAY_MENU;
@@ -1130,11 +1136,9 @@ static void k10_digit(KEY_Code_t Key, bool longPress)
         gUpdateDisplay = true;
         return;
     case KEY_2:
-        if (!longPress) {                          /* overlay apps (APRS, SW radio, ...) */
-#ifdef ENABLE_FEAT_F4HWN_OVERLAY_APPS
-            APP_MenuOpen(0xFFu);
-            return;
-#endif
+        if (!longPress) {
+            K10_APRS_Page();
+            gRequestDisplayScreen = DISPLAY_MAIN;
         } else {                                   /* dual watch on/off */
             gEeprom.DUAL_WATCH = gEeprom.DUAL_WATCH == DUAL_WATCH_OFF ? DUAL_WATCH_CHAN_A : DUAL_WATCH_OFF;
             ACTION_Update();
@@ -1195,10 +1199,32 @@ static void k10_digit(KEY_Code_t Key, bool longPress)
             return;
         }
         break;
+    case KEY_6:
 #ifdef ENABLE_FEAT_F4HWN_OVERLAY_APPS
-    case KEY_6:                                    /* 6 (weather / NOAA, not built): overlay apps menu */
-        APP_MenuOpen(0xFFu);
-        return;
+        if (longPress) {
+            APP_MenuOpen(0xFFu);
+            return;
+        }
+#endif
+#ifdef ENABLE_NOAA
+        {
+            static uint16_t previous[2];
+            const unsigned vfo = gEeprom.TX_VFO;
+            if (IS_NOAA_CHANNEL(gTxVfo->CHANNEL_SAVE)) {
+                uint16_t channel = previous[vfo];
+                if (!IS_FREQ_CHANNEL(channel) && !RADIO_CheckValidChannel(channel, false, 0))
+                    channel = gEeprom.FreqChannel[vfo];
+                gEeprom.ScreenChannel[vfo] = channel;
+            } else {
+                previous[vfo] = gEeprom.ScreenChannel[vfo];
+                gEeprom.ScreenChannel[vfo] = gEeprom.NoaaChannel[vfo];
+            }
+            gRequestSaveVFO = true;
+            gVfoConfigureMode = VFO_CONFIGURE_RELOAD;
+            return;
+        }
+#else
+        break;
 #endif
     default:
         break;
@@ -1206,56 +1232,72 @@ static void k10_digit(KEY_Code_t Key, bool longPress)
     gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
 }
 
-/* true = key consumed. Digits: short press types a frequency / channel
- * (F4HWN), F ('#') + digit runs the manual's short-press function, a long
- * press runs the manual's long-press function. A/B, V/M, BAND emulate F+2/3/1
- * and keep the F4HWN meaning (gK10ExtraF). */
-bool gK10ExtraF;
-
-static bool k10_main_key(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
+static void k10_switch_vm(void)
 {
-    if (gScreenToDisplay != DISPLAY_MAIN || gDTMF_InputMode || Key > KEY_9)
-        return false;
-    if (gK10ExtraF || gScanStateDir != SCAN_OFF)
-        return false;
+#ifdef ENABLE_NOAA
+    if (IS_NOAA_CHANNEL(gTxVfo->CHANNEL_SAVE)) {
+        gEeprom.ScreenChannel[gEeprom.TX_VFO] = gEeprom.FreqChannel[gEeprom.TX_VFO];
+        gRequestSaveVFO = true;
+        gVfoConfigureMode = VFO_CONFIGURE_RELOAD;
+        return;
+    }
+#endif
+    if (IS_FREQ_CHANNEL(gTxVfo->CHANNEL_SAVE) &&
+        RADIO_FindNextChannel(gEeprom.MrChannel[gEeprom.TX_VFO], 1, false, 0) == 0xffff) {
+        UI_DisplayClear();
+        UI_PrintStringSmallBold("No saved channels", 0, 127, 1);
+        UI_PrintStringSmallNormal("Save VFO to CH-001?", 0, 127, 3);
+        UI_PrintStringSmallNormal("MENU save  EXIT cancel", 0, 127, 6);
+        ST7565_BlitFullScreen();
+        KEY_Code_t key;
+        do { SYSTEM_DelayMs(10); key = KEYBOARD_GetKey(); }
+        while (key != KEY_MENU && key != KEY_EXIT);
+        while (KEYBOARD_GetKey() != KEY_INVALID) SYSTEM_DelayMs(10);
+        gUpdateDisplay = true;
+        if (key == KEY_EXIT) return;
+        SETTINGS_SaveChannel(0, gEeprom.TX_VFO, gTxVfo, 2);
+        gEeprom.MrChannel[gEeprom.TX_VFO] = 0;
+    }
+    COMMON_SwitchVFOMode();
+}
 
-    if (gWasFKeyPressed) {                         /* F + digit */
-        if (bKeyPressed && !bKeyHeld) {
-            gBeepToPlay = BEEP_1KHZ_60MS_OPTIONAL;
-            gK10LongDone = false;
-            return true;
-        }
-        if (bKeyPressed && bKeyHeld) {
-            if (!gK10LongDone) {
-                gK10LongDone = true;
-                HideFKeyIcon();
-                k10_digit(Key, true);
-            }
-            return true;
-        }
-        if (!gK10LongDone) {
+/* The dial latch expires with the numeric input timeout. */
+static bool k10_main_key(KEY_Code_t key, bool pressed, bool held)
+{
+    if (gScreenToDisplay != DISPLAY_MAIN || gDTMF_InputMode)
+        return false;
+    if (key == KEY_K10_AB || key == KEY_K10_VM || key == KEY_K10_BAND) {
+        if (!pressed && !held && gScanStateDir == SCAN_OFF) {
             HideFKeyIcon();
-            k10_digit(Key, false);
+            if (key == KEY_K10_VM) k10_switch_vm();
+            else processFKeyFunction(key == KEY_K10_AB ? KEY_2 : KEY_1, false);
         }
         return true;
     }
-
-    if (bKeyPressed && !bKeyHeld) {
-        gK10LongDone = false;
-        return false;                              /* F4HWN: beep, digit typed on release */
-    }
-    if (bKeyPressed && bKeyHeld) {                 /* long press */
-        if (!gK10LongDone) {
-            gK10LongDone = true;
-            if (gInputBoxIndex > 0) {
-                gInputBoxIndex = 0;
-                gRequestDisplayScreen = DISPLAY_MAIN;
-            }
-            k10_digit(Key, true);
+    if (key == KEY_F && gScanStateDir == SCAN_OFF) {
+        if (pressed && held) {
+            HideFKeyIcon();
+            COMMON_KeypadLockToggle();
+        } else if (!pressed && !held && !gInputBoxIndex) {
+            gK10DialArmed = !gK10DialArmed;
+            gKeyInputCountdown = key_input_timeout_500ms;
+            gUpdateStatus = true;
         }
         return true;
     }
-    return false;                                  /* release: F4HWN (types the digit if short) */
+    if (key > KEY_9 && gK10DialArmed) HideFKeyIcon();
+    if (key > KEY_9 || gScanStateDir != SCAN_OFF)
+        return false;
+    if (gK10DialArmed || gInputBoxIndex) {
+        if (!pressed && !held) {
+            HideFKeyIcon();
+            MAIN_Key_DIGITS(key, false, false);
+        }
+        return true;
+    }
+    if (pressed == held) /* short release, or the single long-press event */
+        k10_digit(key, held);
+    return true;
 }
 #endif
 

@@ -28,8 +28,9 @@ static void inline SCHEDULER_Disable()
     NVIC_DisableIRQ(SysTick_IRQn);
 }
 
-#if defined(ENABLE_FEAT_F4HWN_OVERLAY_APPS) || defined(ENABLE_FEAT_F4HWN_K5VIEWER)
+#if defined(ENABLE_K10) || defined(ENABLE_FEAT_F4HWN_OVERLAY_APPS) || defined(ENABLE_FEAT_F4HWN_K5VIEWER)
 /* Free-running 10 ms SysTick counter (wraps after ~497 days). */
+uint32_t SCHEDULER_Cycles(void);
 uint32_t SCHEDULER_GetTick10ms(void);
 #endif
 

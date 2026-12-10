@@ -25,6 +25,13 @@ enum {
     I2C_READ = 1U,
 };
 
+#ifdef ENABLE_K10
+bool I2C_PatchBegin(void);
+void I2C_PatchEnd(bool complete);
+bool I2C_PatchStatus(uint8_t *status);
+bool I2C_PatchWrite(const uint8_t *line);
+#endif
+
 void I2C_Start(void);
 void I2C_Stop(void);
 

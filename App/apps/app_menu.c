@@ -14,6 +14,10 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #include "apps/app_overlay.h"
 
 #ifdef ENABLE_FEAT_F4HWN_OVERLAY_APPS
@@ -22,6 +26,9 @@
 #include "apps/app_menu.h"
 #include "app/app.h"
 #include "app/uart.h"
+#ifdef ENABLE_K10
+#include "app/k10_aprs.h"
+#endif
 #include "driver/backlight.h"
 #include "driver/st7565.h"
 #include "driver/keyboard.h"
@@ -36,14 +43,20 @@
  * selector.  Bit 3 leaves room for the selected-row capsule's top edge. */
 static void app_status_bar(void)
 {
-    char text[UI_TEXT_SIZE];
-
     UI_StatusClear();
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    GUI_DisplaySmallest("APPS   MENU:OPEN  EXIT:BACK", 3, 1, true, true);
+    } else
+#endif
+    {
+    char text[UI_TEXT_SIZE];
     UI_LoadText(text, sizeof(text), UI_TEXT_APP_TITLE);
     GUI_DisplaySmallestInverse(text, 44, 0, true, true, 84);
 
     for (uint8_t x = 2u; x < LCD_WIDTH - 2u; x++)
         gFrameBuffer[0][x] |= 0x08u;
+    }
 }
 
 /* Fixed selection capsule around the primary information (the app name).
@@ -52,8 +65,29 @@ static void app_status_bar(void)
 #define APP_NAME_BOX_END   102u
 #define APP_NAME_TEXT_X    21u
 
+static void app_row_text(const char *text, uint8_t x, uint8_t row)
+{
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    ZH_Draw(text, x, 0, row, 6);
+    } else
+#endif
+    {
+    UI_PrintStringSmallNormal(text, x, 0, row);
+    }
+}
+
 static void app_invert_name(uint8_t line)
 {
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    for (unsigned x = APP_NAME_BOX_START; x <= APP_NAME_BOX_END; ++x) {
+        for (unsigned y = line; y < line + 12u; ++y)
+            gFrameBuffer[y / 8][x] ^= 1u << (y % 8);
+    }
+    } else
+#endif
+    {
     gFrameBuffer[line][APP_NAME_BOX_START] ^= 0x7Fu;
     for (uint8_t x = APP_NAME_BOX_START + 1u; x < APP_NAME_BOX_END; x++)
     {
@@ -61,6 +95,7 @@ static void app_invert_name(uint8_t line)
         gFrameBuffer[line - 1u][x] ^= 0x80u;
     }
     gFrameBuffer[line][APP_NAME_BOX_END] ^= 0x7Fu;
+    }
 }
 
 /* UP / DOWN repeat while held: 10 ms units before the first repeat and between
@@ -72,6 +107,15 @@ static void app_invert_name(uint8_t line)
  * UP and DOWN held past the repeat delay are returned without waiting for the
  * release, again and again: a held key scrolls the list. The release that ends
  * such a hold returns nothing. */
+static KEY_Code_t menu_poll(void)
+{
+    KEY_Code_t key = KEYBOARD_Poll();
+#ifdef ENABLE_K10
+    if (KEYBOARD_K10ExtraKey()) return KEY_INVALID;
+#endif
+    return key;
+}
+
 static KEY_Code_t app_get_key(uint32_t *pressed_at)
 {
     static bool held;   /* the last key was returned by the repeat delay */
@@ -110,11 +154,11 @@ static KEY_Code_t app_get_key(uint32_t *pressed_at)
 #ifdef ENABLE_FEAT_F4HWN_K5VIEWER
         K5VIEWER_Update(false);
 #endif
-        KEY_Code_t key = KEYBOARD_Poll();
+        KEY_Code_t key = menu_poll();
         if (key != KEY_INVALID)
         {
             SYSTEM_DelayMs(30);
-            if (KEYBOARD_Poll() == key)
+            if (menu_poll() == key)
             {
                 BACKLIGHT_TurnOn();
                 /* Date the accepted press, not its eventual release. */
@@ -123,7 +167,7 @@ static KEY_Code_t app_get_key(uint32_t *pressed_at)
                 uint8_t wait = 0u;       /* 0: no repeat, wait for the release */
                 if (key == KEY_UP || key == KEY_DOWN)
                     wait = held ? APP_KEY_REPEAT_NEXT : APP_KEY_REPEAT_FIRST;
-                while (KEYBOARD_Poll() != KEY_INVALID)
+                while (menu_poll() != KEY_INVALID)
                 {
                     SYSTEM_DelayMs(10);
                     APP_ModalBacklightTick(false);
@@ -222,25 +266,35 @@ static void app_show_error(const app_header_t *header, uint8_t rc)
 }
 
 /* Five visible apps; line 0 holds the separator and line 6 the key hints. */
-#define APP_MENU_ROWS 5u
+#define APP_MENU_ROWS LCD_TEXT(5u,4u)
+#ifdef ENABLE_K10
+#define APP_MENU_BUILTIN_APRS APP_SLOT_COUNT
+#define APP_MENU_SLOT_COUNT (APP_SLOT_COUNT + 1u)
+#else
 #define APP_MENU_SLOT_COUNT APP_SLOT_COUNT
+#endif
 #define APP_MENU_DIGIT_TIMEOUT 100u  /* 10 ms ticks: one second */
 
-_Static_assert(APP_MENU_SLOT_COUNT <= APP_SLOT_COUNT,
-               "APP_MENU_SLOT_COUNT exceeds the physical app slot count");
+
 _Static_assert(APP_MENU_SLOT_COUNT <= UINT8_MAX,
                "app menu slot indexes exceed uint8_t");
 
 static uint8_t app_scan_slots(uint8_t slots[APP_MENU_SLOT_COUNT])
 {
     uint8_t count = 0u;
-    for (uint8_t slot = 0; slot < APP_MENU_SLOT_COUNT; slot++)
+    for (uint8_t slot = 0; slot < APP_SLOT_COUNT; slot++)
     {
         app_header_t hdr;
         if (APP_SlotInfo(slot, &hdr) == APP_OK &&
+#ifdef ENABLE_K10_ZH
+            !(slot == K10_FONT_SLOT && !memcmp(hdr.name, "K10Font", 8)) &&
+#endif
             (hdr.flags & APP_FLAG_COMMITTED))
             slots[count++] = slot;
     }
+#ifdef ENABLE_K10
+    slots[count++] = APP_MENU_BUILTIN_APRS;
+#endif
     return count;
 }
 
@@ -292,7 +346,7 @@ void APP_MenuOpen(uint8_t run_slot)
     static bool show_version = false;
     uint8_t digit = KEY_INVALID;
     uint32_t digit_tick = 0u;
-    APP_WaitKeyRelease();
+    bool opening_key = true;
 
     for (;;)
     {
@@ -327,8 +381,11 @@ void APP_MenuOpen(uint8_t run_slot)
         KEY_Code_t key = KEY_MENU;
         /* Power-on resume: straight into the app, as MENU would; the menu is
          * only drawn once the app has returned. */
-        if (run)
+        if (run) {
+            APP_WaitKeyRelease();
+            opening_key = false;
             goto run_app;
+        }
 
         UI_DisplayClear();
         app_status_bar();   /* also wipes the VFO status line (DW, battery, ...) */
@@ -353,7 +410,15 @@ void APP_MenuOpen(uint8_t run_slot)
             {
                 const uint8_t slot = installed_slots[index];
                 const uint8_t visible_number = (uint8_t)(slot + 1u);
-                const uint8_t fbLine = (uint8_t)(index - top + 1u);
+                const uint8_t fbLine = (uint8_t)LCD_TEXT(index - top + 1u, 14u*(index-top));
+#ifdef ENABLE_K10
+                if (slot == APP_MENU_BUILTIN_APRS) {
+                    app_row_text("APRS", APP_NAME_TEXT_X, fbLine);
+                    GUI_DisplaySmallest("ROM", LCD_WIDTH - 14u, LCD_TEXT(fbLine * 8u + 1u, fbLine + 4u), false, true);
+                    if (index == sel) app_invert_name(fbLine);
+                    continue;
+                }
+#endif
                 char number[3];
                 char name[14];
                 char size[6];
@@ -362,10 +427,16 @@ void APP_MenuOpen(uint8_t run_slot)
                 number[1] = (char)('0' + visible_number % 10u);
                 number[2] = '\0';
 
-                UI_PrintStringSmallNormal(number, 2u, 0, fbLine);
+                app_row_text(number, 2u, fbLine);
                 app_header_t hdr;
                 APP_SlotInfo(slot, &hdr);
                 app_copy(name, sizeof(name), hdr.name, APP_NAME_LEN);
+#ifdef ENABLE_K10_ZH
+                /* Keep slot header names stable for shortcuts and upgrades. */
+                if (!strcmp(name, "SystemInfo")) strcpy(name, LCD_STR("SystemInfo", "系统信息"));
+                else if (!strcmp(name, "SW Radio")) strcpy(name, LCD_STR("SW Radio", "短波收音"));
+                else if (!strcmp(name, "BroadcastFM")) strcpy(name, LCD_STR("BroadcastFM", "调频广播"));
+#endif
                 if (show_version)
                 {   /* "v1.5": as wide as a size, so a long version is cut */
                     size[0] = 'v';
@@ -373,17 +444,18 @@ void APP_MenuOpen(uint8_t run_slot)
                 }
                 else
                     app_format_size(size, hdr.code_size);
-                UI_PrintStringSmallNormal(name, APP_NAME_TEXT_X, 0, fbLine);
+                app_row_text(name, APP_NAME_TEXT_X, fbLine);
                 GUI_DisplaySmallest(size,
                                     (uint8_t)(LCD_WIDTH - 2u - strlen(size) * 4u),
-                                    (uint8_t)(fbLine * 8u + 1u), false, true);
+                                    (uint8_t)(LCD_TEXT(fbLine * 8u + 1u, fbLine + 4u)), false, true);
 
                 if (index == sel)
                     app_invert_name(fbLine);
             }
         }
 
-        UI_DrawMenuKeyHints(installed_count > 0u ? "RUN" : "", "QUIT");
+        if (LCD_IS_ENGLISH)
+            UI_DrawMenuKeyHints(installed_count > 0u ? LCD_STR("RUN", "打开") : "", LCD_STR("QUIT", "返回"));
 
         ST7565_BlitStatusLine();
         ST7565_BlitFullScreen();
@@ -391,6 +463,11 @@ void APP_MenuOpen(uint8_t run_slot)
         K5VIEWER_Update(false);
 #endif
 
+        if (opening_key) {
+            /* Show the selector at hold threshold, then consume the opening press. */
+            APP_WaitKeyRelease();
+            opening_key = false;
+        }
         key = app_get_key(&key_tick);
 run_app:
         run = false;
@@ -450,6 +527,12 @@ run_app:
                 if (installed_count == 0u)
                     break;
 
+#ifdef ENABLE_K10
+                if (installed_slots[sel] == APP_MENU_BUILTIN_APRS) {
+                    K10_APRS_Page();
+                    break;
+                }
+#endif
                 const uint8_t rc = APP_LaunchOverlay(installed_slots[sel]);  /* runs until the app exits */
                 /* The last app of a hand-off chain, not always the selected one:
                  * a target that failed is named, and the app that ended the

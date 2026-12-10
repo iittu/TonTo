@@ -22,167 +22,174 @@
  */
 
 //          text,          menu ID
-    MENU_ITEM("Step",        MENU_STEP          )
-    MENU_ITEM("Power",       MENU_TXP           ) // was "TXP"
-    MENU_ITEM("RxDCS",       MENU_R_DCS         ) // was "R_DCS"
-    MENU_ITEM("RxCTCS",      MENU_R_CTCS        ) // was "R_CTCS"
-    MENU_ITEM("TxDCS",       MENU_T_DCS         ) // was "T_DCS"
-    MENU_ITEM("TxCTCS",      MENU_T_CTCS        ) // was "T_CTCS"
-    MENU_ITEM("TxODir",      MENU_SFT_D         ) // was "SFT_D"
-    MENU_ITEM("TxOffs",      MENU_OFFSET        ) // was "OFFSET"
-    MENU_ITEM("W/N",         MENU_W_N           )
+    MENU_ITEM(LCD_LABEL(L_STEP, "Step", "步进"),        MENU_STEP          )
+    MENU_ITEM(LCD_LABEL(L_POWER, "Power", "功率"),       MENU_TXP           ) // was "TXP"
+    MENU_ITEM(LCD_LABEL(L_RXDCS, "RxDCS", "收数码"),       MENU_R_DCS         ) // was "R_DCS"
+    MENU_ITEM(LCD_LABEL(L_RXCTCS, "RxCTCS", "收亚音"),      MENU_R_CTCS        ) // was "R_CTCS"
+    MENU_ITEM(LCD_LABEL(L_TXDCS, "TxDCS", "发数码"),       MENU_T_DCS         ) // was "T_DCS"
+    MENU_ITEM(LCD_LABEL(L_TXCTCS, "TxCTCS", "发亚音"),      MENU_T_CTCS        ) // was "T_CTCS"
+    MENU_ITEM(LCD_LABEL(L_TXODIR, "TxODir", "差方向"),      MENU_SFT_D         ) // was "SFT_D"
+    MENU_ITEM(LCD_LABEL(L_TXOFFS, "TxOffs", "频差"),      MENU_OFFSET        ) // was "OFFSET"
+    MENU_ITEM(LCD_LABEL(L_W_N, "W/N", "宽窄带"),         MENU_W_N           )
 #ifndef ENABLE_FEAT_F4HWN
-    MENU_ITEM("Scramb",      MENU_SCR           ) // was "SCR"
+    MENU_ITEM(LCD_LABEL(L_SCRAMB, "Scramb", "扰频"),      MENU_SCR           ) // was "SCR"
 #endif
-    MENU_ITEM("BusyCL",      MENU_BCL           ) // was "BCL"
-    MENU_ITEM("Compnd",      MENU_COMPAND       )
-    MENU_ITEM("Mode",        MENU_AM            ) // was "AM"
+    MENU_ITEM(LCD_LABEL(L_BUSYCL, "BusyCL", "忙禁发"),      MENU_BCL           ) // was "BCL"
+    MENU_ITEM(LCD_LABEL(L_COMPND, "Compnd", "压扩"),      MENU_COMPAND       )
+    MENU_ITEM(LCD_LABEL(L_MODE, "Mode", "调制"),        MENU_AM            ) // was "AM"
 #ifdef ENABLE_FEAT_F4HWN
-    MENU_ITEM("TXLock",      MENU_TX_LOCK       )
+    MENU_ITEM(LCD_LABEL(L_TXLOCK, "TXLock", "发射锁"),      MENU_TX_LOCK       )
 #endif
-    MENU_ITEM("ChList",      MENU_LIST_CH       )
-    MENU_ITEM("ChSave",      MENU_MEM_CH        ) // was "MEM-CH"
-    MENU_ITEM("ChDele",      MENU_DEL_CH        ) // was "DEL-CH"
-    MENU_ITEM("ChName",      MENU_MEM_NAME      )
+    MENU_ITEM(LCD_LABEL(L_CHLIST, "ChList", "信道表"),      MENU_LIST_CH       )
+    MENU_ITEM(LCD_LABEL(L_CHSAVE, "ChSave", "存信道"),      MENU_MEM_CH        ) // was "MEM-CH"
+    MENU_ITEM(LCD_LABEL(L_CHDELE, "ChDele", "删信道"),      MENU_DEL_CH        ) // was "DEL-CH"
+    MENU_ITEM(LCD_LABEL(L_CHNAME, "ChName", "信道名"),      MENU_MEM_NAME      )
 
-    MENU_ITEM("ScList",       MENU_S_LIST       )
-    MENU_ITEM("ScPri",        MENU_S_PRI        )
-    MENU_ITEM("PriCh1",       MENU_S_PRI_CH_1   )
-    MENU_ITEM("PriCh2",       MENU_S_PRI_CH_2   )
-    MENU_ITEM("ScnRev",      MENU_SC_REV        )
+    MENU_ITEM(LCD_LABEL(L_SCLIST, "ScList", "扫描表"),       MENU_S_LIST       )
+    MENU_ITEM(LCD_LABEL(L_SCPRI, "ScPri", "优先扫"),        MENU_S_PRI        )
+    MENU_ITEM(LCD_LABEL(L_PRICH1, "PriCh1", "优先一"),       MENU_S_PRI_CH_1   )
+    MENU_ITEM(LCD_LABEL(L_PRICH2, "PriCh2", "优先二"),       MENU_S_PRI_CH_2   )
+    MENU_ITEM(LCD_LABEL(L_SCNREV, "ScnRev", "扫恢复"),      MENU_SC_REV        )
 #ifndef ENABLE_FEAT_F4HWN
     #ifdef ENABLE_NOAA
-        MENU_ITEM("NOAA-S",      MENU_NOAA_S    )
+        MENU_ITEM(LCD_LABEL(L_NOAA_S, "NOAA-S", "气象扫"),      MENU_NOAA_S    )
     #endif
 #endif
-    MENU_ITEM("F1Shrt",      MENU_F1SHRT        )
-    MENU_ITEM("F1Long",      MENU_F1LONG        )
-    MENU_ITEM("F2Shrt",      MENU_F2SHRT        )
-    MENU_ITEM("F2Long",      MENU_F2LONG        )
+    MENU_ITEM(LCD_LABEL(L_F1SHRT, "F1Shrt", "侧1短"),      MENU_F1SHRT        )
+    MENU_ITEM(LCD_LABEL(L_F1LONG, "F1Long", "侧1长"),      MENU_F1LONG        )
+    MENU_ITEM(LCD_LABEL(L_F2SHRT, "F2Shrt", "侧2短"),      MENU_F2SHRT        )
+    MENU_ITEM(LCD_LABEL(L_F2LONG, "F2Long", "侧2长"),      MENU_F2LONG        )
 #ifdef ENABLE_K10
-    MENU_ITEM("F3Shrt",      MENU_F3SHRT        )
-    MENU_ITEM("F3Long",      MENU_F3LONG        )
+    MENU_ITEM(LCD_LABEL(L_F3SHRT, "F3Shrt", "侧3短"),      MENU_F3SHRT        )
+    MENU_ITEM(LCD_LABEL(L_F3LONG, "F3Long", "侧3长"),      MENU_F3LONG        )
 #endif
-    MENU_ITEM("M Long",      MENU_MLONG         )
+    MENU_ITEM(LCD_LABEL(L_M_LONG, "M Long", "菜单长"),      MENU_MLONG         )
 
-    MENU_ITEM("KeyLck",      MENU_AUTOLK        ) // was "AUTOLk"
-    MENU_ITEM("TxTOut",      MENU_TOT           ) // was "TOT"
-    MENU_ITEM("BatSav",      MENU_SAVE          ) // was "SAVE"
-    MENU_ITEM("BatTxt",      MENU_BAT_TXT       )
-    MENU_ITEM("Mic",         MENU_MIC           )
-    MENU_ITEM("MicBar",      MENU_MIC_BAR       )
-    MENU_ITEM("ChDisp",      MENU_MDF           ) // was "MDF"
-    MENU_ITEM("POnMsg",      MENU_PONMSG        )
-    MENU_ITEM("BLTime",      MENU_ABR           ) // was "ABR"
+    MENU_ITEM(LCD_LABEL(L_KEYLCK, "KeyLck", "自动锁"),      MENU_AUTOLK        ) // was "AUTOLk"
+    MENU_ITEM(LCD_LABEL(L_TXTOUT, "TxTOut", "发限时"),      MENU_TOT           ) // was "TOT"
+    MENU_ITEM(LCD_LABEL(L_BATSAV, "BatSav", "省电"),      MENU_SAVE          ) // was "SAVE"
+    MENU_ITEM(LCD_LABEL(L_BATTXT, "BatTxt", "电池栏"),      MENU_BAT_TXT       )
+    MENU_ITEM(LCD_LABEL(L_MIC, "Mic", "麦增益"),         MENU_MIC           )
+    MENU_ITEM(LCD_LABEL(L_MICBAR, "MicBar", "话音表"),      MENU_MIC_BAR       )
+    MENU_ITEM(LCD_LABEL(L_CHDISP, "ChDisp", "信道显"),      MENU_MDF           ) // was "MDF"
+    MENU_ITEM(LCD_LABEL(L_PONMSG, "POnMsg", "开机屏"),      MENU_PONMSG        )
+    MENU_ITEM(LCD_LABEL(L_BLTIME, "BLTime", "亮屏时"),      MENU_ABR           ) // was "ABR"
 #ifndef ENABLE_K10   /* K10 backlight is on/off only: BLTime alone controls it */
-    MENU_ITEM("BLMin",       MENU_ABR_MIN       )
-    MENU_ITEM("BLMax",       MENU_ABR_MAX       )
+    MENU_ITEM(LCD_LABEL(L_BLMIN, "BLMin", "最低亮"),       MENU_ABR_MIN       )
+    MENU_ITEM(LCD_LABEL(L_BLMAX, "BLMax", "最高亮"),       MENU_ABR_MAX       )
 #endif
-    MENU_ITEM("BLTxRx",      MENU_ABR_ON_TX_RX  )
-    MENU_ITEM("Beep",        MENU_BEEP          )
+    MENU_ITEM(LCD_LABEL(L_BLTXRX, "BLTxRx", "收发灯"),      MENU_ABR_ON_TX_RX  )
+    MENU_ITEM(LCD_LABEL(L_BEEP, "Beep", "按键音"),        MENU_BEEP          )
 #ifdef ENABLE_VOICE
-    MENU_ITEM("Voice",       MENU_VOICE         )
+    MENU_ITEM(LCD_LABEL(L_VOICE, "Voice", "语音"),       MENU_VOICE         )
 #endif
-    MENU_ITEM("Roger",       MENU_ROGER         )
-    MENU_ITEM("STE",         MENU_STE           )
-    MENU_ITEM("RP STE",      MENU_RP_STE        )
-    MENU_ITEM("1 Call",      MENU_1_CALL        )
+    MENU_ITEM(LCD_LABEL(L_ROGER, "Roger", "结束音"),       MENU_ROGER         )
+    MENU_ITEM(LCD_LABEL(L_STE, "STE", "消尾音"),         MENU_STE           )
+    MENU_ITEM(LCD_LABEL(L_RP_STE, "RP STE", "中继尾"),      MENU_RP_STE        )
+    MENU_ITEM(LCD_LABEL(L_1_CALL, "1 Call", "一键呼"),      MENU_1_CALL        )
 #ifdef ENABLE_DTMF_CALLING
-    MENU_ITEM("ANI ID",      MENU_ANI_ID        )
+    MENU_ITEM(LCD_LABEL(L_ANI_ID, "ANI ID", "本机码"),      MENU_ANI_ID        )
 #endif
-    MENU_ITEM("UPCode",      MENU_UPCODE        )
-    MENU_ITEM("DWCode",      MENU_DWCODE        )
-    MENU_ITEM("PTT ID",      MENU_PTT_ID        )
-    MENU_ITEM("D ST",        MENU_D_ST          )
+    MENU_ITEM(LCD_LABEL(L_UPCODE, "UPCode", "上线码"),      MENU_UPCODE        )
+    MENU_ITEM(LCD_LABEL(L_DWCODE, "DWCode", "下线码"),      MENU_DWCODE        )
+    MENU_ITEM(LCD_LABEL(L_PTT_ID, "PTT ID", "发报码"),      MENU_PTT_ID        )
+    MENU_ITEM(LCD_LABEL(L_D_ST, "D ST", "侧音"),        MENU_D_ST          )
 #ifdef ENABLE_DTMF_CALLING
-    MENU_ITEM("D Resp",      MENU_D_RSP         )
-    MENU_ITEM("D Hold",      MENU_D_HOLD        )
+    MENU_ITEM(LCD_LABEL(L_D_RESP, "D Resp", "应答"),      MENU_D_RSP         )
+    MENU_ITEM(LCD_LABEL(L_D_HOLD, "D Hold", "保持"),      MENU_D_HOLD        )
 #endif
-    MENU_ITEM("D Prel",      MENU_D_PRE         )
+    MENU_ITEM(LCD_LABEL(L_D_PREL, "D Prel", "前导"),      MENU_D_PRE         )
 #ifdef ENABLE_DTMF_CALLING
-    MENU_ITEM("D Decd",      MENU_D_DCD         )
-    MENU_ITEM("D List",      MENU_D_LIST        )
+    MENU_ITEM(LCD_LABEL(L_D_DECD, "D Decd", "解码"),      MENU_D_DCD         )
+    MENU_ITEM(LCD_LABEL(L_D_LIST, "D List", "联系人"),      MENU_D_LIST        )
 #endif
-    MENU_ITEM("D Live",      MENU_D_LIVE_DEC    ) // live DTMF decoder
-    MENU_ITEM("VOX",         MENU_VOX           )
+    MENU_ITEM(LCD_LABEL(L_D_LIVE, "D Live", "直解码"),      MENU_D_LIVE_DEC    ) // live DTMF decoder
+    MENU_ITEM(LCD_LABEL(L_VOX, "VOX", "声控"),         MENU_VOX           )
 #ifdef ENABLE_FEAT_F4HWN
-    MENU_ITEM("SysInf",      MENU_VOL           ) // was "VOL"
+    MENU_ITEM(LCD_LABEL(L_SYSINF, "SysInf", "系统"),      MENU_VOL           ) // was "VOL"
 #else
-    MENU_ITEM("BatVol",      MENU_VOL           ) // was "VOL"
+    MENU_ITEM(LCD_LABEL(L_BATVOL, "BatVol", "电压"),      MENU_VOL           ) // was "VOL"
 #endif
-    MENU_ITEM("RxMode",      MENU_TDR           )
-    MENU_ITEM("Sql",         MENU_SQL           )
+    MENU_ITEM(LCD_LABEL(L_RXMODE, "RxMode", "守候"),      MENU_TDR           )
+    MENU_ITEM(LCD_LABEL(L_SQL, "Sql", "静噪"),         MENU_SQL           )
 #ifdef ENABLE_FEAT_F4HWN
-    MENU_ITEM("SetPwr",      MENU_SET_PWR       )
-    MENU_ITEM("SetPTT",      MENU_SET_PTT       )
-    MENU_ITEM("SetTOT",      MENU_SET_TOT       )
-    MENU_ITEM("SetEOT",      MENU_SET_EOT       )
-    MENU_ITEM("SetCtr",      MENU_SET_CTR       )
-    MENU_ITEM("SetInv",      MENU_SET_INV       )
-    MENU_ITEM("SetLck",      MENU_SET_LCK       )
-    MENU_ITEM("SetMet",      MENU_SET_MET       )
-    MENU_ITEM("SetGUI",      MENU_SET_GUI       )
+    MENU_ITEM(LCD_LABEL(L_SETPWR, "SetPwr", "功率档"),      MENU_SET_PWR       )
+    MENU_ITEM(LCD_LABEL(L_SETPTT, "SetPTT", "发射键"),      MENU_SET_PTT       )
+    MENU_ITEM(LCD_LABEL(L_SETTOT, "SetTOT", "超时警"),      MENU_SET_TOT       )
+    MENU_ITEM(LCD_LABEL(L_SETEOT, "SetEOT", "结束警"),      MENU_SET_EOT       )
+    MENU_ITEM(LCD_LABEL(L_SETCTR, "SetCtr", "对比度"),      MENU_SET_CTR       )
+    MENU_ITEM(LCD_LABEL(L_SETINV, "SetInv", "反色"),      MENU_SET_INV       )
+    MENU_ITEM(LCD_LABEL(L_SETLCK, "SetLck", "锁范围"),      MENU_SET_LCK       )
+    MENU_ITEM(LCD_LABEL(L_SETMET, "SetMet", "信号表"),      MENU_SET_MET       )
+    MENU_ITEM(LCD_LABEL(L_SETGUI, "SetGUI", "界面"),      MENU_SET_GUI       )
 #ifdef ENABLE_FEAT_F4HWN_AUDIO
-    MENU_ITEM("SetRxA",      MENU_SET_AUD       )
-    MENU_ITEM("SetRxG",      MENU_SET_RXG       ) // RX AF noise gate
+    MENU_ITEM(LCD_LABEL(L_SETRXA, "SetRxA", "接收音"),      MENU_SET_AUD       )
+    MENU_ITEM(LCD_LABEL(L_SETRXG, "SetRxG", "接收益"),      MENU_SET_RXG       ) // RX AF noise gate
 #endif
-    MENU_ITEM("SetTmr",      MENU_SET_TMR       )
+    MENU_ITEM(LCD_LABEL(L_SETTMR, "SetTmr", "计时"),      MENU_SET_TMR       )
 #ifdef ENABLE_K10
-    MENU_ITEM("GPS",         MENU_K10_GPS       )
-    MENU_ITEM("BLE",         MENU_K10_BLE       )
-    MENU_ITEM("Clock",       MENU_K10_CLOCK     )
-    MENU_ITEM("TimeZn",      MENU_K10_TZ        )
+    MENU_ITEM(LCD_LABEL(L_GPS, "GPS", "定位"),         MENU_K10_GPS       )
+    MENU_ITEM(LCD_LABEL(L_GPSPOS, "GPSpos", "位置"),    MENU_K10_POSITION )
+#ifdef ENABLE_K10_ZH
+    MENU_ITEM(LCD_LABEL(L_LANG, "Lang", "语言"), MENU_K10_LANGUAGE)
+#endif
+    MENU_ITEM(LCD_LABEL(L_RGB, "RGB", "背光色"),   MENU_K10_RGB      )
+    MENU_ITEM(LCD_LABEL(L_APRS, "APRS", "APRS"),        MENU_K10_APRS     )
+    MENU_ITEM(LCD_LABEL(L_BTPROG, "BTprog", "蓝牙写"),     MENU_K10_PROGRAM   )
+    MENU_ITEM(LCD_LABEL(L_BLE, "BLE", "蓝牙"),         MENU_K10_BLE       )
+    MENU_ITEM(LCD_LABEL(L_CLOCK, "Clock", "时钟"),       MENU_K10_CLOCK     )
+    MENU_ITEM(LCD_LABEL(L_TIMEZN, "TimeZn", "时区"),      MENU_K10_TZ        )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_SLEEP
-    MENU_ITEM("SetOff",       MENU_SET_OFF      )
+    MENU_ITEM(LCD_LABEL(L_SETOFF, "SetOff", "关机"),       MENU_SET_OFF      )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_NARROWER
-    MENU_ITEM("SetNFM",      MENU_SET_NFM       )
+    MENU_ITEM(LCD_LABEL(L_SETNFM, "SetNFM", "窄带"),      MENU_SET_NFM       )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_VOL
-    MENU_ITEM("SetVol",      MENU_SET_VOL       )
+    MENU_ITEM(LCD_LABEL(L_SETVOL, "SetVol", "音量"),      MENU_SET_VOL       )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
-    MENU_ITEM("SetKey",      MENU_SET_KEY       )
+    MENU_ITEM(LCD_LABEL(L_SETKEY, "SetKey", "键设置"),      MENU_SET_KEY       )
 #endif
 #ifdef ENABLE_NOAA
-    MENU_ITEM("SetNWR",      MENU_NOAA_S    )
+    MENU_ITEM(LCD_LABEL(L_SETNWR, "SetNWR", "天气"),      MENU_NOAA_S    )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
-    MENU_ITEM("SetScn",      MENU_SET_SCN       )
+    MENU_ITEM(LCD_LABEL(L_SETSCN, "SetScn", "扫描速"),      MENU_SET_SCN       )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_LOGO_SAV
-    MENU_ITEM("SetSav",      MENU_SET_SAV       )
+    MENU_ITEM(LCD_LABEL(L_SETSAV, "SetSav", "屏保"),      MENU_SET_SAV       )
 #endif
 #ifdef ENABLE_FEAT_F4HWN_MULTIBOOT
-    MENU_ITEM("SetCfg",      MENU_SET_CFG       ) // load another settings bank
+    MENU_ITEM(LCD_LABEL(L_SETCFG, "SetCfg", "配置"),      MENU_SET_CFG       ) // load another settings bank
 #endif
 #ifdef ENABLE_FEAT_F4HWN_SET_FNT
-    MENU_ITEM("SetFnt",      MENU_SET_FNT       )
+    MENU_ITEM(LCD_LABEL(L_SETFNT, "SetFnt", "字体"),      MENU_SET_FNT       )
 #endif
 #endif
     // hidden menu items from here on
     // enabled if pressing both the PTT and upper side button at power-on
-    MENU_ITEM("F Lock",      MENU_F_LOCK        )
+    MENU_ITEM(LCD_LABEL(L_F_LOCK, "F Lock", "频段锁"),      MENU_F_LOCK        )
 #ifndef ENABLE_FEAT_F4HWN
-    MENU_ITEM("Tx 200",      MENU_200TX         ) // was "200TX"
-    MENU_ITEM("Tx 350",      MENU_350TX         ) // was "350TX"
-    MENU_ITEM("Tx 500",      MENU_500TX         ) // was "500TX"
+    MENU_ITEM(LCD_LABEL(L_TX_200, "Tx 200", "发200"),      MENU_200TX         ) // was "200TX"
+    MENU_ITEM(LCD_LABEL(L_TX_350, "Tx 350", "发350"),      MENU_350TX         ) // was "350TX"
+    MENU_ITEM(LCD_LABEL(L_TX_500, "Tx 500", "发500"),      MENU_500TX         ) // was "500TX"
 #endif
 #ifndef ENABLE_K10
-    MENU_ITEM("350 En",      MENU_350EN         ) // was "350EN"
+    MENU_ITEM(LCD_LABEL(L_350_EN, "350 En", "收350"),      MENU_350EN         ) // was "350EN"
 #endif
 #ifndef ENABLE_FEAT_F4HWN
-    MENU_ITEM("ScraEn",      MENU_SCREN         ) // was "SCREN"
+    MENU_ITEM(LCD_LABEL(L_SCRAEN, "ScraEn", "允扰频"),      MENU_SCREN         ) // was "SCREN"
 #endif
 #ifdef ENABLE_F_CAL_MENU
-    MENU_ITEM("FrCali",      MENU_F_CALI        ) // reference xtal calibration
+    MENU_ITEM(LCD_LABEL(L_FRCALI, "FrCali", "校频"),      MENU_F_CALI        ) // reference xtal calibration
 #endif
-    MENU_ITEM("BatCal",      MENU_BATCAL        ) // battery voltage calibration
+    MENU_ITEM(LCD_LABEL(L_BATCAL, "BatCal", "校电压"),      MENU_BATCAL        ) // battery voltage calibration
 #ifndef ENABLE_K10
-    MENU_ITEM("BatTyp",      MENU_BATTYP        ) // battery type 1600/2200mAh
-    MENU_ITEM("SetNav",      MENU_SET_NAV       ) // set navigation (LEFT / RIGHT or UP / DOWN)
+    MENU_ITEM(LCD_LABEL(L_BATTYP, "BatTyp", "电池型"),      MENU_BATTYP        ) // battery type 1600/2200mAh
+    MENU_ITEM(LCD_LABEL(L_SETNAV, "SetNav", "方向键"),      MENU_SET_NAV       ) // set navigation (LEFT / RIGHT or UP / DOWN)
 #endif
-    MENU_ITEM("Reset",       MENU_RESET         ) // might be better to move this to the hidden menu items ?
+    MENU_ITEM(LCD_LABEL(L_RESET, "Reset", "复位"),       MENU_RESET         ) // might be better to move this to the hidden menu items ?
 
     MENU_ITEM("",                              0xff               ) // end of list - DO NOT delete or move this this

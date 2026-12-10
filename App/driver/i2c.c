@@ -33,8 +33,118 @@
 // 255 iterations × 1µs = 255µs, plus we add safety margin
 #define I2C_ACK_TIMEOUT_ITERATIONS 255
 #ifdef ENABLE_K10
-/* K10: the bus also carries the Si4732 (t_LOW >= 1.3 us); stock clocks it at
- * ~5 us per phase (0x801927c), the 1 us of the K1's BK1080 is too fast. */
+/* Temporarily use I2C1 for Si4732 patch records. The normal board driver
+ * owns PB8/PB9 as GPIO at every other time. See PY32F071 AF1 pin table. */
+#include "py32f071_ll_i2c.h"
+#include "py32f071_ll_rcc.h"
+#include "scheduler.h"
+
+#define PATCH_PINS ((1u << 8) | (1u << 9))
+#define PATCH_MODE_MASK (15u << 16)
+static uint32_t saved_mode, saved_pull, saved_type, saved_af;
+static bool patch_bus_active;
+
+bool I2C_PatchBegin(void)
+{
+    if (RCC->APBENR1 & RCC_APBENR1_I2C1EN) return false;
+    saved_mode = GPIOB->MODER & PATCH_MODE_MASK;
+    saved_pull = GPIOB->PUPDR & PATCH_MODE_MASK;
+    saved_type = GPIOB->OTYPER & PATCH_PINS;
+    saved_af = GPIOB->AFR[1] & 0xffu;
+    RCC->APBENR1 |= RCC_APBENR1_I2C1EN;
+    RCC->APBRSTR1 |= RCC_APBRSTR1_I2C1RST;
+    RCC->APBRSTR1 &= ~RCC_APBRSTR1_I2C1RST;
+    MODIFY_REG(GPIOB->PUPDR, PATCH_MODE_MASK, 5u << 16);
+    GPIOB->OTYPER |= PATCH_PINS;
+    MODIFY_REG(GPIOB->AFR[1], 0xffu, 0x11u);
+    MODIFY_REG(GPIOB->MODER, PATCH_MODE_MASK, 10u << 16);
+    const uint32_t pclk = __LL_RCC_CALC_PCLK1_FREQ(SystemCoreClock, LL_RCC_GetAPB1Prescaler());
+    LL_I2C_ConfigSpeed(I2C1, pclk, 400000u, LL_I2C_DUTYCYCLE_2);
+    I2C1->CR1 = I2C_CR1_PE;
+    patch_bus_active = true;
+    return true;
+}
+
+void I2C_PatchEnd(bool complete)
+{
+    if (!patch_bus_active) return;
+    I2C1->CR1 = 0;
+    GPIOB->BSRR = PATCH_PINS;
+    if (!complete) {
+        /* Aborted mid-byte: release SDA, let the slave finish its byte, then
+         * generate STOP before handing the pins to the GPIO command driver. */
+        MODIFY_REG(GPIOB->MODER, PATCH_MODE_MASK, 5u << 16);
+        for (unsigned i = 0; i < 9 && !(GPIOB->IDR & (1u << 9)); ++i) {
+            GPIOB->BRR = 1u << 8;
+            SYSTICK_DelayUs(5);
+            GPIOB->BSRR = 1u << 8;
+            SYSTICK_DelayUs(5);
+        }
+        I2C_Stop();
+    }
+    MODIFY_REG(GPIOB->MODER, PATCH_MODE_MASK, saved_mode);
+    MODIFY_REG(GPIOB->AFR[1], 0xffu, saved_af);
+    MODIFY_REG(GPIOB->OTYPER, PATCH_PINS, saved_type);
+    MODIFY_REG(GPIOB->PUPDR, PATCH_MODE_MASK, saved_pull);
+    RCC->APBENR1 &= ~RCC_APBENR1_I2C1EN;
+    patch_bus_active = false;
+}
+
+static bool patch_flag(uint32_t flag, uint32_t start)
+{
+    do {
+        uint32_t sr = I2C1->SR1;
+        if (sr & (I2C_SR1_BERR | I2C_SR1_ARLO | I2C_SR1_AF | I2C_SR1_OVR)) return false;
+        if (sr & flag) return true;
+    } while (SCHEDULER_Cycles() - start < SystemCoreClock / 200u);
+    return false;
+}
+
+static bool patch_start(uint8_t addr, uint32_t start)
+{
+    while ((I2C1->CR1 & I2C_CR1_STOP) || (I2C1->SR2 & I2C_SR2_BUSY)) {
+        if (SCHEDULER_Cycles() - start >= SystemCoreClock / 200u) return false;
+    }
+    I2C1->CR1 |= I2C_CR1_START;
+    if (!patch_flag(I2C_SR1_SB, start)) return false;
+    I2C1->DR = addr;
+    return patch_flag(I2C_SR1_ADDR, start);
+}
+
+bool I2C_PatchStatus(uint8_t *status)
+{
+    uint32_t start = SCHEDULER_Cycles();
+    if (!patch_start(0x23u, start)) return false;
+    /* Single-byte receive: ACK is already clear; schedule STOP immediately
+     * after the SR2 read releases SCL, as required by the peripheral. */
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    (void)I2C1->SR2;
+    I2C1->CR1 |= I2C_CR1_STOP;
+    __set_PRIMASK(mask);
+    if (!patch_flag(I2C_SR1_RXNE, start)) return false;
+    *status = I2C1->DR;
+    /* The caller can restore the GPIO mux immediately after this read. */
+    while (I2C1->CR1 & I2C_CR1_STOP) {
+        if (SCHEDULER_Cycles() - start >= SystemCoreClock / 200u) return false;
+    }
+    return true;
+}
+
+bool I2C_PatchWrite(const uint8_t *line)
+{
+    uint32_t start = SCHEDULER_Cycles();
+    if (!patch_start(0x22u, start)) return false;
+    (void)I2C1->SR2;
+    for (unsigned i = 0; i < 8; i++) {
+        if (!patch_flag(I2C_SR1_TXE, start)) return false;
+        I2C1->DR = line[i];
+    }
+    if (!patch_flag(I2C_SR1_BTF, start)) return false;
+    I2C1->CR1 |= I2C_CR1_STOP;
+    return true;
+}
+
 #define I2C_DLY() SYSTICK_DelayUs(5)
 #else
 #define I2C_DLY() SYSTICK_DelayUs(1)

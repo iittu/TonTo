@@ -121,6 +121,7 @@
             "inherits": "default",
             "cacheVariables": {
                 "ENABLE_K10": true,
+                "ENABLE_NOAA": true,
                 "ENABLE_FEAT_F4HWN_MENU_CAT": true,
                 "ENABLE_K10_TX": true,
                 "ENABLE_SPECTRUM": true,
@@ -138,6 +139,11 @@
                 "EDITION_STRING": "K10",
                 "TARGET": "f4hwn.k10"
             }
+        },
+        {
+            "name": "K10-ZH",
+            "inherits": "K10",
+            "cacheVariables": {"ENABLE_K10_ZH": true}
         },
         {
             "name": "Fusion",
@@ -214,6 +220,7 @@
             "name": "K10",
             "configurePreset": "K10"
         },
+        {"name": "K10-ZH", "configurePreset": "K10-ZH"},
         {
             "name": "Fusion",
             "configurePreset": "Fusion"

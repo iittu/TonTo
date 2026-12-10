@@ -9,12 +9,11 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug")
 endif()
 
-set(CMAKE_PROJECT_NAME f4hwn)
 
 # Enable compile command to ease indexing with e.g. clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
-project(${CMAKE_PROJECT_NAME})
+project(TonTo VERSION 1.0.0)
 message("Build type: " ${CMAKE_BUILD_TYPE})
 
 enable_language(C ASM)
@@ -124,6 +123,17 @@ if(ENABLE_LTO)
     # it into an ltrans unit.
     set_source_files_properties(${CMAKE_SOURCE_DIR}/App/driver/mb_flash.c
         PROPERTIES COMPILE_OPTIONS "-fno-lto")
+endif()
+
+if(ENABLE_K10_ZH)
+    set(font_resource_header "${CMAKE_CURRENT_BINARY_DIR}/k10_font_resource.h")
+    add_custom_command(OUTPUT "${font_resource_header}" "${CMAKE_CURRENT_BINARY_DIR}/K10Font.app"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/pack_k10_font.py" --header "${font_resource_header}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/pack_k10_font.py" "${CMAKE_CURRENT_BINARY_DIR}/K10Font.app"
+        DEPENDS tools/pack_k10_font.py App/ui/k10_zh_font.inc App/apps/pack_app.py
+                App/apps/app_overlay.h App/apps/app_api.h VERBATIM)
+    target_sources(${EXE_NAME} PRIVATE "${font_resource_header}")
+    target_include_directories(${EXE_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 
 # Generate map file

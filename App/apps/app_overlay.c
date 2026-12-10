@@ -1,3 +1,7 @@
+#ifdef ENABLE_K10_ZH
+#include "ui/language.h"
+#include "ui/k10_zh.h"
+#endif
 /* Copyright 2026 Armel F4HWN
  * https://github.com/armel
  *
@@ -127,6 +131,9 @@ _Static_assert(APP_SLOT_COUNT <= APP_SLOT_CEILING &&
 
 enum {
     APP_AVAILABLE_CAPS = APP_CAP_CFG_PROXY
+#ifdef ENABLE_K10_ZH
+                       | APP_CAP_K10_ZH | APP_CAP_UI_LANGUAGE | APP_CAP_SYSINFO_COLLECT
+#endif
 #ifdef ENABLE_FMRADIO
                        | APP_CAP_FM
 #endif
@@ -224,24 +231,9 @@ static uint8_t app_get_key(void)
     /* Every app polls keys: log a config cfg_save held back (see below). */
     app_journal_config();
 #ifdef ENABLE_K10
-    /* K10 A/B, V/M, BAND mean F+2, F+3, F+1 (as on the main screen): an app
-     * sees F pressed and released, then the digit for as long as the key is
-     * held (a quick tap still delivers the digit once). */
-    static uint8_t ex_state;          /* 0 idle, 1 F sent, 2 gap sent, 3 digit */
-    static KEY_Code_t ex_digit;
-    KEY_Code_t key = KEYBOARD_Poll();    /* GetKey drops the K10 extra keys */
-    if (key != KEY_INVALID && KEYBOARD_K10ExtraKey()) {
-        ex_digit = key;
-        if (ex_state == 0)      { ex_state = 1; key = KEY_F; }
-        else if (ex_state == 1) { ex_state = 2; key = KEY_INVALID; }
-        else                      ex_state = 3;
-    } else if (ex_state == 1 || ex_state == 2) {
-        ex_state = 3; key = ex_digit;   /* released before the digit went out */
-    } else {
-        ex_state = 0;
-        if (key == KEY_INVALID && GPIO_IsPttPressed())
-            key = KEY_PTT;
-    }
+    /* Top-row shortcuts belong to the main screen. A modal app receives
+     * only keys in its published ABI. */
+    KEY_Code_t key = KEYBOARD_GetKey();
     /* K10 left/right: apps treat UP/DOWN as list up/down (previous/next), and
      * left must be the previous entry, as in the resident menus (app.c). The
      * value direction is kept by app_nav_dir below. */
@@ -306,7 +298,7 @@ static void app_viewer_update(void)
 
 _Static_assert(sizeof(VCP_RxBuf) == 256u, "the ring indexes wrap as uint8_t");
 
-static uint32_t app_cycles_raw(void);
+
 
 /* Drop the unread bytes and take the receive total at the new read position,
  * with the USB interrupt held off: a packet stored in between would otherwise
@@ -367,9 +359,9 @@ static bool app_serial_write(uint8_t port, const void *buf, uint16_t len)
     if (!len)
         return true;
     if (cdc_acm_start_send(buf, len)) {
-        const uint32_t t0 = app_cycles_raw();
+        const uint32_t t0 = SCHEDULER_Cycles();
         while (ep_tx_busy_flag)
-            if (app_cycles_raw() - t0 >= APP_SERIAL_WRITE_CYC)
+            if (SCHEDULER_Cycles() - t0 >= APP_SERIAL_WRITE_CYC)
                 goto timeout;
         return true;
     }
@@ -1081,23 +1073,10 @@ _Static_assert(APP_CYC_DIAGNOSTIC_WRAP_S > 0u &&
     (0u - APP_CYC_HZ * APP_CYC_DIAGNOSTIC_WRAP_S)
 static uint32_t app_cyc_base;
 
-static uint32_t app_cycles_raw(void)
-{
-    uint32_t tick, val;
-    do {
-        tick = SCHEDULER_GetTick10ms();
-        val  = SysTick->VAL;
-    } while (tick != SCHEDULER_GetTick10ms());
-    if (SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) {
-        val = SysTick->VAL;
-        tick++;
-    }
-    return tick * (SysTick->LOAD + 1u) + (SysTick->LOAD - val);
-}
 
 static uint32_t app_cycles_48mhz(void)
 {
-    return app_cycles_raw() + app_cyc_base;
+    return SCHEDULER_Cycles() + app_cyc_base;
 }
 
 /* ---- v2 battery / backlight ---- */
@@ -1379,6 +1358,11 @@ void APP_NotifySlotChanged(void)
 {
     app_state.shortcuts_cached = false;
     app_state.slot_revision++;
+#ifdef ENABLE_K10_ZH
+    ZH_RefreshLanguage();
+    gUpdateDisplay = true;
+    gUpdateStatus = true;
+#endif
 }
 
 /* Position of a shortcut ID in shortcut_slots[], -1 if unknown.  Every
@@ -1482,6 +1466,18 @@ static void app_screen_save(uint32_t base, uint16_t asset_size, uint8_t *ws)
  * roughly quarter-kilobyte automatic object on every launch and removes that
  * object from the launcher's stack frame.  Callbacks must also obey the ABI's
  * no-external-flash-write rule while entry() is running. */
+#ifdef ENABLE_K10_ZH
+#include "apps/sysinfo/sysinfo_collect.h"
+static void app_sysinfo_collect(struct sysinfo_state *state, unsigned operation)
+{
+    switch (operation) {
+    case 0: load_system_info(state); break;
+    case 1: refresh_power(state); break;
+    case 2: refresh_memory(state); break;
+    case 3: refresh_temperature(state); break;
+    }
+}
+#endif
 static const app_api_t app_api = {
     .abi_major        = APP_ABI_MAJOR,
     .api_level        = APP_API_LEVEL,
@@ -1606,7 +1602,12 @@ static const app_api_t app_api = {
     .si_detect        = SI4732_Detect,
     .si_io            = SI4732_Io,
     .si_patch         = SI4732_LoadSsbPatch,
-    .si_refclk        = K10_PROTO_SiRefclk
+    .si_refclk        = K10_PROTO_SiRefclk,
+#ifdef ENABLE_K10_ZH
+    .ui_english      = &gK10English,
+    .ui_text_at      = ZH_Draw,
+    .sysinfo_collect = app_sysinfo_collect,
+#endif
 #endif
 };
 
@@ -1760,7 +1761,7 @@ static uint8_t app_launch(uint8_t slot)
     RADIO_SetupRegisters(true);
 
     app_entry_t entry = (app_entry_t)(((uint32_t)ws + h.entry_off) | 1u);
-    app_cyc_base = APP_CYC_DIAGNOSTIC_START - app_cycles_raw();
+    app_cyc_base = APP_CYC_DIAGNOSTIC_START - SCHEDULER_Cycles();
     entry(&app_api);
 
     /* A capture the app left open must not keep PA4 and the DAC. */

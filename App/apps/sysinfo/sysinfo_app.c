@@ -5,6 +5,7 @@
  * enumeration and aggregation stay in the overlay to preserve firmware flash.
  */
 
+#include "../../ui/language.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "../app_api.h"
@@ -18,32 +19,6 @@
 #define NAV_REPEAT_DELAY_MS 300u
 #define NAV_REPEAT_MS     120u
 #define VALUE_X          54u
-#define CHANNEL_ATTR_BASE 0x00008000u
-#define UID_ADDRESS       0x1FFF3000u
-#define CPUID_ADDRESS     0xE000ED00u
-#define ADC1_ADDRESS      0x40012400u
-#define DBGMCU_ID_ADDRESS 0x40015800u
-#define RCC_CFGR_ADDRESS  0x40021008u
-#define RCC_CSR_ADDRESS   0x40021060u
-#define SYSCFG_CFGR1_ADDRESS 0x40010000u
-#define FLASH_ACR_ADDRESS 0x40022000u
-#define FLASH_OPTR_ADDRESS 0x40022020u
-#define FLASH_BORCR_ADDRESS 0x40022024u
-#define ADC_SR_EOC        (1u << 1)
-#define ADC_CR2_EXTTRIG   (1u << 20)
-#define ADC_CR2_SWSTART   (1u << 22)
-#define ADC_CR2_TSVREFE   (1u << 23)
-#define ADC_CHANNEL_MASK  0x1Fu
-#define ADC_CHANNEL_TEMP  16u
-#define ADC_CHANNEL_VREF  17u
-#define ADC_SAMPLE_16_17_MASK (0x3Fu << 18)
-#define ADC_SAMPLE_16_17_LONG (0x3Fu << 18)
-#define RESET_OPTION_FLAG (1u << 25)
-#define RESET_PIN_FLAG    (1u << 26)
-#define RESET_POWER_FLAG  (1u << 27)
-#define RESET_SOFT_FLAG   (1u << 28)
-#define RESET_IWDG_FLAG   (1u << 29)
-#define RESET_WWDG_FLAG   (1u << 30)
 #define ROW_BLANK         0x7Fu
 #define ROW_SECTION(n)    (0x80u | (n))
 #define ROW_QR(wiki, page) (0x40u | ((wiki) << 3) | (page))
@@ -72,64 +47,17 @@ static const uint8_t rows[] = {
 };
 #define ROW_COUNT ((uint16_t)sizeof(rows))
 
-struct system_core {
-    uint32_t flash_used;
-    uint32_t flash_total;
-    uint32_t ram_used;
-    uint32_t ram_total;
-    uint32_t ram_free_now;
-    uint32_t ram_free_min;
-    uint32_t stack_used_max;
-    uint32_t uid[3];
-    uint32_t cpuid;
-    uint32_t silicon_rev;
-    const char *edition;
-    const char *version;
-    const char *build_date;
-    const char *build_time;
-    const char *build_commit;
-    uint16_t battery_voltage;
-    uint16_t vdd_mv;
-    int16_t temperature;
-    bool temperature_valid;
-    bool vdd_valid;
-    uint8_t battery_percent;
-    uint8_t battery_type;
-    uint8_t cpu_mhz;
-    uint8_t reset_source;
-    uint8_t clock_source;
-    uint8_t rdp_state;
-    uint8_t bor_state;
-    uint8_t boot_mode;
-    uint8_t option_modes;
-    uint8_t flash_wait_states;
-};
-
-struct globals {
-    const app_api_t *api;
-    struct system_core core;
-    uint16_t channels_used;
-    uint16_t channels_hf;
-    uint16_t channels_vhf;
-    uint16_t channels_uhf;
-    uint16_t channels_air;
-    uint16_t channels_other;
-    uint16_t channels_am;
-    uint16_t channels_fm;
-    uint16_t channels_wide;
-    uint16_t channels_narrow;
-    uint16_t channels_ctcss;
-    uint16_t channels_dcs;
-    uint8_t lists_used;
-    uint16_t scroll;
-    uint16_t target;
-    uint16_t row_count;
-    bool running;
-    bool dirty;
-    bool suspended;
-};
-static struct globals g;
+#include "sysinfo_state.h"
+static struct sysinfo_state g;
 #define A (g.api)
+
+static void read_text(uint16_t offset, char *out, uint16_t size)
+{
+#ifdef ENABLE_K10_ZH
+    if (LCD_IS_ENGLISH) offset += TEXT_EN_OFFSET;
+#endif
+    A->asset_read(offset, out, size);
+}
 
 static uint64_t divide(uint32_t n, uint32_t d)
 {
@@ -187,229 +115,14 @@ static uint8_t text_length(const char *text)
     return length;
 }
 
-static void refresh_power(void)
-{
-    A->battery_sample();
-    g.core.battery_voltage = *A->sys_battery_voltage;
-    g.core.battery_percent = (uint8_t)A->sys_battery_percent(g.core.battery_voltage);
-    g.core.battery_type = *(const uint8_t *)A->sys_battery_type;
-}
-
-static void refresh_memory(void)
-{
-    const uint32_t capacity = g.core.ram_total - g.core.ram_used;
-    uint32_t free_now = A->sys_stack_free_now();
-    uint32_t free_min = A->sys_stack_free_min();
-
-    if (free_now > capacity)
-        free_now = capacity;
-    if (free_min > capacity)
-        free_min = capacity;
-    g.core.ram_free_now = free_now;
-    g.core.ram_free_min = free_min;
-    g.core.stack_used_max = capacity - free_min;
-}
-
-static bool adc_read_channel(volatile uint32_t *adc, uint8_t channel,
-                             uint16_t *sample)
-{
-    adc[14] = (adc[14] & ~ADC_CHANNEL_MASK) | channel;
-    adc[0] = ~ADC_SR_EOC;
-    adc[2] |= ADC_CR2_SWSTART | ADC_CR2_EXTTRIG;
-
-    uint16_t timeout = 0xFFFFu;
-    while ((adc[0] & ADC_SR_EOC) == 0u && --timeout != 0u)
-        ;
-    if (timeout == 0u)
-        return false;
-
-    *sample = (uint16_t)(adc[20] & 0x0FFFu);
-    return true;
-}
-
-static void refresh_temperature(void)
-{
-    volatile uint32_t *const adc = (volatile uint32_t *)ADC1_ADDRESS;
-    const uint32_t saved_cr2 = adc[2];
-    const uint32_t saved_smpr2 = adc[4];
-    const uint32_t saved_sqr3 = adc[14];
-    uint16_t temp_sample = 0u;
-    uint16_t vref_sample = 0u;
-
-    adc[2] = saved_cr2 | ADC_CR2_TSVREFE;
-    adc[4] = (saved_smpr2 & ~ADC_SAMPLE_16_17_MASK) |
-             ADC_SAMPLE_16_17_LONG;
-    A->delay_ms(1u);
-
-    const bool temp_ok = adc_read_channel(adc, ADC_CHANNEL_TEMP, &temp_sample);
-    const bool vref_ok = adc_read_channel(adc, ADC_CHANNEL_VREF, &vref_sample);
-
-    adc[14] = saved_sqr3;
-    adc[4] = saved_smpr2;
-    adc[2] = saved_cr2;
-
-    if (!vref_ok || vref_sample == 0u) {
-        g.core.vdd_valid = false;
-        g.core.temperature_valid = false;
-        return;
-    }
-
-    g.core.vdd_mv = (uint16_t)divide(4095u * 1200u, vref_sample);
-    g.core.vdd_valid = true;
-    if (!temp_ok) {
-        g.core.temperature_valid = false;
-        return;
-    }
-
-    const uint32_t sensor_mv =
-        (uint32_t)divide((uint32_t)temp_sample * 1200u, vref_sample);
-    if (sensor_mv >= 760u)
-        g.core.temperature = (int16_t)(30u +
-            (uint32_t)divide((sensor_mv - 760u) * 10u, 25u));
-    else
-        g.core.temperature = (int16_t)(30 - (int32_t)
-            (uint32_t)divide((760u - sensor_mv) * 10u, 25u));
-    g.core.temperature_valid = true;
-}
-
-static void load_system_info(void)
-{
-    uint32_t list_mask = 0u;
-    const uint32_t reset_flags =
-        *(const volatile uint32_t *)RCC_CSR_ADDRESS;
-
-#ifdef APP_K10
-    const uint32_t app_base = 0x08002000u;
+#ifdef ENABLE_K10_ZH
+#define refresh_power(s) A->sysinfo_collect(s, 1)
+#define refresh_memory(s) A->sysinfo_collect(s, 2)
+#define refresh_temperature(s) A->sysinfo_collect(s, 3)
+#define load_system_info(s) A->sysinfo_collect(s, 0)
 #else
-    const uint32_t app_base = 0x08002800u;
+#include "sysinfo_collect.h"
 #endif
-    g.core.flash_used = (uint32_t)(uintptr_t)A->sys_flash_end - app_base;
-    g.core.flash_total = 0x08020000u - app_base;
-    g.core.ram_used = (uint32_t)(uintptr_t)A->sys_ram_end - 0x20000000u;
-    g.core.ram_total = 16u * 1024u;
-    refresh_memory();
-    g.core.uid[0] = *(const uint32_t *)(UID_ADDRESS + 0u);
-    g.core.uid[1] = *(const uint32_t *)(UID_ADDRESS + 4u);
-    g.core.uid[2] = *(const uint32_t *)(UID_ADDRESS + 8u);
-    g.core.cpuid = *(const volatile uint32_t *)CPUID_ADDRESS;
-    g.core.silicon_rev = *(const volatile uint32_t *)DBGMCU_ID_ADDRESS;
-    g.core.clock_source = (uint8_t)
-        ((*(const volatile uint32_t *)RCC_CFGR_ADDRESS >> 3) & 7u);
-    if (g.core.clock_source > 4u)
-        g.core.clock_source = 5u;
-    const uint32_t optr =
-        *(const volatile uint32_t *)FLASH_OPTR_ADDRESS;
-    const uint8_t rdp = (uint8_t)optr;
-    g.core.rdp_state = rdp == 0xAAu ? 0u : rdp == 0x55u ? 1u : 2u;
-    g.core.option_modes = (uint8_t)(optr >> 11);
-    g.core.boot_mode = (uint8_t)
-        (*(const volatile uint32_t *)SYSCFG_CFGR1_ADDRESS & 3u);
-    if (g.core.boot_mode == 2u)
-        g.core.boot_mode = 3u;
-    else if (g.core.boot_mode == 3u)
-        g.core.boot_mode = 2u;
-    g.core.flash_wait_states = (uint8_t)
-        (*(const volatile uint32_t *)FLASH_ACR_ADDRESS & 3u);
-    const uint32_t bor = *(const volatile uint32_t *)FLASH_BORCR_ADDRESS;
-    g.core.bor_state = (bor & (1u << 5)) != 0u
-        ? (uint8_t)(((bor >> 13) & 7u) + 1u) : 0u;
-    if (reset_flags & RESET_IWDG_FLAG)
-        g.core.reset_source = 3u;
-    else if (reset_flags & RESET_WWDG_FLAG)
-        g.core.reset_source = 4u;
-    else if (reset_flags & RESET_SOFT_FLAG)
-        g.core.reset_source = 2u;
-    else if (reset_flags & RESET_POWER_FLAG)
-        g.core.reset_source = 0u;
-    else if (reset_flags & RESET_OPTION_FLAG)
-        g.core.reset_source = 5u;
-    else if (reset_flags & RESET_PIN_FLAG)
-        g.core.reset_source = 1u;
-    else
-        g.core.reset_source = 6u;
-    g.core.edition = A->sys_edition;
-    g.core.version = A->sys_version;
-    g.core.build_date = A->sys_build_date;
-    g.core.build_time = A->sys_build_time;
-    g.core.build_commit = A->sys_build_commit;
-    g.core.cpu_mhz = 48u;
-    refresh_power();
-    refresh_temperature();
-
-    for (uint16_t index = 0u; index < 1024u; index++) {
-        uint16_t attributes;
-        A->sys_storage_read(CHANNEL_ATTR_BASE + (uint32_t)index * 2u,
-                            &attributes, sizeof(attributes));
-        const uint8_t band = (uint8_t)(attributes & 0x0007u);
-        if (attributes == 0xFFFFu || band > 6u)
-            continue;
-
-        struct {
-            uint32_t frequency;
-            uint32_t offset;
-            uint8_t data[8];
-        } channel;
-        A->sys_storage_read((uint32_t)index * 16u, &channel, sizeof(channel));
-        if (channel.frequency == 0u || channel.frequency == 0xFFFFFFFFu)
-            continue;
-
-        g.channels_used++;
-        if (band == 1u) {
-            g.channels_air++;
-        } else if (band == 0u) {
-            if (channel.frequency >= 300000u && channel.frequency < 3000000u)
-                g.channels_hf++;
-            else if (channel.frequency >= 3000000u)
-                g.channels_vhf++;
-            else
-                g.channels_other++;
-        } else if (band <= 2u ||
-                   (band == 3u && channel.frequency < 30000000u)) {
-            g.channels_vhf++;
-        } else if (channel.frequency < 300000000u) {
-            g.channels_uhf++;
-        } else {
-            g.channels_other++;
-        }
-
-        const uint8_t modulation = channel.data[3] >> 4;
-        if (modulation == 1u)
-            g.channels_am++;
-        else if (modulation == 0u || modulation >= 3u)
-            g.channels_fm++;
-
-        const uint8_t shape = channel.data[4];
-        if (shape == 0xFFu) {
-            g.channels_wide++;
-        } else {
-            if (shape & 0x02u)
-                g.channels_narrow++;
-            else
-                g.channels_wide++;
-        }
-
-        const uint8_t rx_code = channel.data[2] & 0x0Fu;
-        const uint8_t tx_code = channel.data[2] >> 4;
-        if (rx_code == 1u || tx_code == 1u)
-            g.channels_ctcss++;
-        if (rx_code == 2u || rx_code == 3u ||
-            tx_code == 2u || tx_code == 3u)
-            g.channels_dcs++;
-
-        if (attributes & 0x0080u)
-            continue;
-        const uint8_t scanlist = (uint8_t)(attributes >> 8);
-        if (scanlist >= 1u && scanlist <= 24u)
-            list_mask |= 1u << (scanlist - 1u);
-        else if (scanlist == 25u)
-            list_mask = 0x00FFFFFFu;
-    }
-
-    while (list_mask != 0u) {
-        g.lists_used += (uint8_t)(list_mask & 1u);
-        list_mask >>= 1;
-    }
-}
 
 __attribute__((noinline, noclone))
 static void format_size(char *out, uint32_t bytes, uint32_t total)
@@ -526,7 +239,7 @@ static void format_item_value(uint8_t item, char *out)
     }
     case 10: {
         const uint8_t type = g.core.battery_type < 6u ? g.core.battery_type : 5u;
-        A->asset_read(T_BATTERY + type * T_BATTERY_STRIDE, out,
+        read_text(T_BATTERY + type * T_BATTERY_STRIDE, out,
                       T_BATTERY_STRIDE);
         break;
     }
@@ -557,18 +270,18 @@ static void format_item_value(uint8_t item, char *out)
         }
         put_char(out, 'C');
         break;
-    case 27: A->asset_read(T_CPU, out, T_CPU_LEN); break;
+    case 27: read_text(T_CPU, out, T_CPU_LEN); break;
     case 28:
-        A->asset_read(T_RESET + g.core.reset_source * T_RESET_STRIDE, out,
+        read_text(T_RESET + g.core.reset_source * T_RESET_STRIDE, out,
                       T_RESET_STRIDE);
         break;
     case 29: put_hex32(out, g.core.silicon_rev); break;
     case 30:
-        A->asset_read(T_CLOCK + g.core.clock_source * T_CLOCK_STRIDE, out,
+        read_text(T_CLOCK + g.core.clock_source * T_CLOCK_STRIDE, out,
                       T_CLOCK_STRIDE);
         break;
     case 31:
-        A->asset_read(T_RDP + g.core.rdp_state * T_RDP_STRIDE, out,
+        read_text(T_RDP + g.core.rdp_state * T_RDP_STRIDE, out,
                       T_RDP_STRIDE);
         break;
     case 32:
@@ -580,16 +293,16 @@ static void format_item_value(uint8_t item, char *out)
         }
         break;
     case 33:
-        A->asset_read(T_BOR + g.core.bor_state * T_BOR_STRIDE, out,
+        read_text(T_BOR + g.core.bor_state * T_BOR_STRIDE, out,
                       T_BOR_STRIDE);
         break;
-    case 34: A->asset_read(T_HW_FLASH, out, T_HW_FLASH_LEN); break;
+    case 34: read_text(T_HW_FLASH, out, T_HW_FLASH_LEN); break;
     case 35:
-        A->asset_read(T_BOOT + g.core.boot_mode * T_BOOT_STRIDE, out,
+        read_text(T_BOOT + g.core.boot_mode * T_BOOT_STRIDE, out,
                       T_BOOT_STRIDE);
         break;
     case 36:
-        A->asset_read(T_WDG + (g.core.option_modes & 1u) * T_WDG_STRIDE, out,
+        read_text(T_WDG + (g.core.option_modes & 1u) * T_WDG_STRIDE, out,
                       T_WDG_STRIDE);
         break;
     case 37:
@@ -604,22 +317,22 @@ static void format_item_value(uint8_t item, char *out)
         }
         break;
     case 38:
-        A->asset_read(T_WDG + ((g.core.option_modes >> 1) & 1u) * T_WDG_STRIDE,
+        read_text(T_WDG + ((g.core.option_modes >> 1) & 1u) * T_WDG_STRIDE,
                       out, T_WDG_STRIDE);
         break;
     case 39:
-        A->asset_read(T_NRST + ((g.core.option_modes >> 2) & 1u) * T_NRST_STRIDE,
+        read_text(T_NRST + ((g.core.option_modes >> 2) & 1u) * T_NRST_STRIDE,
                       out, T_NRST_STRIDE);
         break;
     case 40:
-        A->asset_read(T_IWDG_STOP + ((g.core.option_modes >> 4) & 1u) *
+        read_text(T_IWDG_STOP + ((g.core.option_modes >> 4) & 1u) *
                       T_IWDG_STOP_STRIDE, out, T_IWDG_STOP_STRIDE);
         break;
     case 41:
 #ifdef APP_K10
-        put_text(out, "UNPROBED");
+        put_text(out, LCD_STR("UNPROBED", "未探测"));
 #else
-        A->asset_read(T_SPI_FLASH, out, T_SPI_FLASH_LEN);
+        read_text(T_SPI_FLASH, out, T_SPI_FLASH_LEN);
 #endif
         break;
     case 42: format_size(out, g.core.ram_free_now, 0u); break;
@@ -630,6 +343,65 @@ static void format_item_value(uint8_t item, char *out)
     out[10] = '\0';
 }
 
+#ifdef ENABLE_K10_ZH
+/* A native 12-pixel title and two 16-pixel data rows fit the 56-pixel body.
+ * QR entries keep their original five LCD pages and scroll as one entry. */
+static bool visible_entry(uint8_t row)
+{
+    return row != ROW_BLANK && ((row & 0xf0u) != 0x40u || !(row & 7u));
+}
+
+static void draw_status_zh(void)
+{
+    A->status_clear();
+    A->print_tiny("SYS INFO", 2, 1, true, true);
+    A->draw_battery();
+    A->blit_status();
+}
+
+static void draw_zh(void)
+{
+    char text[32], value[24];
+    A->display_clear();
+    draw_status_zh();
+    unsigned first = g.scroll / ROW_HEIGHT;
+    if ((rows[first] & 0xf0u) == 0x40u) {
+        unsigned off = (rows[first] & 8u) ? QR_WIKI : QR_CODE;
+        for (unsigned i=0; i<5; i++)
+            A->asset_read(off + i*QR_WIDTH, A->fb[i+1]+QR_X, QR_WIDTH);
+    } else {
+
+        refresh_memory(&g);
+        unsigned y=0;
+        for (unsigned i=first; i<g.row_count && y<=42; i++) {
+            unsigned item = rows[i];
+            if (!visible_entry(item)) continue;
+            if ((item & 0xf0u)==0x40u) break;
+            if (item & 0x80u) {
+                read_text(T_SECTION+(item&0x7fu)*T_SECTION_STRIDE,text,T_SECTION_STRIDE);
+                A->ui_text_at(text,2,0,y,6);
+            } else {
+                read_text(T_KEY+item*T_KEY_STRIDE,text,T_KEY_STRIDE);
+                format_item_value(item,value);
+                A->ui_text_at(text,1,0,y,6);
+                A->ui_text_at(value,67,0,y,6);
+            }
+            y+=14;
+        }
+    }
+    A->blit_full();
+}
+
+static void navigate_zh(int8_t direction)
+{
+    int i = (int)(g.target/ROW_HEIGHT) + direction;
+    while (i>=0 && i<g.row_count && !visible_entry(rows[i])) i+=direction;
+    if (i>=0 && i<g.row_count) {
+        g.target = g.scroll = i*ROW_HEIGHT;
+        g.dirty = true;
+    }
+}
+#endif
 static void draw_tiny_capsule(const char *text, uint8_t line, bool status)
 {
     const uint8_t end = (uint8_t)(2u + text_length(text) * 4u);
@@ -675,7 +447,7 @@ static void draw_row(uint16_t row, uint8_t line, char *text, bool close_top)
 
     if (definition & 0x80u) {
         const uint8_t section = definition & 0x7Fu;
-        A->asset_read(T_SECTION + section * T_SECTION_STRIDE, text,
+        read_text(T_SECTION + section * T_SECTION_STRIDE, text,
                       T_SECTION_STRIDE);
         draw_section_capsule(text, line, close_top);
         return;
@@ -690,7 +462,7 @@ static void draw_row(uint16_t row, uint8_t line, char *text, bool close_top)
     }
 
     char *value = text + 12u;
-    A->asset_read(T_KEY + definition * T_KEY_STRIDE, text, T_KEY_STRIDE);
+    read_text(T_KEY + definition * T_KEY_STRIDE, text, T_KEY_STRIDE);
     format_item_value(definition, value);
     draw_tiny_capsule(text, line, false);
     A->print_normal(value, VALUE_X, 0u, line);
@@ -710,10 +482,13 @@ static void shift_frame(uint8_t pixels, const uint8_t *next_row)
 
 static void draw_status(void)
 {
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) { draw_status_zh(); return; }
+#endif
     char title[T_TITLE_LEN];
 
     A->status_clear();
-    A->asset_read(T_TITLE, title, T_TITLE_LEN);
+    read_text(T_TITLE, title, T_TITLE_LEN);
     draw_tiny_capsule(title, 0u, true);
     A->draw_battery();
     A->blit_status();
@@ -721,6 +496,9 @@ static void draw_status(void)
 
 static void draw(void)
 {
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) { draw_zh(); return; }
+#endif
     char text[32];
     uint8_t next_row[128];
     const uint16_t first = g.scroll / ROW_HEIGHT;
@@ -728,7 +506,7 @@ static void draw(void)
 
     if (first <= RAM_FREE_LAST_ROW &&
         first + VISIBLE_ROWS > RAM_FREE_FIRST_ROW)
-        refresh_memory();
+        refresh_memory(&g);
 
     draw_status();
 
@@ -755,6 +533,9 @@ static void draw(void)
 
 static void navigate(int8_t direction)
 {
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) { navigate_zh(direction); return; }
+#endif
     const int32_t maximum = (int32_t)(g.row_count - VISIBLE_ROWS) * ROW_HEIGHT;
     int32_t target = (int32_t)g.target + (int32_t)direction * SCROLL_STEP;
     if (target < 0)
@@ -768,8 +549,11 @@ __attribute__((section(".text.entry"), used))
 void app_main(const app_api_t *api)
 {
     A = api;
-    load_system_info();
+    load_system_info(&g);
     g.row_count = ROW_COUNT;
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) g.target = g.scroll = ROW_HEIGHT;
+#endif
     g.running = true;
     g.dirty = true;
     A->backlight_on();
@@ -787,8 +571,8 @@ void app_main(const app_api_t *api)
             previous = APP_KEY_INVALID;
             repeat_ms = 0u;
             g.suspended = false;
-            refresh_power();
-            refresh_temperature();
+            refresh_power(&g);
+            refresh_temperature(&g);
             battery_ticks = 0u;
             g.dirty = true;
         } else if (key == APP_KEY_INVALID) {
@@ -834,7 +618,7 @@ void app_main(const app_api_t *api)
         if (!g.suspended && ++battery_ticks >= 67u) {
             const uint16_t first = g.scroll / ROW_HEIGHT;
             battery_ticks = 0u;
-            refresh_power();
+            refresh_power(&g);
             if ((first <= UPTIME_ROW &&
                  first + VISIBLE_ROWS > UPTIME_ROW) ||
                 (first <= RAM_FREE_LAST_ROW &&

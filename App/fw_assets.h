@@ -82,12 +82,17 @@ static inline void FW_ASSETS_Read(const void *src, void *dst, uint32_t len)
     memcpy(dst, src, len);
 }
 
+#ifdef ENABLE_K10_ZH
+void K10_ReadLabel(char *dst, const char *src, uint32_t size);
+#define FW_ASSETS_ReadStr K10_ReadLabel
+#else
 static inline void FW_ASSETS_ReadStr(char *dst, const char *src, uint32_t size)
 {
     memcpy(dst, src, size);
     dst[size - 1u] = '\0';
 }
 
+#endif
 #endif
 
 /* Copy entry `index` of a fixed-width string table: dst needs sizeof(table[0]). */

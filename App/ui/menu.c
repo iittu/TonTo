@@ -14,6 +14,10 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #include <assert.h>
 #include <string.h>
 #include <stdlib.h>
@@ -94,136 +98,136 @@ _Static_assert(ARRAY_SIZE(gSetFntLabels) == FONT_VARIANT_COUNT,
 
 const char gSubMenu_TXP[][6] FW_ASSET =
 {
-    "USER",
+    LCD_LABEL(L_USER, "USER", "自定"),
 #ifdef ENABLE_K10
-    "LOW",
-    "MID",
-    "HIGH"
+    LCD_LABEL(L_LOW, "LOW", "低"),
+    LCD_LABEL(L_MID, "MID", "中"),
+    LCD_LABEL(L_HIGH, "HIGH", "高")
 #else
     "LOW 1",
     "LOW 2",
     "LOW 3",
     "LOW 4",
     "LOW 5",
-    "MID",
-    "HIGH"
+    LCD_LABEL(L_MID, "MID", "中"),
+    LCD_LABEL(L_HIGH, "HIGH", "高")
 #endif
 };
 
 const char gSubMenu_SFT_D[][4] FW_ASSET =
 {
-    "OFF",
+    LCD_LABEL(L_OFF, "OFF", "关"),
     "+",
     "-"
 };
 
 const char gSubMenu_W_N[][7] FW_ASSET =
 {
-    "WIDE",
-    "NARROW"
+    LCD_LABEL(L_WIDE, "WIDE", "宽带"),
+    LCD_LABEL(L_NARROW, "NARROW", "窄带")
 };
 
 const char gSubMenu_OFF_ON[][4] FW_ASSET =
 {
-    "OFF",
-    "ON"
+    LCD_LABEL(L_OFF, "OFF", "关"),
+    LCD_LABEL(L_ON, "ON", "开")
 };
 
-const char* gSubMenu_NA = "N/A";
+#define gSubMenu_NA LCD_STR("N/A", "无")
 
 const char gSubMenu_RXMode[][16] FW_ASSET =
 {
-    "MAIN\nONLY",       // TX and RX on main only
-    "DUAL RX\nRESPOND", // Watch both and respond
-    "CROSS\nBAND",      // TX on main, RX on secondary
-    "MAIN TX\nDUAL RX", // always TX on main, but RX on both
+    LCD_LABEL(L_MAIN_NONLY, "MAIN\nONLY", "单守"),       // TX and RX on main only
+    LCD_LABEL(L_DUAL_RX_NRESPOND, "DUAL RX\nRESPOND", "双守\n应答"), // Watch both and respond
+    LCD_LABEL(L_CROSS_NBAND, "CROSS\nBAND", "跨段"),      // TX on main, RX on secondary
+    LCD_LABEL(L_MAIN_TX_NDUAL_RX, "MAIN TX\nDUAL RX", "主发\n双守"), // always TX on main, but RX on both
 #ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
-    "FULL RX\nRESPOND", // Watch A, B and priority channels, then respond on the promoted channel
-    "MAIN TX\nFULL RX"  // Watch all channels, but always transmit on the selected VFO
+    LCD_LABEL(L_FULL_RX_NRESPOND, "FULL RX\nRESPOND", "全守\n应答"), // Watch A, B and priority channels, then respond on the promoted channel
+    LCD_LABEL(L_MAIN_TX_NFULL_RX, "MAIN TX\nFULL RX", "主发\n全守")  // Watch all channels, but always transmit on the selected VFO
 #endif
 };
 
 #ifdef ENABLE_VOICE
     const char gSubMenu_VOICE[][4] FW_ASSET =
     {
-        "OFF",
-        "CHI",
-        "ENG"
+        LCD_LABEL(L_OFF, "OFF", "关"),
+        LCD_LABEL(L_CHI, "CHI", "中"),
+        LCD_LABEL(L_ENG, "ENG", "英")
     };
 #endif
 
 const char gSubMenu_MDF[][15] FW_ASSET =
 {
-    "FREQ",
-    "CHANNEL\nNUMBER",
-    "NAME",
-    "NAME\n+\nFREQ"
+    LCD_LABEL(L_FREQ, "FREQ", "频率"),
+    LCD_LABEL(L_CHANNEL_NNUMBER, "CHANNEL\nNUMBER", "信道号"),
+    LCD_LABEL(L_NAME, "NAME", "名称"),
+    LCD_LABEL(L_NAME_N_NFREQ, "NAME\n+\nFREQ", "名称\n频率")
 };
 
 #ifdef ENABLE_DTMF_CALLING
 const char gSubMenu_D_RSP[][11] FW_ASSET =
 {
-    "DO\nNOTHING",
-    "RING",
-    "REPLY",
-    "BOTH"
+    LCD_LABEL(L_DO_NNOTHING, "DO\nNOTHING", "无动作"),
+    LCD_LABEL(L_RING, "RING", "响铃"),
+    LCD_LABEL(L_REPLY, "REPLY", "应答"),
+    LCD_LABEL(L_BOTH, "BOTH", "两者")
 };
 #endif
 
 const char gSubMenu_PTT_ID[][15] FW_ASSET =
 {
-    "OFF",
-    "UP CODE",
-    "DOWN CODE",
-    "UP+DOWN\nCODE",
+    LCD_LABEL(L_OFF, "OFF", "关"),
+    LCD_LABEL(L_UP_CODE, "UP CODE", "上线码"),
+    LCD_LABEL(L_DOWN_CODE, "DOWN CODE", "下线码"),
+    LCD_LABEL(L_UP_DOWN_NCODE, "UP+DOWN\nCODE", "上下线码"),
     "APOLLO\nQUINDAR"
 };
 
 const char gSubMenu_PONMSG[][8] FW_ASSET =
 {
 #ifdef ENABLE_FEAT_F4HWN
-    "ALL",
-    "SOUND",
+    LCD_LABEL(L_ALL, "ALL", "全"),
+    LCD_LABEL(L_SOUND, "SOUND", "声音"),
 #else
-    "FULL",
+    LCD_LABEL(L_FULL, "FULL", "全屏"),
 #endif
-    "MESSAGE",
-    "VOLTAGE",
+    LCD_LABEL(L_MESSAGE, "MESSAGE", "文字"),
+    LCD_LABEL(L_VOLTAGE, "VOLTAGE", "电压"),
 #ifdef ENABLE_FEAT_F4HWN_LOGO
-    "LOGO",
+    LCD_LABEL(L_LOGO, "LOGO", "图标"),
 #endif
-    "NONE"
+    LCD_LABEL(L_NONE, "NONE", "无")
 };
 
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
 const char gSubMenu_SET_SAV[][7] FW_ASSET =
 {
-    "OFF",
-    "LOGO",
-    "LOGO+",
-    "MATRIX"
+    LCD_LABEL(L_OFF, "OFF", "关"),
+    LCD_LABEL(L_LOGO, "LOGO", "图标"),
+    LCD_LABEL(L_LOGO_ALT140, "LOGO+", "图标+"),
+    LCD_LABEL(L_MATRIX, "MATRIX", "矩阵")
 };
 #endif
 
 const char gSubMenu_ROGER[][6] FW_ASSET =
 {
-    "OFF",
-    "ROGER",
+    LCD_LABEL(L_OFF, "OFF", "关"),
+    LCD_LABEL(L_ROGER_ALT142, "ROGER", "尾音"),
     "MDC"
 };
 
 const char gSubMenu_RESET[][4] FW_ASSET =
 {
     "VFO",
-    "ALL"
+    LCD_LABEL(L_ALL, "ALL", "全")
 };
 
 const char gSubMenu_F_LOCK[][25] FW_ASSET =
 {
 #ifdef ENABLE_K10
-    "DEFAULT\n144-148\n430-440",
+    LCD_LABEL(L_DEFAULT_N144_148_N430_440, "DEFAULT\n144-148\n430-440", "默认\n144-148\n430-440"),
 #else
-    "DEFAULT+\n137-174\n400-470",
+    LCD_LABEL(L_DEFAULT_N137_174_N400_470, "DEFAULT+\n137-174\n400-470", "扩展\n137-174\n400-470"),
 #endif
     "FCC HAM\n144-148\n420-450",
 #ifdef ENABLE_FEAT_F4HWN_CA
@@ -239,24 +243,24 @@ const char gSubMenu_F_LOCK[][25] FW_ASSET =
 #ifdef ENABLE_FEAT_F4HWN_GMRS_FRS_MURS
     "GMRS\nFRS\nMURS",
 #endif
-    "DISABLE\nALL",
-    "UNLOCK\nALL",
+    LCD_LABEL(L_DISABLE_NALL, "DISABLE\nALL", "全部禁用"),
+    LCD_LABEL(L_UNLOCK_NALL, "UNLOCK\nALL", "全部开放"),
 };
 
 const char gSubMenu_RX_TX[][6] FW_ASSET =
 {
-    "OFF",
-    "TX",
-    "RX",
-    "TX/RX"
+    LCD_LABEL(L_OFF, "OFF", "关"),
+    LCD_LABEL(L_TX, "TX", "发"),
+    LCD_LABEL(L_RX, "RX", "收"),
+    LCD_LABEL(L_TX_RX, "TX/RX", "收发")
 };
 
 const char gSubMenu_BAT_TXT[][8] FW_ASSET =
 {
-    "NONE",
-    "VOLTAGE",
+    LCD_LABEL(L_NONE, "NONE", "无"),
+    LCD_LABEL(L_VOLTAGE, "VOLTAGE", "电压"),
 #ifndef ENABLE_K10
-    "PERCENT"
+    LCD_LABEL(L_PERCENT, "PERCENT", "百分比")
 #endif
 };
 
@@ -272,15 +276,15 @@ const char gSubMenu_BATTYP[][11] FW_ASSET =
 
 const char gSubMenu_SET_NAV[][17] FW_ASSET =
 {
-    "LEFT\nRIGHT\nUV-K1",
-    "UP\nDOWN\nUV-K5(8)",
+    LCD_LABEL(L_LEFT_NRIGHT_NUV_K1, "LEFT\nRIGHT\nUV-K1", "左右\nUV-K1"),
+    LCD_LABEL(L_UP_NDOWN_NUV_K5_8, "UP\nDOWN\nUV-K5(8)", "上下\nUV-K5(8)"),
 };
 #endif
 
 #ifndef ENABLE_FEAT_F4HWN
 const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 {
-    "OFF",
+    LCD_LABEL(L_OFF, "OFF", "关"),
     "2600Hz",
     "2700Hz",
     "2800Hz",
@@ -298,9 +302,9 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
     const char gSubMenu_SET_PWR[][6] FW_ASSET =
     {
 #ifdef ENABLE_K10
-        "LOW",
-        "MID",
-        "HIGH"
+        LCD_LABEL(L_LOW, "LOW", "低"),
+        LCD_LABEL(L_MID, "MID", "中"),
+        LCD_LABEL(L_HIGH, "HIGH", "高")
 #else
         "< 20m",
         "125m",
@@ -314,37 +318,37 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 
     const char gSubMenu_SET_PTT[][8] FW_ASSET =
     {
-        "CLASSIC",
-        "ONEPUSH"
+        LCD_LABEL(L_CLASSIC, "CLASSIC", "常规"),
+        LCD_LABEL(L_ONEPUSH, "ONEPUSH", "自锁")
     };
 
     const char gSubMenu_SET_TOT[][7] FW_ASSET =
     {
-        "OFF",
-        "SOUND",
-        "VISUAL",
-        "ALL"
+        LCD_LABEL(L_OFF, "OFF", "关"),
+        LCD_LABEL(L_SOUND, "SOUND", "声音"),
+        LCD_LABEL(L_VISUAL, "VISUAL", "显示"),
+        LCD_LABEL(L_ALL, "ALL", "全")
     };
 
     const char gSubMenu_SET_LCK[][17] FW_ASSET =
     {
-        "KEYS",
-        "KEYS\nACTIONS",
-        "KEYS\nPTT",
-        "KEYS\nACTIONS\nPTT"
+        LCD_LABEL(L_KEYS, "KEYS", "按键"),
+        LCD_LABEL(L_KEYS_NACTIONS, "KEYS\nACTIONS", "按键\n功能"),
+        LCD_LABEL(L_KEYS_NPTT, "KEYS\nPTT", "按键\nPTT"),
+        LCD_LABEL(L_KEYS_NACTIONS_NPTT, "KEYS\nACTIONS\nPTT", "按键\n功能\nPTT")
     };
 
     const char gSubMenu_SET_MET[][8] FW_ASSET =
     {
-        "TINY",
-        "CLASSIC"
+        LCD_LABEL(L_TINY, "TINY", "精简"),
+        LCD_LABEL(L_CLASSIC, "CLASSIC", "常规")
     };
 
     #ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
         const char gSubMenu_SET_SCN[][7] FW_ASSET =
         {
-            "NORMAL",
-            "FAST"
+            LCD_LABEL(L_NORMAL, "NORMAL", "常规"),
+            LCD_LABEL(L_FAST, "FAST", "快速")
         };
     #endif
 
@@ -353,7 +357,7 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
         {
             "FLAT",
             "CLEAN",
-            "MID",
+            LCD_LABEL(L_MID, "MID", "中"),
             "BOOST",
             "MAX"
         };
@@ -369,7 +373,7 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
     #ifdef ENABLE_FEAT_F4HWN_NARROWER
         const char gSubMenu_SET_NFM[][9] FW_ASSET =
         {
-            "NARROW",
+            LCD_LABEL(L_NARROW, "NARROW", "窄带"),
             "NARROWER"
         };
     #endif
@@ -387,32 +391,32 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 #endif
 
 #define SIDEFUNCTION_NAMES(X) \
-    X(ACTION_OPT_NONE,           "NONE") \
-    X(ACTION_OPT_FLASHLIGHT,     "FLASH\nLIGHT") \
-    X(ACTION_OPT_POWER,          "POWER") \
-    X(ACTION_OPT_MONITOR,        "MONITOR") \
-    X(ACTION_OPT_SCAN,           "SCAN") \
+    X(ACTION_OPT_NONE,           LCD_LABEL(L_NONE, "NONE", "无")) \
+    X(ACTION_OPT_FLASHLIGHT,     LCD_LABEL(L_FLASH_NLIGHT, "FLASH\nLIGHT", "手电")) \
+    X(ACTION_OPT_POWER,          LCD_LABEL(L_POWER_ALT164, "POWER", "功率")) \
+    X(ACTION_OPT_MONITOR,        LCD_LABEL(L_MONITOR, "MONITOR", "监听")) \
+    X(ACTION_OPT_SCAN,           LCD_LABEL(L_SCAN, "SCAN", "扫描")) \
     X(ACTION_OPT_VOX,            "VOX") \
-    X(ACTION_OPT_FM,             "FM RADIO") \
+    X(ACTION_OPT_FM,             LCD_LABEL(L_FM_RADIO, "FM RADIO", "广播")) \
     X(ACTION_OPT_1750,           "1750Hz") \
-    X(ACTION_OPT_KEYLOCK,        "LOCK\nKEYPAD") \
+    X(ACTION_OPT_KEYLOCK,        LCD_LABEL(L_LOCK_NKEYPAD, "LOCK\nKEYPAD", "锁键")) \
     X(ACTION_OPT_A_B,            "VFO A\nVFO B") \
-    X(ACTION_OPT_VFO_MR,         "VFO\nMEM") \
-    X(ACTION_OPT_SWITCH_DEMODUL, "MODE") \
-    X(ACTION_OPT_RXMODE,         "RX MODE") \
-    X(ACTION_OPT_MAINONLY,       "MAIN ONLY") \
+    X(ACTION_OPT_VFO_MR,         LCD_LABEL(L_VFO_NMEM, "VFO\nMEM", "频率\n信道")) \
+    X(ACTION_OPT_SWITCH_DEMODUL, LCD_LABEL(L_MODE_ALT170, "MODE", "调制")) \
+    X(ACTION_OPT_RXMODE,         LCD_LABEL(L_RX_MODE, "RX MODE", "守候")) \
+    X(ACTION_OPT_MAINONLY,       LCD_LABEL(L_MAIN_ONLY, "MAIN ONLY", "单守")) \
     X(ACTION_OPT_PTT,            "PTT") \
-    X(ACTION_OPT_WN,             "WIDE\nNARROW") \
-    X(ACTION_OPT_MUTE,           "MUTE") \
+    X(ACTION_OPT_WN,             LCD_LABEL(L_WIDE_NNARROW, "WIDE\nNARROW", "宽窄带")) \
+    X(ACTION_OPT_MUTE,           LCD_LABEL(L_MUTE, "MUTE", "静音")) \
     X(ACTION_OPT_RXA,            "RxA") \
-    X(ACTION_OPT_RXTX_LOG,       "RF LOG") \
-    X(ACTION_OPT_BEAM,           "BEAM") \
-    X(ACTION_OPT_POWER_HIGH,     "POWER\nHIGH") \
-    X(ACTION_OPT_REMOVE_OFFSET,  "REMOVE\nOFFSET") \
-    X(ACTION_OPT_FOXHUNT,        "FOX HUNT") \
-    X(ACTION_OPT_BEACON,         "BEACON") \
-    X(ACTION_OPT_TONECALL,       "TONE CALL") \
-    X(ACTION_OPT_SPECTRUM,       "SPECTRUM") \
+    X(ACTION_OPT_RXTX_LOG,       LCD_LABEL(L_RF_LOG, "RF LOG", "收发记录")) \
+    X(ACTION_OPT_BEAM,           LCD_LABEL(L_BEAM, "BEAM", "波束")) \
+    X(ACTION_OPT_POWER_HIGH,     LCD_LABEL(L_POWER_NHIGH, "POWER\nHIGH", "高功率")) \
+    X(ACTION_OPT_REMOVE_OFFSET,  LCD_LABEL(L_REMOVE_NOFFSET, "REMOVE\nOFFSET", "清频差")) \
+    X(ACTION_OPT_FOXHUNT,        LCD_LABEL(L_FOX_HUNT, "FOX HUNT", "测向")) \
+    X(ACTION_OPT_BEACON,         LCD_LABEL(L_BEACON, "BEACON", "信标")) \
+    X(ACTION_OPT_TONECALL,       LCD_LABEL(L_TONE_CALL, "TONE CALL", "音调呼叫")) \
+    X(ACTION_OPT_SPECTRUM,       LCD_LABEL(L_SPECTRUM, "SPECTRUM", "频谱")) \
     X(ACTION_OPT_GPS,            "GPS") \
     X(ACTION_OPT_BLE,            "BLE")
 
@@ -479,19 +483,19 @@ uint8_t UI_MENU_GetViewPos(uint8_t id)
 // tel quel, donc ordre et numeros d'origine preserves.
 const char CategoryNames[CAT_COUNT][9] FW_ASSET = {
 #ifdef ENABLE_K10
-    [CAT_K10]      = "GPS/BLE",
+    [CAT_K10]      = LCD_LABEL(L_GPS_BLE, "GPS/BLE", "定位蓝牙"),
 #endif
-    [CAT_CHANNELS] = "Channels",
-    [CAT_SCAN]     = "Scan",
-    [CAT_KEYS]     = "Keys",
-    [CAT_POWER]    = "Power",
-    [CAT_DISPLAY]  = "Display",
-    [CAT_TIMERS]   = "Timers",
-    [CAT_AUDIO]    = "Audio",
-    [CAT_RADIO]    = "Radio",
+    [CAT_CHANNELS] = LCD_LABEL(L_CHANNELS, "Channels", "信道"),
+    [CAT_SCAN]     = LCD_LABEL(L_SCAN_ALT185, "Scan", "扫描"),
+    [CAT_KEYS]     = LCD_LABEL(L_KEYS_ALT186, "Keys", "按键"),
+    [CAT_POWER]    = LCD_LABEL(L_POWER_ALT187, "Power", "电源"),
+    [CAT_DISPLAY]  = LCD_LABEL(L_DISPLAY, "Display", "显示"),
+    [CAT_TIMERS]   = LCD_LABEL(L_TIMERS, "Timers", "定时"),
+    [CAT_AUDIO]    = LCD_LABEL(L_AUDIO, "Audio", "声音"),
+    [CAT_RADIO]    = LCD_LABEL(L_RADIO, "Radio", "电台"),
     [CAT_DTMF]     = "DTMF",
-    [CAT_SERVICE]  = "Service",
-    [CAT_ALL]      = "All",
+    [CAT_SERVICE]  = LCD_LABEL(L_SERVICE, "Service", "维护"),
+    [CAT_ALL]      = LCD_LABEL(L_ALL_ALT193, "All", "全部"),
 };
 
 // Les menu_id de sous-features optionnelles sont gardes exactement comme dans
@@ -538,7 +542,12 @@ static const uint8_t CatPower[]   = {
 };
 static const uint8_t CatDisplay[] = {
     MENU_MDF, MENU_PONMSG, MENU_ABR,
-#ifndef ENABLE_K10
+#ifdef ENABLE_K10
+#ifdef ENABLE_K10_ZH
+    MENU_K10_LANGUAGE,
+#endif
+    MENU_K10_RGB,
+#else
     MENU_ABR_MIN, MENU_ABR_MAX,
 #endif
     MENU_ABR_ON_TX_RX, MENU_SET_CTR, MENU_SET_INV, MENU_SET_MET, MENU_SET_GUI,
@@ -560,7 +569,7 @@ static const uint8_t CatAudio[]   = {
 static const uint8_t CatRadio[]   = { MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_VOX, MENU_TDR };
 static const uint8_t CatDtmf[]    = { MENU_UPCODE, MENU_DWCODE, MENU_D_ST, MENU_D_PRE, MENU_D_LIVE_DEC };
 #ifdef ENABLE_K10
-static const uint8_t CatK10[]     = { MENU_K10_GPS, MENU_K10_BLE, MENU_K10_CLOCK, MENU_K10_TZ };
+static const uint8_t CatK10[]     = { MENU_K10_GPS, MENU_K10_POSITION, MENU_K10_APRS, MENU_K10_BLE, MENU_K10_PROGRAM, MENU_K10_CLOCK, MENU_K10_TZ };
 static const uint8_t CatService[] = { MENU_F_LOCK, MENU_BATCAL, MENU_RESET };
 #else
 static const uint8_t CatService[] = { MENU_F_LOCK, MENU_350EN, MENU_BATCAL, MENU_BATTYP, MENU_SET_NAV, MENU_RESET };
@@ -637,6 +646,20 @@ void UI_MENU_BuildCategoryScreen(void)
     }
 }
 
+#ifdef ENABLE_K10_ZH
+static void draw_menu_triplet(const char *previous, const char *selected, const char *next)
+{
+    if (previous)
+        ZH_Draw(previous, 3, 0, 0, 6);
+    ZH_Draw(selected, 9, 0, 15, 6);
+    for (unsigned dx = 0; dx < 3; ++dx)
+        for (unsigned y = 18 + dx; y <= 22 - dx; ++y)
+            gFrameBuffer[y / 8][3 + dx] |= 1u << (y % 8);
+    if (next)
+        ZH_Draw(next, 3, 0, 30, 6);
+}
+#endif
+
 // Rendu de l'ecran des categories (niveau 1).
 static void UI_MENU_DrawCategories(void)
 {
@@ -654,13 +677,23 @@ static void UI_MENU_DrawCategories(void)
     const int count = gMenuListCount;
     const int cur   = gMenuCursor;
 
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    char previous[16], following[16];
+    FW_ASSETS_STRCPY(previous, CategoryNames, gCatOrder[(cur + count - 1) % count]);
+    FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[cur]);
+    FW_ASSETS_STRCPY(following, CategoryNames, gCatOrder[(cur + 1) % count]);
+    draw_menu_triplet(count > 2 ? previous : NULL, str, count > 1 ? following : NULL);
+    } else
+#endif
+    {
     int prev = cur - 1; if (prev < 0)      prev = count - 1;
     int next = cur + 1; if (next >= count) next = 0;
 
     if (count > 1)
     {
         FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[prev]);
-        UI_PrintStringSmallNormal(str, 0, 0, 1);
+        UI_PrintStringSmallNormal(str, 0, 0, LCD_TEXT(1,0));
     }
     FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[cur]);
     UI_PrintString(str, 0, 0, 2, 8);
@@ -670,12 +703,13 @@ static void UI_MENU_DrawCategories(void)
         UI_PrintStringSmallNormal(str, 0, 0, 4);
     }
 
+    }
     sprintf(str, "%02u/%02u", 1 + cur, count);
     UI_PrintStringSmallNormal(str, 6, 0, 6);
 
     sprintf(str, "%02u", UI_MENU_CategoryItemCount(gCatOrder[cur]));
     UI_PrintString(str, x1, x2, 1, 8);
-    UI_PrintStringSmallNormal("items", x1, x2, 5);
+    UI_PrintStringSmallNormal(LCD_STR("items", "项"), x1, x2, 5);
 
     ST7565_BlitFullScreen();
 }
@@ -722,8 +756,11 @@ bool    edit_is_uppercase = false;
 static void UI_MENU_DrawTopRightRoundedBadge(const char *text, const uint8_t line, const bool center_in_area, const uint8_t area_x1, const uint8_t area_x2)
 {
     const size_t length = strlen(text);
-    const size_t char_pitch = FONT_SMALL_WIDTH + 1u;
-    const size_t text_width = length * char_pitch;
+#ifdef ENABLE_K10_ZH
+    const size_t text_width = ZH_Width(text, FONT_SMALL_PITCH);
+#else
+    const size_t text_width = length * (FONT_SMALL_WIDTH + 1u);
+#endif
     const size_t capsule_span = text_width + 1u; // matches UI_PrintStringSmallNormalInverse x_end computation
     uint8_t text_x;
 
@@ -827,7 +864,7 @@ static void UI_MENU_DrawScanMixSummary(const uint8_t area_x1,
 
     sprintf(count, "%02u/%02u", (unsigned)selected,
             (unsigned)MR_CHANNELS_LIST);
-    UI_MENU_DrawFixedCapsule("SELECTED", label_x, label_w, 6u * 8u + 1u);
+    UI_MENU_DrawFixedCapsule(LCD_STR("SELECTED", "已选"), label_x, label_w, 6u * 8u + 1u);
     UI_MENU_DrawFixedCapsule(count, (uint8_t)(label_x + label_w + gap),
                              count_w, 6u * 8u + 1u);
 }
@@ -856,7 +893,7 @@ static void UI_MENU_DrawScanMixEditor(void)
         }
 
         if (gScanMixEditorMask & (1u << index))
-            UI_MENU_DrawFixedCapsule("ON", 115, 11, (uint8_t)(line * 8u + 1u));
+            UI_MENU_DrawFixedCapsule(LCD_STR("ON", "开"), 115, 11, (uint8_t)(line * 8u + 1u));
     }
 }
 
@@ -943,24 +980,40 @@ void UI_DisplayMenu(void)
         {
             if (!gIsInSubMenu) 
             {
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+                char previous[MENU_NAME_SIZE], following[MENU_NAME_SIZE];
+                UI_MENU_Name(gMenuIndices[(menu_index + menu_count - 1) % menu_count], previous);
+                UI_MENU_Name(gMenuIndices[menu_index], menuName);
+                UI_MENU_Name(gMenuIndices[(menu_index + 1) % menu_count], following);
+                draw_menu_triplet(menu_count > 2 ? previous : NULL, menuName, menu_count > 1 ? following : NULL);
+    } else
+#endif
+    {
                 // leading menu items - small text
+                unsigned left = 0;
+#ifdef ENABLE_K10
+                if (gMenuCategory == CAT_K10) left = 2;
+#endif
                 int prev_index = menu_index - 1;
                 if (prev_index < 0) {
                     prev_index = menu_count - 1;
                 }
-                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[prev_index], menuName), 0, 0, 1);
+                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[prev_index], menuName), left, 0, LCD_TEXT(1,0));
 
                 // current menu item - keep big n fat
-                UI_PrintString(UI_MENU_Name(gMenuIndices[menu_index], menuName), 0, 0, 2, 8);
+                UI_MENU_Name(gMenuIndices[menu_index], menuName);
+                UI_PrintString(menuName, left, 0, 2, left && strlen(menuName) >= 6 ? 7 : 8);
 
                 // trailing menu item - small text
                 int next_index = menu_index + 1;
                 if (next_index >= menu_count) {
                     next_index = 0;
                 }
-                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[next_index], menuName), 0, 0, 4);
+                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[next_index], menuName), left, 0, 4);
 
 
+    }
                 // draw the menu index number/count
     #ifndef ENABLE_FEAT_F4HWN
                 sprintf(String, "%2u.%u", 1 + menu_index, menu_count);
@@ -1158,7 +1211,7 @@ void UI_DisplayMenu(void)
             }
             if (m == MENU_ABR && gSubMenuSelection >= 61)
             {
-                strcpy(String, "ON");
+                strcpy(String, LCD_STR("ON", "开"));
                 break;
             }
 
@@ -1228,6 +1281,7 @@ void UI_DisplayMenu(void)
 #endif
 #ifdef ENABLE_K10
         case MENU_K10_GPS:
+        case MENU_K10_PROGRAM:
         case MENU_K10_BLE:
 #endif
             MENU_SET_CHOICES(gSubMenu_OFF_ON);
@@ -1247,7 +1301,7 @@ void UI_DisplayMenu(void)
         {
             if(gSubMenuSelection == MR_CHANNELS_MAX)
             {
-                UI_PrintString("None", menu_item_x1, menu_item_x2, 2, 8);
+                UI_PrintString(LCD_STR("None", "无"), menu_item_x1, menu_item_x2, 2, 8);
                 already_printed = true;
                 break;
             }
@@ -1351,11 +1405,11 @@ void UI_DisplayMenu(void)
         case MENU_SC_REV:
             if(gSubMenuSelection == 0)
             {
-                strcpy(String, "STOP");
+                strcpy(String, LCD_STR("STOP", "停止"));
             }
             else if(gSubMenuSelection < 81)
             {
-                sprintf(String, "CARRIER\n%02ds:%03dms", ((gSubMenuSelection * 250) / 1000), ((gSubMenuSelection * 250) % 1000));
+                sprintf(String, LCD_STR("CARRIER\n%02ds:%03dms", "载波\n%02ds:%03dms"), ((gSubMenuSelection * 250) / 1000), ((gSubMenuSelection * 250) % 1000));
                 //#if !defined(ENABLE_SPECTRUM) || !defined(ENABLE_FMRADIO)
                 //ST7565_Gauge(5, 1, 80, gSubMenuSelection);
                 gaugeLine = 5;
@@ -1365,7 +1419,7 @@ void UI_DisplayMenu(void)
             }
             else
             {
-                sprintf(String, "TIMEOUT\n%02dm:%02ds", (((gSubMenuSelection - 80) * 5) / 60), (((gSubMenuSelection - 80) * 5) % 60));
+                sprintf(String, LCD_STR("TIMEOUT\n%02dm:%02ds", "限时\n%02dm:%02ds"), (((gSubMenuSelection - 80) * 5) / 60), (((gSubMenuSelection - 80) * 5) % 60));
                 //#if !defined(ENABLE_SPECTRUM) || !defined(ENABLE_FMRADIO)
                 //ST7565_Gauge(5, 80, 104, gSubMenuSelection);
                 gaugeLine = 5;
@@ -1389,11 +1443,11 @@ void UI_DisplayMenu(void)
         case MENU_LIST_CH:
         case MENU_S_LIST:
             if (gSubMenuSelection == SCAN_LIST_MODE_MIX && m == MENU_S_LIST)
-                strcpy(String, "MIX");
+                strcpy(String, LCD_STR("MIX", "混合"));
             else if (gSubMenuSelection == SCAN_LIST_MODE_ALL)
-                strcpy(String, "ALL");
+                strcpy(String, LCD_STR("ALL", "全"));
             else if (gSubMenuSelection == 0 && m == MENU_LIST_CH)
-                strcpy(String, "OFF");
+                strcpy(String, LCD_STR("OFF", "关"));
             else {
                 const char *name = gListName[gSubMenuSelection - 1];
                 
@@ -1447,7 +1501,7 @@ void UI_DisplayMenu(void)
         case MENU_D_LIST:
             gIsDtmfContactValid = DTMF_GetContact((int)gSubMenuSelection - 1, Contact);
             if (!gIsDtmfContactValid)
-                strcpy(String, "NULL");
+                strcpy(String, LCD_STR("NULL", "空"));
             else
                 memcpy(String, Contact, 8);
             break;
@@ -1522,7 +1576,7 @@ void UI_DisplayMenu(void)
             }
 #ifdef ENABLE_FEAT_F4HWN
             if (page == p++) {
-                strcpy(top_right_badge, "BUILD");
+                strcpy(top_right_badge, LCD_STR("BUILD", "构建"));
                 UI_PrintStringSmallNormal(BuildDate, menu_item_x1 - 1, menu_item_x2, 3);
                 UI_PrintStringSmallNormal(BuildTime, menu_item_x1 - 1, menu_item_x2, 4);
                 UI_PrintStringSmallNormal(BuildCommit, menu_item_x1 - 1, menu_item_x2, 6);
@@ -1534,7 +1588,7 @@ void UI_DisplayMenu(void)
             if (page == p++) {
                 char val[16];
 
-                strcpy(top_right_badge, "BATTERY");
+                strcpy(top_right_badge, LCD_STR("BATTERY", "电池"));
 
                 sprintf(val, "%u.%02uV %u%%",
                     gBatteryVoltageAverage / 100, gBatteryVoltageAverage % 100,
@@ -1561,7 +1615,7 @@ void UI_DisplayMenu(void)
                 char val[16];
 
                 // MEMORY title capsule centered in right zone, fb line 1.
-                strcpy(top_right_badge, "MEMORY");
+                strcpy(top_right_badge, LCD_STR("MEMORY", "内存"));
 
                 // Flash + SRAM values stacked below, normal small font, with a fb-line of breathing space.
                 sprintf(val, "FLASH %u.%u%%",
@@ -1582,7 +1636,7 @@ void UI_DisplayMenu(void)
             if (page == p || page == p + 1) {
                 const bool is_wiki = (page == (p + 1));
 
-                strcpy(top_right_badge, is_wiki ? "WIKI" : "CODE");
+                strcpy(top_right_badge, is_wiki ? LCD_STR("WIKI", "文档") : LCD_STR("CODE", "源码"));
                 UI_DrawQRCode(is_wiki, 72, 28);
                 
                 already_printed = true;
@@ -1604,7 +1658,7 @@ void UI_DisplayMenu(void)
 #else
             if(!gIsInSubMenu && gUnlockAllTxConfCnt>0 && gUnlockAllTxConfCnt<10)
 #endif
-                strcpy(String, "READ\nMANUAL");
+                strcpy(String, LCD_STR("READ\nMANUAL", "参阅\n手册"));
             else
                 FW_ASSETS_STRCPY(String, gSubMenu_F_LOCK, gSubMenuSelection);
             break;
@@ -1662,7 +1716,7 @@ void UI_DisplayMenu(void)
             const uint8_t action = gSubMenuSelection;
             FW_ASSETS_STRCPY(String, gSubMenu_SIDEFUNCTIONS, gSubMenuSelection);
             if (!ACTION_IsAvailable(action)) {
-                strcpy(top_right_badge, "N/A");
+                strcpy(top_right_badge, LCD_STR("N/A", "无"));
                 top_right_badge_line = 5;
             }
             break;
@@ -1688,13 +1742,27 @@ void UI_DisplayMenu(void)
 #endif
 
 #ifdef ENABLE_K10
+#ifdef ENABLE_K10_ZH
+        case MENU_K10_LANGUAGE:
+            strcpy(String, gSubMenuSelection ? "English" : LCD_STR("Chinese", "中文"));
+            break;
+#endif
+        case MENU_K10_RGB: {
+            static const char colors[][8] = {LCD_LABEL(L_WHITE, "White", "白"), LCD_LABEL(L_RED, "Red", "红"), LCD_LABEL(L_GREEN, "Green", "绿"), LCD_LABEL(L_YELLOW, "Yellow", "黄"), LCD_LABEL(L_BLUE, "Blue", "蓝"), LCD_LABEL(L_MAGENTA, "Magenta", "紫"), LCD_LABEL(L_CYAN, "Cyan", "青")};
+            FW_ASSETS_STRCPY(String, colors, (unsigned)gSubMenuSelection < 7 ? gSubMenuSelection : 0);
+            break;
+        }
+        case MENU_K10_POSITION:
+        case MENU_K10_APRS:
+            strcpy(String, LCD_STR("MENU open", "MENU进入"));
+            break;
         case MENU_K10_CLOCK:
             if (K10_Clock_Valid()) {
                 k10_tm_t tm;
                 K10_Clock_Split(K10_Clock_Local(), &tm);
                 sprintf(String, "%04u-%02u-%02u\n%02u:%02u:%02u", tm.year, tm.month, tm.day, tm.hour, tm.min, tm.sec);
             } else {
-                strcpy(String, "NOT SET\nMENU=set");
+                strcpy(String, LCD_STR("NOT SET\nMENU=set", "未设置\nMENU设定"));
             }
             break;
         case MENU_K10_TZ:
@@ -1734,7 +1802,7 @@ void UI_DisplayMenu(void)
         case MENU_TX_LOCK:
             if(TX_freq_check(gEeprom.VfoInfo[gEeprom.TX_VFO].pTX->Frequency) == 0)
             {
-                strcpy(String, "Inside\nF Lock\nPlan");
+                strcpy(String, LCD_STR("Inside\nF Lock\nPlan", "限于\n当前频段"));
             }
             else
             {
@@ -1785,7 +1853,7 @@ void UI_DisplayMenu(void)
             case MENU_SET_RXG:
                 FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, gSubMenuSelection);
                 if (RADIO_IsRxCompanderOn(gTxVfo)) {   // forced ON by the RX expander
-                    strcpy(top_right_badge, "COMPND");
+                    strcpy(top_right_badge, LCD_STR("COMPND", "压扩"));
                     top_right_badge_line = 5;
                 }
                 break;
@@ -1878,17 +1946,17 @@ void UI_DisplayMenu(void)
             // draw the text lines
             for (i = 0; i < len && lines > 0; lines--)
             {
-                if (small)
+                if (small || strlen(String + i) * 8u > menu_item_x2 - menu_item_x1 + 1u)
                     UI_PrintStringSmallNormal(String + i, menu_item_x1, menu_item_x2, y);
                 else
                     UI_PrintString(String + i, menu_item_x1, menu_item_x2, y, 8);
 
                 // look for start of next line
-                while (i < len && String[i] >= 32)
+                while (i < len && (uint8_t)String[i] >= 32)
                     i++;
 
                 // hop over the null term char(s)
-                while (i < len && String[i] < 32)
+                while (i < len && (uint8_t)String[i] < 32)
                     i++;
 
                 y += small ? 1 : 2;
@@ -1902,7 +1970,7 @@ void UI_DisplayMenu(void)
     }
 
     if ((m == MENU_R_CTCS || m == MENU_R_DCS) && gCssBackgroundScan)
-        UI_PrintString("SCAN", menu_item_x1, menu_item_x2, 4, 8);
+        UI_PrintString(LCD_STR("SCAN", "扫描"), menu_item_x1, menu_item_x2, 4, 8);
 
 #ifdef ENABLE_DTMF_CALLING
     if (m == MENU_D_LIST && gIsDtmfContactValid) {
@@ -1957,7 +2025,7 @@ void UI_DisplayMenu(void)
 #endif
          m == MENU_DEL_CH) && gAskForConfirmation)
     {   // display confirmation
-        char *pPrintStr = (gAskForConfirmation == 1) ? "SURE?" : "WAIT!";
+        char *pPrintStr = (gAskForConfirmation == 1) ? LCD_STR("SURE?", "确认?") : LCD_STR("WAIT!", "请稍候");
         UI_PrintString(pPrintStr, menu_item_x1, menu_item_x2, 5, 8);
     }
 

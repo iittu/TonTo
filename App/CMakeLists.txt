@@ -69,9 +69,18 @@ endmacro()
 # UV-K10 Pro board (PY32F071, app at 0x08002000, different pin map; see
 # uv-k10pro/analysis/K10Pro_vs_K1_分析.md). SWD pins are board GPIOs there and
 # the multiboot/flashlight features have no K10 equivalent yet.
+if(ENABLE_K10 AND ENABLE_K10_ZH)
+    target_compile_definitions(App INTERFACE ENABLE_K10_ZH)
+    target_compile_options(App INTERFACE $<$<COMPILE_LANGUAGE:C>:-fexec-charset=GB2312>)
+    target_sources(App INTERFACE ui/k10_zh.c)
+endif()
 enable_feature(ENABLE_K10
+    app/k10_cps.c
+    app/k10_aprs.c
+    app/k10_aprs_modem.c
     app/k10_gps.c
     driver/si4732.c
+    driver/k10_frame.c
     driver/k10_ble.c
     app/k10_clock.c
     app/k10_proto.c
@@ -80,6 +89,7 @@ enable_feature(ENABLE_K10_TX)   # K10 TX path checked against stock 0x8006a98:
                                 # GPIO0 RX off, GPIO3/4 band path, GPIO1 PA on,
                                 # PA6 + GPIO2 audio off; same as K5/K1
 if(ENABLE_K10)
+    target_compile_definitions(App INTERFACE "TONTO_VERSION=\"v${PROJECT_VERSION}\"")
     if(ENABLE_FEAT_F4HWN_MULTIBOOT)
         message(FATAL_ERROR "K10 slot 0 overlaps the factory logo at 0x045000. Select the single-image K10 layout.")
     endif()

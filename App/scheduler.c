@@ -47,7 +47,21 @@
 
 static volatile uint32_t gGlobalSysTickCounter;
 
-#if defined(ENABLE_FEAT_F4HWN_OVERLAY_APPS) || defined(ENABLE_FEAT_F4HWN_K5VIEWER)
+#if defined(ENABLE_K10) || defined(ENABLE_FEAT_F4HWN_OVERLAY_APPS) || defined(ENABLE_FEAT_F4HWN_K5VIEWER)
+uint32_t SCHEDULER_Cycles(void)
+{
+    uint32_t tick, val;
+    do {
+        tick = SCHEDULER_GetTick10ms();
+        val  = SysTick->VAL;
+    } while (tick != SCHEDULER_GetTick10ms());
+    if (SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) {
+        val = SysTick->VAL;
+        tick++;
+    }
+    return tick * (SysTick->LOAD + 1u) + (SysTick->LOAD - val);
+}
+
 uint32_t SCHEDULER_GetTick10ms(void)
 {
     return gGlobalSysTickCounter;

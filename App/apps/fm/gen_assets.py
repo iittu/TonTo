@@ -8,7 +8,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from app_assets import Assets
 
-a = Assets("FM")
+from k10_zh_assets import FM
+
+a = Assets("FM", FM if os.environ.get("APP_LANG") == "zh_CN" else None)
 a.text("T_FM", "FM")
 a.text("T_SAVE", "SAVE?")
 a.text("T_DEL", "DEL?")

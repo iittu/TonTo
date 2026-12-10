@@ -41,7 +41,10 @@ enum KEY_Code_e {
     KEY_PTT,    //
     KEY_SIDE2,  //
     KEY_SIDE1,  //
-    KEY_INVALID //
+    KEY_INVALID,
+#ifdef ENABLE_K10
+    KEY_K10_AB, KEY_K10_VM, KEY_K10_BAND,
+#endif
 };
 typedef enum KEY_Code_e KEY_Code_t;
 
@@ -90,6 +93,7 @@ bool KEYBOARD_ProcessProtocolByte(ParseState_t *state, uint8_t b);
 
 KEY_Code_t KEYBOARD_Poll(void);
 #ifdef ENABLE_K10
+extern bool gK10DialArmed;
 bool       KEYBOARD_K10BeaconDown(void);
 extern uint8_t  gK10KeyCode;
 extern uint16_t gK10KeyShow10ms;

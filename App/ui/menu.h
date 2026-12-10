@@ -138,6 +138,7 @@ enum
     MENU_K10_BLE,
     MENU_K10_CLOCK,
     MENU_K10_TZ,
+    MENU_K10_POSITION, MENU_K10_RGB, MENU_K10_APRS, MENU_K10_PROGRAM,
 #endif
     #ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
         MENU_SET_SCN,
@@ -175,7 +176,10 @@ enum
     MENU_MLONG,
     MENU_BATTYP,
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
-    MENU_SET_SAV
+    MENU_SET_SAV,
+#endif
+#ifdef ENABLE_K10_ZH
+    MENU_K10_LANGUAGE,
 #endif
 };
 
@@ -225,7 +229,7 @@ extern const char            gSubMenu_TXP[8][6];
 extern const char            gSubMenu_SFT_D[3][4];
 extern const char            gSubMenu_W_N[2][7];
 extern const char            gSubMenu_OFF_ON[2][4];
-extern const char*                  gSubMenu_NA;
+
 extern const char* const            gSubMenu_TOT[11];
 #ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
 extern const char            gSubMenu_RXMode[6][16];

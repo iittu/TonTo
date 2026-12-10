@@ -1,0 +1,218 @@
+/* Adapted from guanzi008/uv-k10pro-firmware v7/board/aprs_modem.c. See k10_aprs.LICENSE. */
+#include "app/k10_aprs_modem.h"
+#include <string.h>
+#include "driver/k10_ble.h"
+
+/* 原厂 TIM16 中断 0x0801C2F4，每次推进一个空口比特。REG71 使用原厂 1200/2200 Hz 字。 */
+enum { MARK_WORD = 12389, SPACE_WORD = 22714 };
+void aprs_modulator_start(struct aprs_modulator *tx, const uint8_t *data, unsigned length,
+                          uint16_t delay_ms)
+{
+    memset(tx, 0, sizeof *tx);
+    if (!data || !length || length > 255 || delay_ms < 30 || delay_ms > 1000)
+        return;
+    tx->data = data;
+    tx->length = (uint8_t)length;
+    tx->flags = (uint8_t)(delay_ms * 1200u / 8000u);
+    tx->stage = 1;
+}
+
+uint16_t aprs_modulator_step(struct aprs_modulator *tx)
+{
+    if (!tx->stage)
+        return 0;
+    bool data = tx->stage == 2;
+    uint8_t word = data ? tx->data[tx->cursor] : 0x7e;
+    bool one = (word >> tx->bit) & 1u;
+    if (tx->ones == 5) {
+        tx->ones = 0;
+        one = false;
+    } else {
+        tx->ones = data && one ? tx->ones + 1u : 0;
+        if (++tx->bit == 8) {
+            tx->bit = 0;
+            if (data) {
+                if (++tx->cursor == tx->length) {
+                    tx->stage = 3;
+                    tx->flags = 5;
+                }
+            } else if (!--tx->flags) {
+                tx->stage = tx->stage == 1 ? 2 : 0;
+            }
+        }
+    }
+    if (!one)
+        tx->space = !tx->space;
+    return tx->space ? SPACE_WORD : MARK_WORD;
+}
+
+static unsigned hdlc_bit(struct aprs_demodulator *rx, bool one, struct aprs_packet *out)
+{
+    rx->window |= (uint8_t)one << rx->count;
+    if (++rx->count != 8)
+        return false;
+    /* 保留未来 7 位，完整看见 0x7E 后才提交它前面的最后一个数据位。 */
+    if (rx->window == 0x7e) {
+        unsigned length =
+            rx->active && !rx->bits && aprs_unpack(out, rx->frame, rx->length) ? rx->length : 0;
+        rx->active = true;
+        rx->length = 0;
+        rx->count = rx->window = rx->ones = rx->byte = rx->bits = 0;
+        return length;
+    }
+    one = rx->window & 1u;
+    rx->window >>= 1;
+    --rx->count;
+    if (!rx->active)
+        return false;
+    if (one) {
+        if (++rx->ones > 5) {
+            rx->active = false;
+            return false;
+        }
+    } else {
+        bool stuffed = rx->ones == 5;
+        rx->ones = 0;
+        if (stuffed)
+            return false;
+    }
+    rx->byte |= (uint8_t)one << rx->bits;
+    if (++rx->bits == 8) {
+        if (rx->length == sizeof rx->frame) {
+            rx->active = false;
+            return false;
+        }
+        rx->frame[rx->length++] = rx->byte;
+        rx->byte = rx->bits = 0;
+    }
+    return false;
+}
+
+unsigned aprs_receive_sample(struct aprs_demodulator *rx, int16_t sample, struct aprs_packet *packet)
+{
+    /* 对板载 ADC 的实际 8 kHz 输入做双频正交相关。相关窗约一个比特；
+     * 两音交界给采样时钟纠相，在每个比特中心判决，再进行 NRZI 解码。 */
+    static const int8_t weights[4][7] = {{32, 19, -10, -30, -26, 0, 26},
+                                         {0, 26, 30, 10, -19, -32, -19},
+                                         {32, -5, -30, 15, 26, -23, -19},
+                                         {0, 32, -10, -29, 19, 23, -26}};
+    rx->history[rx->sample] = sample / 32;
+    if (++rx->sample == 7)
+        rx->sample = 0;
+    int32_t sum[4] = {0};
+    unsigned index = rx->sample;
+    for (unsigned i = 0; i < 7; ++i) {
+        for (unsigned j = 0; j < 4; ++j)
+            sum[j] += rx->history[index] * weights[j][i];
+        if (++index == 7)
+            index = 0;
+    }
+    for (unsigned i = 0; i < 4; ++i)
+        sum[i] /= 8;
+    bool tone = sum[2] * sum[2] + sum[3] * sum[3] > sum[0] * sum[0] + sum[1] * sum[1];
+    if (tone != rx->tone) {
+        rx->tone = tone;
+        /* 40 个相位单位为一个比特；每个 8 kHz 样本前进 6 单位。 */
+        rx->phase = rx->phase < 20 ? rx->phase / 2u : (rx->phase + 40u) / 2u;
+    }
+    unsigned phase = rx->phase + 6u;
+    bool center = rx->phase < 20 && phase >= 20;
+    rx->phase = phase % 40u;
+    if (!center)
+        return false;
+    bool one = tone == rx->previous;
+    rx->previous = tone;
+    return hdlc_bit(rx, one, packet);
+}
+
+bool aprs_call_char(char c) { return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); }
+
+bool aprs_unpack(struct aprs_packet *out, const uint8_t *f, unsigned n)
+{
+    if (n < 19 || n > APRS_FRAME_MAX ||
+        K10_BLE_Crc8408(f, n - 2) != (uint16_t)(f[n - 2] | f[n - 1] << 8))
+        return false;
+    unsigned pos = 0;
+    do {
+        if (pos >= 70 || pos + 12 > n || (!pos && (f[6] & 1)))
+            return false;
+        for (unsigned i = 0; i < 6; i++) {
+            char c = f[pos + i] >> 1;
+            if ((f[pos + i] & 1) || (c != ' ' && !aprs_call_char(c)))
+                return false;
+        }
+        pos += 7;
+    } while (!(f[pos - 1] & 1));
+    if (f[pos++] != 3 || f[pos++] != 0xf0)
+        return false;
+    unsigned k = 0;
+    while (k < 6 && f[7 + k] != (' ' << 1)) {
+        out->sender[k] = f[7 + k] >> 1;
+        k++;
+    }
+    if (!k)
+        return false;
+    unsigned ssid = (f[13] >> 1) & 15;
+    if (ssid) {
+        out->sender[k++] = '-';
+        if (ssid >= 10)
+            out->sender[k++] = '1';
+        out->sender[k++] = '0' + ssid % 10;
+    }
+    out->sender[k] = 0;
+    k = 0;
+    while (pos < n - 2 && k < sizeof(out->text) - 1) {
+        char c = f[pos++];
+        out->text[k++] = c >= 32 && c <= 126 ? c : '.';
+    }
+    out->text[k] = 0;
+    return true;
+}
+
+static void frame_header(uint8_t *frame, const char *call)
+{
+    for (unsigned i = 0; i < 6; i++) {
+        frame[i] = "APZK10"[i] << 1;
+        frame[7 + i] = (i < strlen(call) ? call[i] : ' ') << 1;
+    }
+    frame[6] = 0x60;
+    frame[13] = 0x61; /* direct path, SSID 0 */
+    frame[14] = 3;
+    frame[15] = 0xf0;
+}
+
+static unsigned finish(uint8_t *frame, unsigned len)
+{
+    uint16_t fcs = K10_BLE_Crc8408(frame, len);
+    frame[len++] = fcs;
+    frame[len++] = fcs >> 8;
+    return len;
+}
+
+unsigned aprs_message_frame(uint8_t *frame, const char *call, const char *to, const char *text)
+{
+    size_t n = strlen(text), dest = strlen(to);
+    if (!dest || dest > 9 || !n || n > 67)
+        return 0;
+    for (size_t i = 0; i < dest; i++)
+        if (!aprs_call_char(to[i]) && to[i] != '-')
+            return 0;
+    frame_header(frame, call);
+    frame[16] = ':';
+    memset(frame + 17, ' ', 9);
+    memcpy(frame + 17, to, dest);
+    frame[26] = ':';
+    memcpy(frame + 27, text, n);
+    return finish(frame, 27 + n);
+}
+
+void aprs_position_frame(uint8_t frame[38], const char *call, const char *lat, const char *lon)
+{
+    frame_header(frame, call);
+    frame[16] = '!';
+    memcpy(frame + 17, lat, 8);
+    frame[25] = '/';
+    memcpy(frame + 26, lon, 9);
+    frame[35] = '[';
+    finish(frame, 36);
+}

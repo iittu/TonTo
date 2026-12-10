@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
 #include <string.h>
 #include <stdlib.h>  // abs()
 
@@ -134,22 +135,22 @@ static void UI_MAIN_DrawBeamLine(void)
 
     switch (gBeamStatus) {
     case BEAM_STATUS_TX_WAIT:
-        text = "SENDING";
+        text = LCD_STR("SENDING", "发送中");
         break;
     case BEAM_STATUS_TX_DONE:
-        text = "SENT";
+        text = LCD_STR("SENT", "已发送");
         break;
     case BEAM_STATUS_RX_WAIT:
-        text = "WAITING";
+        text = LCD_STR("WAITING", "等待");
         break;
     case BEAM_STATUS_RX_SAVED:
-        text = "RECEIVED";
+        text = LCD_STR("RECEIVED", "已接收");
         break;
     case BEAM_STATUS_RX_FULL:
-        text = "MEM FULL";
+        text = LCD_STR("MEM FULL", "信道已满");
         break;
     case BEAM_STATUS_ERROR:
-        text = "ERROR";
+        text = LCD_STR("ERROR", "错误");
         break;
     case BEAM_STATUS_READY:
     default:
@@ -1543,8 +1544,8 @@ void UI_DisplayMain(void)
 #ifndef ENABLE_FEAT_F4HWN
     if (gEeprom.KEY_LOCK && gKeypadLocked > 0)
     {   // tell user how to unlock the keyboard
-        UI_PrintString("Long press #", 0, LCD_WIDTH, 1, 8);
-        UI_PrintString("to unlock",    0, LCD_WIDTH, 3, 8);
+        UI_PrintString(LCD_STR("Long press #", "长按 #"), 0, LCD_WIDTH, 1, 8);
+        UI_PrintString(LCD_STR("to unlock", "解锁键盘"),    0, LCD_WIDTH, 3, 8);
         ST7565_BlitFullScreen();
         return;
     }
@@ -1624,7 +1625,7 @@ void UI_DisplayMain(void)
                         shift = 3;
                     }
 
-                    UI_PrintString("ScnRng", 7, 0, line + shift, 8);
+                    UI_PrintString(LCD_STR("ScnRng", "扫范围"), 7, 0, line + shift, 8);
                     UI_FormatFrequency(gScanRangeStart, String);
                     UI_PrintStringSmallNormal(String, 56, 0, line + shift);
                     UI_FormatFrequency(gScanRangeStop, String);
@@ -1643,7 +1644,7 @@ void UI_DisplayMain(void)
                     gScanRangeStart = 0;
                 }
 #else
-                UI_PrintString("ScnRng", 7, 0, line, 8);
+                UI_PrintString(LCD_STR("ScnRng", "扫范围"), 7, 0, line, 8);
                 UI_FormatFrequency(gScanRangeStart, String);
                 UI_PrintStringSmallNormal(String, 56, 0, line);
                 UI_FormatFrequency(gScanRangeStop, String);
@@ -1684,7 +1685,7 @@ void UI_DisplayMain(void)
                 pPrintStr = "";
                 if (!gDTMF_InputMode) {
                     if (gDTMF_CallState == DTMF_CALL_STATE_CALL_OUT) {
-                        pPrintStr = (gDTMF_State == DTMF_STATE_CALL_OUT_RSP) ? "CALL OUT(RSP)" : "CALL OUT";
+                        pPrintStr = (gDTMF_State == DTMF_STATE_CALL_OUT_RSP) ? "CALL OUT(RSP)" : LCD_STR("CALL OUT", "呼出");
                     } else if (gDTMF_CallState == DTMF_CALL_STATE_RECEIVED || gDTMF_CallState == DTMF_CALL_STATE_RECEIVED_STAY) {
                         sprintf(String, "CALL FRM:%s", (DTMF_FindContact(gDTMF_Caller, Contact)) ? Contact : gDTMF_Caller);
                         pPrintStr = String;
@@ -2028,7 +2029,7 @@ void UI_DisplayMain(void)
                         break;
 
                     case MDF_CHANNEL:   // show the channel number
-                        sprintf(String, "CH-%04u", displayChannel + 1);
+                        sprintf(String, LCD_STR("CH-%04u", "信道%04u"), displayChannel + 1);
                         UI_PrintString(String, 36, 0, line, 8);
                         break;
 
@@ -2038,7 +2039,7 @@ void UI_DisplayMain(void)
                         SETTINGS_FetchChannelName(String, displayChannel);
                         if (String[0] == 0)
                         {   // no channel name, show the channel number instead
-                            sprintf(String, "CH-%04u", displayChannel + 1);
+                            sprintf(String, LCD_STR("CH-%04u", "信道%04u"), displayChannel + 1);
                         }
 
                         if (gEeprom.CHANNEL_DISPLAY_MODE == MDF_NAME) {
@@ -2310,7 +2311,7 @@ void UI_DisplayMain(void)
             }
             else
             {
-                const char pwr_long[][5] = {"LOW", "MID", "HIGH"};
+                const char *const pwr_long[] = {LCD_STR("LOW", "L"), LCD_STR("MID", "M"), LCD_STR("HIGH", "H")};
                 GUI_DisplaySmallest(pwr_long[currentPower], 24, line == 0 ? 17 : 49, false, true);
             }
 #else
@@ -2336,7 +2337,7 @@ void UI_DisplayMain(void)
             }
             else
             {
-                const char pwr_long[][5] = {"LOW1", "LOW2", "LOW3", "LOW4", "LOW5", "MID", "HIGH"};
+                const char *const pwr_long[] = {"LOW1", "LOW2", "LOW3", "LOW4", "LOW5", LCD_STR("MID", "M"), LCD_STR("HIGH", "H")};
                 GUI_DisplaySmallest(pwr_long[currentPower], 24, line == 0 ? 17 : 49, false, true);
             }
 #endif
@@ -2423,7 +2424,7 @@ void UI_DisplayMain(void)
             }
             else
             {
-                const char *bandWidthNames[] = {"WIDE", "NAR", "NAR+"};
+                const char *bandWidthNames[] = {LCD_STR("WIDE", "W"), LCD_STR("NAR", "N"), LCD_STR("NAR+", "N+")};
                 GUI_DisplaySmallest(bandWidthNames[displayBandwidth + narrower], 91, line == 0 ? 17 : 49, false, true);
             }
         #else
@@ -2434,7 +2435,7 @@ void UI_DisplayMain(void)
             }
             else
             {
-                const char *bandWidthNames[] = {"WIDE", "NAR"};
+                const char *bandWidthNames[] = {LCD_STR("WIDE", "W"), LCD_STR("NAR", "N")};
                 GUI_DisplaySmallest(bandWidthNames[displayBandwidth], 91, line == 0 ? 17 : 49, false, true);
             }
         #endif
@@ -2478,13 +2479,13 @@ void UI_DisplayMain(void)
                 {
                     sprintf(String, "SQL%d", gEeprom.SQUELCH_LEVEL);
                 }
-                GUI_DisplaySmallest(String, 110, line == 0 ? 17 : 49, false, true);
+                GUI_DisplaySmallest(String, LCD_WIDTH - (strlen(String) * 4u), line == 0 ? 17 : 49, false, true);
             }
         }
         */
         if (isMainVFO) {
            if (gMonitor) {
-                strcpy(String, "MONI");
+                strcpy(String, LCD_STR("MONI", "MON"));
            } else {
                 sprintf(String, "SQL%d", gEeprom.SQUELCH_LEVEL);
            }
@@ -2492,7 +2493,7 @@ void UI_DisplayMain(void)
            if (gSetting_set_gui) {
                 UI_PrintStringSmallNormal(String, LCD_WIDTH + 98, 0, line + 1);
            } else {
-                GUI_DisplaySmallest(String, 110, line == 0 ? 17 : 49, false, true);
+                GUI_DisplaySmallest(String, LCD_WIDTH - (strlen(String) * 4u), line == 0 ? 17 : 49, false, true);
            }
         }
 #endif
@@ -2647,7 +2648,7 @@ void UI_DisplayMain(void)
 
                 center_line = CENTER_LINE_CHARGE_DATA;
 
-                sprintf(String, "Charge %u.%02uV %u%%",
+                sprintf(String, LCD_STR("Charge %u.%02uV %u%%", "充电 %u.%02uV %u%%"),
                     gBatteryVoltageAverage / 100, gBatteryVoltageAverage % 100,
                     BATTERY_VoltsToPercent(gBatteryVoltageAverage));
                 UI_PrintStringSmallNormal(String, 2, 0, 3);

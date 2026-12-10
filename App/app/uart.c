@@ -43,6 +43,7 @@
 #include "driver/k10_ble.h"
 #include "app/k10_clock.h"
 #include "app/k10_proto.h"
+#include "app/k10_cps.h"
 #include "app/k10_gps.h"
 #include "driver/si4732.h"
 #include "driver/py25q16.h"
@@ -1059,6 +1060,14 @@ void UART_K10_ForwardAprs(const uint8_t *f, uint16_t n)
     k10_reply(UART_PORT_BLE, 0x02E1, r, 0x84);
 }
 
+static bool k10_ble_handshake;
+void UART_K10_EndBleSession(void)
+{
+    k10_ble_handshake = false;
+    BLE_Timestamp = 0;
+    gK10ChannelProgramming = false;
+}
+
 static bool K10_StockCommand(uint32_t Port, uint8_t *b)
 {
     static uint8_t r[4 + 8 + 128] __attribute__((aligned(4)));
@@ -1067,6 +1076,8 @@ static bool K10_StockCommand(uint32_t Port, uint8_t *b)
 
     switch (id) {
     case 0x02BC:    /* handshake: session, UTC, [phone position] -> 0x02BD version */
+        if (rd16(b+2) < 8) return true;
+        if (Port == UART_PORT_BLE) k10_ble_handshake = true;
         *k10_ts(Port) = rd32(b + 4);
         K10_Clock_FromHost(rd32(b + 8));
         if (rd16(b + 2) >= 24 && b[12] == 1)    /* lat/lon ddmm.mmmm x 10000, 13/14 = N/S, E/W */
@@ -1086,21 +1097,35 @@ static bool K10_StockCommand(uint32_t Port, uint8_t *b)
         return true;
 
     case 0x02C3: {  /* read external flash, physical: addr, size <= 128, session */
+        if (rd16(b+2) < 12) return true;
         const uint32_t addr = rd32(b + 4);
         const uint16_t n    = rd16(b + 8);
         if (rd32(b + 12) != *k10_ts(Port) || n > 128 || addr >= 0x1FF000u || addr + n > 0x1FF000u)
             return true;
         memcpy(r + 4, b + 4, 4);
         r[8] = (uint8_t)n; r[9] = (uint8_t)(n >> 8);
-        PY25Q16_ReadBufferPhysical(addr, r + 12, n);
+        if (Port == UART_PORT_BLE && gK10ChannelProgramming) {
+            if (!k10_ble_handshake || !K10_CPS_Read(addr, r+12, n)) return true;
+        } else {
+            PY25Q16_ReadBufferPhysical(addr, r + 12, n);
+        }
         k10_reply(Port, 0x02C4, r, (uint16_t)(n + 8u));
         return true;
     }
 
-    case 0x02C5:
-        /* Stock CPS addresses are physical. Allow backup via 0x02C3, but do
-         * not acknowledge or modify unowned sectors from a programming app. */
+    case 0x02C5: {
+        if (Port != UART_PORT_BLE || !gK10ChannelProgramming || !k10_ble_handshake ||
+            gCurrentFunction == FUNCTION_TRANSMIT || (bHasCustomAesKey && gIsLocked) ||
+            rd16(b+2) < 12 || rd32(b+12) != BLE_Timestamp)
+            return true;
+        const uint16_t n = rd16(b+8);
+        if (n > 128 || rd16(b+2) != 12u+n || rd16(b+10) ||
+            !K10_CPS_Write(rd32(b+4), b+16, n))
+            return true;
+        memcpy(r+4,b+4,4);
+        k10_reply(Port, 0x02C6, r, 4);
         return true;
+    }
 
     case 0x02CF:    /* RSSI: REG_67 & 0x1FF, noise REG_65 & 0x7F, glitch REG_63,
                      * plus calibrated per-VFO dBm (gK10VfoRssi[0..1], int16 LE) */

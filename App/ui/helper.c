@@ -14,6 +14,10 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #include <string.h>
 
 #include "driver/st7565.h"
@@ -27,37 +31,37 @@
 
 static const char gUiText[UI_TEXT_COUNT][UI_TEXT_SIZE] FW_ASSET = {
     [UI_TEXT_VFO_NORMAL]           = "",
-    [UI_TEXT_VFO_BUSY]             = "BUSY",
-    [UI_TEXT_VFO_BAT_LOW]          = "BAT LOW",
-    [UI_TEXT_VFO_TX_DISABLE]       = "TX DISABLE",
-    [UI_TEXT_VFO_TIMEOUT]          = "TIMEOUT",
-    [UI_TEXT_VFO_VOLT_HIGH]        = "VOLT HIGH",
-    [UI_TEXT_LOW_BATTERY]          = "LOW BATTERY",
-    [UI_TEXT_SCAN_LIST]            = "SCAN LIST ",
-    [UI_TEXT_TRIPLE_WATCH]         = "TRIPLE WATCH",
-    [UI_TEXT_QUAD_WATCH]           = "QUAD WATCH",
-    [UI_TEXT_UNLOCK_KEYBOARD]      = "UNLOCK KEYBOARD",
-    [UI_TEXT_SCANNER_SAVE_PROMPT]  = "Save?",
-    [UI_TEXT_SCANNER_SAVE_PREFIX]  = "Save:",
-    [UI_TEXT_SCANNER_SEARCH_FREQ]  = "Search Freq",
-    [UI_TEXT_SCANNER_SEARCH_TONE]  = "Search Tone",
-    [UI_TEXT_SCANNER_COMPLETE]     = "Scan Complete",
-    [UI_TEXT_SCANNER_FAILED]       = "Scan Failed",
-    [UI_TEXT_SCANNER_FREQ_UNKNOWN] = "Freq:---.-----",
-    [UI_TEXT_SCANNER_TONE_UNKNOWN] = "Tone:---",
-    [UI_TEXT_SCANNER_TONE_NONE]    = "Tone:None",
-    [UI_TEXT_APP_TITLE]            = "F4HWN APPS",
-    [UI_TEXT_APP_ERROR]            = "APP ERROR",
-    [UI_TEXT_PRESS_ANY_KEY]        = "Press any key",
-    [UI_TEXT_NO_APPS]              = "NO APPS",
-    [UI_TEXT_BAD_SLOT]             = "BAD SLOT",
-    [UI_TEXT_NO_APP]               = "NO APP",
-    [UI_TEXT_UPDATE_APP]           = "UPDATE APP",
-    [UI_TEXT_UPDATE_FIRMWARE]      = "UPDATE FIRMWARE",
-    [UI_TEXT_REINSTALL_APP]        = "REINSTALL APP",
-    [UI_TEXT_AUTH]                 = "AUTH",
-    [UI_TEXT_NOT_SUPPORTED]        = "NOT SUPPORTED",
-    [UI_TEXT_ERROR]                = "ERROR",
+    [UI_TEXT_VFO_BUSY]             = LCD_LABEL(L_BUSY, "BUSY", "占用"),
+    [UI_TEXT_VFO_BAT_LOW]          = LCD_LABEL(L_BAT_LOW, "BAT LOW", "电压低"),
+    [UI_TEXT_VFO_TX_DISABLE]       = LCD_LABEL(L_TX_DISABLE, "TX DISABLE", "禁止发射"),
+    [UI_TEXT_VFO_TIMEOUT]          = LCD_LABEL(L_TIMEOUT, "TIMEOUT", "超时"),
+    [UI_TEXT_VFO_VOLT_HIGH]        = LCD_LABEL(L_VOLT_HIGH, "VOLT HIGH", "电压高"),
+    [UI_TEXT_LOW_BATTERY]          = LCD_LABEL(L_LOW_BATTERY, "LOW BATTERY", "电量低"),
+    [UI_TEXT_SCAN_LIST]            = LCD_LABEL(L_SCAN_LIST, "SCAN LIST ", "扫描表 "),
+    [UI_TEXT_TRIPLE_WATCH]         = LCD_LABEL(L_TRIPLE_WATCH, "TRIPLE WATCH", "三守"),
+    [UI_TEXT_QUAD_WATCH]           = LCD_LABEL(L_QUAD_WATCH, "QUAD WATCH", "四守"),
+    [UI_TEXT_UNLOCK_KEYBOARD]      = LCD_LABEL(L_UNLOCK_KEYBOARD, "UNLOCK KEYBOARD", "解锁键盘"),
+    [UI_TEXT_SCANNER_SAVE_PROMPT]  = LCD_LABEL(L_SAVE, "Save?", "保存?"),
+    [UI_TEXT_SCANNER_SAVE_PREFIX]  = LCD_LABEL(L_SAVE_ALT212, "Save:", "保存:"),
+    [UI_TEXT_SCANNER_SEARCH_FREQ]  = LCD_LABEL(L_SEARCH_FREQ, "Search Freq", "搜索频率"),
+    [UI_TEXT_SCANNER_SEARCH_TONE]  = LCD_LABEL(L_SEARCH_TONE, "Search Tone", "搜索亚音"),
+    [UI_TEXT_SCANNER_COMPLETE]     = LCD_LABEL(L_SCAN_COMPLETE, "Scan Complete", "扫描完成"),
+    [UI_TEXT_SCANNER_FAILED]       = LCD_LABEL(L_SCAN_FAILED, "Scan Failed", "扫描失败"),
+    [UI_TEXT_SCANNER_FREQ_UNKNOWN] = LCD_LABEL(L_FREQ_ALT217, "Freq:---.-----", "频率:---.-----"),
+    [UI_TEXT_SCANNER_TONE_UNKNOWN] = LCD_LABEL(L_TONE, "Tone:---", "亚音:---"),
+    [UI_TEXT_SCANNER_TONE_NONE]    = LCD_LABEL(L_TONE_NONE, "Tone:None", "亚音:无"),
+    [UI_TEXT_APP_TITLE]            = LCD_LABEL(L_F4HWN_APPS, "F4HWN APPS", "应用列表"),
+    [UI_TEXT_APP_ERROR]            = LCD_LABEL(L_APP_ERROR, "APP ERROR", "应用错误"),
+    [UI_TEXT_PRESS_ANY_KEY]        = LCD_LABEL(L_PRESS_ANY_KEY, "Press any key", "按任意键"),
+    [UI_TEXT_NO_APPS]              = LCD_LABEL(L_NO_APPS, "NO APPS", "无应用"),
+    [UI_TEXT_BAD_SLOT]             = LCD_LABEL(L_BAD_SLOT, "BAD SLOT", "槽位错误"),
+    [UI_TEXT_NO_APP]               = LCD_LABEL(L_NO_APP, "NO APP", "无应用"),
+    [UI_TEXT_UPDATE_APP]           = LCD_LABEL(L_UPDATE_APP, "UPDATE APP", "更新应用"),
+    [UI_TEXT_UPDATE_FIRMWARE]      = LCD_LABEL(L_UPDATE_FIRMWARE, "UPDATE FIRMWARE", "更新固件"),
+    [UI_TEXT_REINSTALL_APP]        = LCD_LABEL(L_REINSTALL_APP, "REINSTALL APP", "重装应用"),
+    [UI_TEXT_AUTH]                 = LCD_LABEL(L_AUTH, "AUTH", "授权"),
+    [UI_TEXT_NOT_SUPPORTED]        = LCD_LABEL(L_NOT_SUPPORTED, "NOT SUPPORTED", "不支持"),
+    [UI_TEXT_ERROR]                = LCD_LABEL(L_ERROR, "ERROR", "错误"),
 };
 
 void UI_LoadText(char *buffer, uint32_t size, UI_Text_t text)
@@ -104,7 +108,9 @@ void UI_PrintStringBuffer(const char *pString, uint8_t *buffer, const uint8_t *f
     const unsigned int char_spacing = FONT_SMALL_PITCH;
 #ifdef ENABLE_K10
 #ifdef ENABLE_SMALL_BOLD
-    if (font != gFontSmallBoldPacked)   /* bold keeps the F4HWN bold font (7 px pitch) */
+    if (!LCD_IS_ENGLISH && font != gFontSmallBoldPacked)   /* bold keeps the F4HWN bold font (7 px pitch) */
+#else
+    if (!LCD_IS_ENGLISH)
 #endif
     {                                   /* normal: the stock K10 font, 6 px pitch */
     for (size_t i = 0; i < Length; i++) {
@@ -147,6 +153,9 @@ void UI_PrintStringWithFont(const char *pString, uint8_t Start, uint8_t End,
 void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Line, uint8_t Width)
 #endif
 {
+#ifdef ENABLE_K10_ZH
+    if (ZH_HasText(pString)) { ZH_Draw(pString, Start, End, Line * 8u + 2u, Width); return; }
+#endif
     size_t i;
     size_t Length = strlen(pString);
 
@@ -194,11 +203,31 @@ void UI_PrintStringSmall(const char *pString, uint8_t Start, uint8_t End, uint8_
         char_spacing = FONT_SMALL_WIDTH + 1u;
 #endif
 
+#ifdef ENABLE_K10_ZH
+    if (ZH_HasText(pString)) {
+        unsigned x = Start % LCD_WIDTH, page = Line + Start / LCD_WIDTH;
+        if (page >= FRAME_LINES) return;
+        ZH_Draw(pString, x, End, MIN(page * 8u, FRAME_LINES * 8u - 12u), char_spacing);
+        return;
+    }
+#endif
     if (End > Start) {
-        Start += (((End - Start) - Length * char_spacing) + 1) / 2;
+        unsigned available = End - Start + 1u;
+        if (Length * char_spacing < available)
+            Start += (available - Length * char_spacing) / 2u;
     }
 
-    UI_PrintStringBuffer(pString, gFrameBuffer[Line] + Start, font);
+    unsigned page = Line + Start / LCD_WIDTH, x = Start % LCD_WIDTH;
+    if (page >= FRAME_LINES) return;
+    if (Length * char_spacing <= LCD_WIDTH - x) {
+        UI_PrintStringBuffer(pString, gFrameBuffer[page] + x, font);
+    } else {
+        char clipped[1 + LCD_WIDTH / 6u];
+        unsigned n = (LCD_WIDTH - x) / char_spacing;
+        memcpy(clipped, pString, n);
+        clipped[n] = 0;
+        UI_PrintStringBuffer(clipped, gFrameBuffer[page] + x, font);
+    }
 }
 
 
@@ -213,11 +242,14 @@ void UI_PrintStringSmallNormalInverse(const char *pString, uint8_t Start, uint8_
     UI_PrintStringSmallNormal(pString, Start, End, Line);
 
     // Now invert the framebuffer bits for the rendered area
-    uint8_t len = strlen(pString);
     uint8_t char_width = FONT_SMALL_PITCH;
 
     uint8_t x_start = Start;
-    uint8_t x_end   = Start + (len * char_width) + 1;
+#ifdef ENABLE_K10_ZH
+    uint8_t x_end = MIN(Start + ZH_Width(pString, char_width) + 1u, LCD_WIDTH - 1u);
+#else
+    uint8_t x_end = Start + (strlen(pString) * char_width) + 1;
+#endif
 
     if (End != 0 && x_end > End)
         x_end = End;
@@ -353,6 +385,12 @@ static void sort(int16_t *a, int16_t *b)
 
     void GUI_DisplaySmallest(const char *pString, uint8_t x, uint8_t y,
                                     bool statusbar, bool fill) {
+#ifdef ENABLE_K10_ZH
+      if (ZH_HasText(pString)) {
+          if (!statusbar) ZH_Draw(pString, x, 0, MIN(y, FRAME_LINES * 8u - 12u), 6);
+          return;
+      }
+#endif
       uint8_t c;
       uint8_t pixels;
       const uint8_t *p = (const uint8_t *)pString;

@@ -23,14 +23,14 @@ def require(ok, description):
         raise ValueError(description)
 
 
-def inspect_app(path):
+def inspect_app(path, capabilities=CAPABILITIES):
     data = path.read_bytes()
     require(len(data) >= HEADER.size, f"{path.name}: truncated header")
     (magic, version, abi, api, size, crc, entry, flags, name, _, vma,
      caps, assets_size, assets_crc) = HEADER.unpack_from(data)
     require((magic, version, abi) == (b"FAP1", 1, 1) and 1 <= api <= 4,
             f"{path.name}: incompatible header")
-    require(flags & 1 and vma == WORKSPACE and caps & ~CAPABILITIES == 0,
+    require(flags & 1 and vma == WORKSPACE and caps & ~capabilities == 0,
             f"{path.name}: incompatible with the single-image K10 preset")
     require(2 <= size <= 4096 and entry % 2 == 0 and entry <= size - 2,
             f"{path.name}: invalid overlay entry or size")
@@ -44,8 +44,7 @@ def inspect_app(path):
                 api_min=api, sha256=hashlib.sha256(data).hexdigest())
 
 
-def inspect_build():
-    build = ROOT / "build/K10"
+def inspect_build(build=ROOT / "build/K10"):
     image = (build / "f4hwn.k10.bin").read_bytes()
     elf = build / "f4hwn.k10.elf"
     with tempfile.TemporaryDirectory() as directory:
@@ -66,15 +65,25 @@ def inspect_build():
     require(0x20000000 < sp <= 0x20004000 and sp % 8 == 0, "invalid stack pointer")
     require(len(image) <= IMAGE_LIMIT - IMAGE_BASE and reset & 1 and
             IMAGE_BASE <= reset - 1 < IMAGE_BASE + len(image), "invalid reset vector or image size")
-    apps = [inspect_app(ROOT / "build/Apps-K10" / filename) for filename in
+    zh = any(
+        line.startswith("ENABLE_K10_ZH:") and line.partition("=")[2].upper() in {"ON","TRUE","1"}
+        for line in (build / "CMakeCache.txt").read_text().splitlines())
+    app_dir = build / "apps" if zh else ROOT / "build/Apps-K10"
+    apps = [inspect_app(app_dir / filename, CAPABILITIES | (0x380 if zh else 0)) for filename in
             ("SystemInfo.app", "SWRadio.app", "BroadcastFM.app")]
-    return dict(target="K10", bytes=len(image), initial_sp=hex(sp), reset_vector=hex(reset),
+    report = dict(target="K10", bytes=len(image), initial_sp=hex(sp), reset_vector=hex(reset),
                 image_base=hex(IMAGE_BASE), overlay_vma=hex(WORKSPACE),
                 sha256=hashlib.sha256(image).hexdigest(), apps=apps)
+    if zh:
+        report["font"] = inspect_app(build / "K10Font.app")
+    return report
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(inspect_build(), indent=2))
+        import argparse
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--build-dir", type=Path, default=ROOT / "build/K10")
+        print(json.dumps(inspect_build(parser.parse_args().build_dir), indent=2))
     except (OSError, ValueError, KeyError, struct.error, subprocess.CalledProcessError) as err:
         sys.exit(str(err))

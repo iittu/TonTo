@@ -179,17 +179,13 @@ bool KEYBOARD_ProcessProtocolByte(ParseState_t *state, uint8_t b)
  * With every column high, PB15/PB14/PB13 low are the three direct side keys.
  * Stock key codes 0..15 follow the K5 numbering (10 MENU, 11 UP, 12 DOWN,
  * 13 EXIT, 14 *, 15 F, 21 PTT, 23 SIDE1, 24 SIDE2). The K10-only keys are
- * A/B, V/M, BAND (matrix codes 16/17/18) and the beacon key (side code 25).
- * A/B, V/M and BAND act as the F4HWN F+2 / F+3 / F+1 functions on the main
- * screen (the main key scan in app.c); which stock code is which key is a guess,
- * see K10_EXTRA_*. The beacon key does nothing until APRS is ported. */
-/* Physical keys confirmed on hardware 2026-11-24 (user): A/B = 10, V/M = 11,
- * left = 12, right = 13, MENU = 15, EXIT = 18. 14/16/17 (BAND, F, * / #) are
- * still to be confirmed with the on-screen key code (K10_KeyDebug). */
-#define K10_EXTRA_AB   KEY_2     /* A/B  -> F+2 */
-#define K10_EXTRA_VM   KEY_3     /* V/M  -> F+3 */
-#define K10_EXTRA_BAND KEY_1     /* BAND -> F+1 */
+ * The matrix keeps digit aliases plus a flag for the three extra front keys.
+ * The resident event loop converts those aliases to distinct debounced keys. */
+#define K10_EXTRA_AB   KEY_2
+#define K10_EXTRA_VM   KEY_3
+#define K10_EXTRA_BAND KEY_1
 #define K10_EXTRA_FLAG 0x80u     /* marks an extra key in keyboard[][] */
+bool gK10DialArmed;
 static bool gK10ExtraKey;        /* last KEYBOARD_Poll() result came from an extra key */
 static bool gK10BeaconDown;      /* side key PB13 (stock code 25), from the last poll */
 
@@ -533,6 +529,9 @@ KEY_Code_t KEYBOARD_GetKey(void)
 }
 
 void HideFKeyIcon(void) {
+#ifdef ENABLE_K10
+    gK10DialArmed = false;
+#endif
     gWasFKeyPressed       = false;
     gUpdateStatus         = true;
 }

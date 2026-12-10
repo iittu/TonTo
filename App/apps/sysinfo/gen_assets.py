@@ -4,7 +4,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from app_assets import Assets
 
-a = Assets("SYSINFO")
+from k10_zh_assets import SYSINFO
+
+a = Assets("SYSINFO", SYSINFO if os.environ.get("APP_LANG") == "zh_CN" else None)
 a.text("T_TITLE", "SYSTEM INFO")
 a.table("T_SECTION", ["FIRMWARE", "SYSTEM", "BATTERY", "MEMORY", "IDENTITY",
                       "CODE", "WIKI"])

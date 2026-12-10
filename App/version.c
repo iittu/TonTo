@@ -7,7 +7,12 @@
 
 #ifdef ENABLE_FEAT_F4HWN
     const char Version[]         = AUTHOR_STRING_2 " " VERSION_STRING_2;
+    /* Keep the upstream serial identity and EEPROM schema version compatible. */
+#ifdef ENABLE_K10
+    const char DisplayVersion[]  = "TonTo " TONTO_VERSION;
+#else
     const char DisplayVersion[]  = AUTHOR_STRING_2 " " DISPLAY_VERSION_STRING_2;
+#endif
     const char Edition[]         = EDITION_STRING;
     const char BuildDate[]       = __DATE__;
     const char BuildTime[]       = __TIME__;

@@ -12,6 +12,7 @@
 
 #include <string.h>
 #include "driver/k10_ble.h"
+#include "app/uart.h"
 #include "driver/bk4819.h"
 #include "misc.h"
 #include "py32f071_ll_bus.h"
@@ -52,6 +53,7 @@ void K10_BLE_SetEnabled(bool on)
     if (on == gOn)
         return;
     gOn = on;
+    if (!on) UART_K10_EndBleSession();
     if (on) {
         K10_BlePower(true);
         LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_USART3);
@@ -121,20 +123,6 @@ void K10_BLE_Send(const void *p, uint32_t n)
         LL_USART_TransmitData8(USART3, *b++);
         gTx++;
     }
-}
-
-/* The BLE module (PhyPlus) only forwards MCU data framed like stock does
- * (0x801aaf0): AB CD len16 payload crc16 DC BA, CRC-16 poly 0x8408 (reflected,
- * init 0xFFFF, inverted) over the payload. Unframed bytes are dropped. */
-uint16_t K10_BLE_Crc8408(const uint8_t *p, uint16_t n)
-{
-    uint16_t c = 0xFFFF;
-    while (n--) {
-        c ^= *p++;
-        for (uint8_t i = 0; i < 8; i++)
-            c = (c & 1) ? (uint16_t)((c >> 1) ^ 0x8408) : (uint16_t)(c >> 1);
-    }
-    return (uint16_t)~c;
 }
 
 /* Replies are held until the link has been quiet for 30 ms: the module drops
@@ -221,6 +209,7 @@ static void module_byte(uint8_t b)
         const bool l = gMf[8] != 0;
         if (l != gBleLinked)
             gUpdateStatus = true;       /* status bar: BT icon inverted while linked */
+        if (!l && gBleLinked) UART_K10_EndBleSession();
         gBleLinked = l;
     }
 }

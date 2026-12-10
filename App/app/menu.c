@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
 #include <string.h>
 
 #if !defined(ENABLE_OVERLAY)
@@ -30,6 +31,9 @@
 #include "app/menu.h"
 #ifdef ENABLE_K10
 #include "app/k10_clock.h"
+#include "app/k10_gps.h"
+#include "app/k10_aprs.h"
+#include "app/k10_cps.h"
 #endif
 #ifdef ENABLE_K10
 #endif
@@ -567,6 +571,13 @@ void MENU_AcceptSetting(void)
         else if (gSubMenuSelection > setting->maximum)
             gSubMenuSelection = setting->maximum;
         *setting->value = (unsigned char)gSubMenuSelection;
+#ifdef ENABLE_K10
+#ifdef ENABLE_K10_ZH
+        if (menu_id == MENU_K10_LANGUAGE) ZH_RefreshLanguage();
+#endif
+        if (menu_id == MENU_K10_RGB && BACKLIGHT_IsOn()) BACKLIGHT_TurnOn();
+        if (menu_id == MENU_K10_PROGRAM) return; /* local session only */
+#endif
         gRequestSaveSettings = true;
         return;
     }
@@ -1921,6 +1932,12 @@ static void MENU_Key_MENU(const bool bKeyPressed, const bool bKeyHeld)
     {
         const int m = UI_MENU_GetCurrentMenuId();
 #ifdef ENABLE_K10
+        if (m == MENU_K10_POSITION || m == MENU_K10_APRS) {
+            if (m == MENU_K10_POSITION) K10_GPS_Page();
+            else K10_APRS_Page();
+            gUpdateStatus = gUpdateDisplay = true;
+            return;
+        }
         if (m == MENU_K10_CLOCK) {             /* own full-screen editor on the main screen */
             K10_Clock_EditStart();
             gRequestDisplayScreen = DISPLAY_MAIN;

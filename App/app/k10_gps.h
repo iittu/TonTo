@@ -7,6 +7,7 @@
 /* UV-K10 Pro built-in GNSS. The "GPS" setting (menu / side-key action) keeps
  * the module on in the background; K10_GPS_Page() is the status page. */
 void K10_GPS_Page(void);
+void K10_GPS_PagePower(bool on);
 void K10_GPS_SetEnabled(bool on);
 void K10_GPS_Service10ms(void);
 bool K10_GPS_HasFix(void);

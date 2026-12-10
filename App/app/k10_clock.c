@@ -8,6 +8,7 @@
  *   - the GPS (RMC date + time, whenever it differs by more than 2 s).
  * The time zone (half hours) is kept next to the APRS config in external flash. */
 
+#include "ui/language.h"
 #include <string.h>
 #include "app/k10_clock.h"
 #include "app/k10_gps.h"
@@ -193,9 +194,17 @@ void K10_Clock_EditDraw(void)
 {
     char s[24];
     UI_DisplayClear();
-    UI_PrintString("SET TIME", 0, 127, 0, 8);
+    UI_PrintString(LCD_STR("SET TIME", "设置时间"), 0, 127, 0, 8);
     K10_Clock_TzText(s, gK10TzIdx);
-    UI_PrintStringSmallNormal(s, 0, 127, 2);
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+    UI_StatusClear();
+    GUI_DisplaySmallest(s, 3, 1, true, true);
+    GUI_DisplaySmallest("MENU:SAVE EXIT:BACK", 49, 1, true, true);
+    ST7565_BlitStatusLine();
+    } else
+#endif
+        UI_PrintStringSmallNormal(s, 0, 127, 2);
     sprintf(s, "%.4s-%.2s-%.2s", gDig, gDig + 4, gDig + 6);
     UI_PrintString(s, 0, 127, 3, 8);
     sprintf(s, "%.2s:%.2s", gDig + 8, gDig + 10);
@@ -210,7 +219,7 @@ void K10_Clock_EditDraw(void)
         for (uint8_t x = 0; x < 7; x++)
             gFrameBuffer[row + 1][x0 + idx * 8 + x] |= 0x80;
     }
-    UI_PrintStringSmallNormal("MENU save  EXIT quit", 0, 127, 6);
+    if (LCD_IS_ENGLISH) UI_PrintStringSmallNormal("MENU save EXIT quit", 0, 127, 6);
     ST7565_BlitFullScreen();
 }
 
@@ -246,12 +255,14 @@ bool K10_Clock_EditKey(KEY_Code_t key, bool pressed, bool held)
     } else if (key == KEY_MENU) {
         if (edit_commit()) {
             gEdit = false;
+            gUpdateStatus = true;
             gBeepToPlay = BEEP_1KHZ_60MS_OPTIONAL;
         } else {
             gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
         }
     } else if (key == KEY_EXIT) {
         gEdit = false;
+        gUpdateStatus = true;
     }
     gUpdateDisplay = true;
     return true;

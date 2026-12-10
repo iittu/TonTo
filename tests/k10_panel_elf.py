@@ -1,0 +1,245 @@
+"""Replay the K10 Thumb firmware with synthetic NOR and a captured BLE transport.
+uv run --with unicorn==2.1.4 --with pyelftools tests/k10_panel_elf.py path/to/firmware.elf
+"""
+import json
+import shlex
+import struct
+import subprocess
+import tempfile
+import sys
+from pathlib import Path
+
+from elftools.elf.elffile import ELFFile
+from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_MODE_MCLASS, UC_MODE_THUMB
+from unicorn.arm_const import (
+    UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+    UC_ARM_REG_R3, UC_ARM_REG_SP,
+)
+
+REGS = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
+RETURN = 0x08001ff0
+SCRATCH = 0x20005000
+
+
+class Radio:
+    def __init__(self, path):
+        self.cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
+        self.cpu.mem_map(0x08000000, 0x20000)
+        self.cpu.mem_map(0x20000000, 0x6000)
+        with path.open("rb") as f:
+            elf = ELFFile(f)
+            for section in elf.iter_sections():
+                if section["sh_flags"] & 2 and section["sh_type"] == "SHT_PROGBITS":
+                    self.cpu.mem_write(section["sh_addr"], section.data())
+            symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
+            self.sym = {s.name: s["st_value"] for s in symbols}
+            cache = next(s for s in symbols if s.name == "gMR_ChannelAttributes_Cache")
+            # The reset/EEPROM initializer marks each entry's channel_id as 0xffff.
+            self.cpu.mem_write(cache["st_value"], b"\xff" * cache["st_size"])
+        self.nor = bytearray(b"\xff"*0x20000)
+        self.writes = []
+        self.replies = []
+        self.hook("PY25Q16_ReadBuffer", self.read)
+        self.hook("PY25Q16_WriteBuffer", self.write)
+        self.hook("K10_BLE_SendFrame", self.reply)
+
+    def hook(self, symbol, handler):
+        def callback(cpu, addr, size, data):
+            handler(*[cpu.reg_read(r) for r in REGS])
+            cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))
+        address = self.sym[symbol] & ~1
+        self.cpu.hook_add(UC_HOOK_CODE, callback, begin=address, end=address)
+
+    def read(self, addr, buf, size, _):
+        assert addr + size <= len(self.nor)
+        self.cpu.mem_write(buf, bytes(self.nor[addr:addr+size]))
+
+    def write(self, addr, buf, size, append):
+        assert not append and addr + size <= 0x8800
+        self.writes.append((addr, size))
+        self.nor[addr:addr+size] = self.cpu.mem_read(buf, size)
+
+    def reply(self, buf, size, *_):
+        self.replies.append(bytes(self.cpu.mem_read(buf, size)))
+
+    def call(self, name, *args):
+        for reg, value in zip(REGS, args):
+            self.cpu.reg_write(reg, value)
+        self.cpu.reg_write(UC_ARM_REG_SP, 0x20004000)
+        self.cpu.reg_write(UC_ARM_REG_LR, RETURN | 1)
+        self.cpu.emu_start(self.sym[name] | 1, RETURN, count=1_000_000)
+        assert self.cpu.reg_read(UC_ARM_REG_PC) == RETURN, name
+        return self.cpu.reg_read(REGS[0])
+
+    def command(self, cmd, body):
+        self.replies.clear()
+        self.cpu.mem_write(self.sym["BLE_Command"], struct.pack("<HH", cmd, len(body)) + body)
+        self.call("UART_HandleCommand", 2)
+        if self.replies:
+            assert len(self.replies) == 1
+            return self.replies[0]
+
+    def byte(self, symbol):
+        return self.cpu.mem_read(self.sym[symbol], 1)[0]
+
+
+def layout(build, fields=None):
+    # Ask the target compiler for this preset's layout (NOAA changes EEPROM_t).
+    entry = next(e for e in json.loads((build / "compile_commands.json").read_text())
+                 if e["file"].endswith("/App/app/main.c"))
+    args = shlex.split(entry["command"])
+    args = args[:args.index("-o")]
+    fields = fields or ["offsetof(__typeof__(gEeprom), SET_NAV)", "offsetof(__typeof__(gEeprom), VFO_OPEN)",
+              "offsetof(__typeof__(gEeprom), FreqChannel)", "offsetof(__typeof__(gEeprom), NoaaChannel)",
+              "offsetof(VFO_Info_t, CHANNEL_SAVE)", "KEY_K10_VM", "offsetof(VFO_Info_t, StepFrequency)",
+              "offsetof(VFO_Info_t, Band)", "GPIOA_BASE", "GPIOB_BASE", "offsetof(GPIO_TypeDef, BSRR)",
+              "offsetof(GPIO_TypeDef, BRR)"]
+    src = '#include "py32f0xx.h"\n#include <stddef.h>\n#include "settings.h"\n#include "ui/menu.h"\n#include "driver/keyboard.h"\n'
+    src += 'const unsigned vals[] __attribute__((section(".layout"))) = {' + ','.join(fields) + '};'
+    with tempfile.TemporaryDirectory() as d:
+        obj = Path(d) / "layout.o"
+        subprocess.run(args + ["-fno-lto", "-x", "c", "-c", "-", "-o", str(obj)],
+                       cwd=entry["directory"], input=src, text=True, check=True)
+        with obj.open("rb") as f:
+            return struct.unpack(f"<{len(fields)}I", ELFFile(f).get_section_by_name(".layout").data())
+
+
+def check(path):
+    r = Radio(path)
+    token = 0x12345678
+    record = bytearray(64)
+    struct.pack_into("<II", record, 0, 43880000, 60000)
+    record[10:14] = bytes([1, 0, 2, 1])
+    record[16], record[23] = 1, 4
+    record[24:28] = b"TEST"
+    struct.pack_into("<I", record, 40, 1000)
+
+    def body(addr, n, session=token):
+        return struct.pack("<IHHI", addr, n, 0, session)
+
+    assert not r.command(0x02c5, body(0, 64)+record)
+    r.cpu.mem_write(r.sym["gK10ChannelProgramming"], b"\x01")
+    assert not r.command(0x02c5, body(0, 64)+record)
+    assert r.command(0x02bc, struct.pack("<II", token, 0))[:2] == b"\xbd\x02"
+    assert not r.command(0x02c5, body(0, 64, token+1)+record)
+    assert not r.command(0x02c5, body(0, 128)+record)
+    assert not r.writes
+    assert r.command(0x02c5, body(0, 64)+record) == struct.pack("<HHI", 0x2c6, 4, 0)
+    assert r.command(0x02c5, body(0x11000, 1)+b"\x05")
+    assert r.command(0x02c3, body(0, 64))[12:] == record
+    assert r.command(0x02c3, body(0x11000, 1))[12:] == b"\x05"
+    assert r.nor[:8] == record[:8] and r.nor[0x4000:0x4004] == b"TEST"
+    assert {addr for addr, n in r.writes} == {0, 0x4000, 0x8000}
+    previous = r.nor[:]
+    # Both records must validate before programming the first one.
+    invalid = bytearray(record)
+    invalid[13] = 2
+    assert not r.command(0x02c5, body(64, 128)+record+invalid)
+    for addr in (1, 0xffc1, 0x13000, 0x20000, 0xa0000, 0xc0000, 0x1ff000, 0xffffffff):
+        assert not r.command(0x02c5, body(addr, 64)+record)
+    assert r.nor == previous
+    assert r.command(0x02c5, body(0, 64)+b"\xff"*64)
+    assert r.command(0x02c3, body(0, 64))[12:] == b"\xff"*64
+
+    # Key identities and short / long handling at the resident dispatcher.
+    press = lambda key, down, held: r.call("MAIN_ProcessKeys", key, down, held)
+    press(15, 1, 0)
+    press(15, 0, 0)
+    assert r.byte("gK10DialArmed") == 1
+    assert not r.byte("gWasFKeyPressed")
+    press(15, 1, 0)
+    press(15, 0, 0)
+    assert not r.byte("gK10DialArmed")
+    launches = []
+    r.hook("K10_APRS_Page", lambda *_: launches.append("APRS"))
+    r.hook("APP_MenuOpen", lambda *_: launches.append("Apps"))
+    press(2, 1, 0)
+    assert not launches
+    press(2, 0, 0)
+    press(6, 1, 0)
+    press(6, 1, 1)
+    press(6, 0, 1)
+    assert launches == ["APRS", "Apps"]
+
+    nav, vfo_open, freq, wx, saved, vm_key, step, band, gpio_a, gpio_b, set_pin, clear_pin = layout(path.parent)
+    eeprom = r.sym["gEeprom"]
+    r.cpu.mem_write(eeprom + nav, b"\x01")
+    # app_get_key exposes the right arrow as list-DOWN, and left as list-UP.
+    assert r.call("app_nav_dir", 12) & 255 == 1
+    assert r.call("app_nav_dir", 11) & 255 == 255
+    r.cpu.mem_write(eeprom + vfo_open, b"\x01")
+    r.cpu.mem_write(eeprom + freq, struct.pack("<H", 1029))
+    r.cpu.mem_write(eeprom + wx, struct.pack("<H", 1031))
+    r.cpu.mem_write(eeprom, struct.pack("<H", 1029))
+    r.cpu.mem_write(r.sym["gTxVfo"], struct.pack("<I", SCRATCH))
+    r.cpu.mem_write(SCRATCH + saved, struct.pack("<H", 1029))
+    assert r.command(0x02c5, body(0, 64) + record)
+    press(vm_key, 1, 0)
+    press(vm_key, 0, 0)
+    assert r.cpu.mem_read(eeprom, 2) == b"\0\0"
+    r.cpu.mem_write(SCRATCH + saved, b"\0\0")  # complete resident VFO reload
+    press(vm_key, 0, 0)
+    assert r.cpu.mem_read(eeprom, 2) == struct.pack("<H", 1029)
+    r.cpu.mem_write(SCRATCH + saved, struct.pack("<H", 1029))
+    press(6, 0, 0)
+    assert r.cpu.mem_read(eeprom, 2) == struct.pack("<H", 1031)
+    r.cpu.mem_write(SCRATCH + saved, struct.pack("<H", 1031))
+    press(6, 0, 0)
+    assert r.cpu.mem_read(eeprom, 2) == struct.pack("<H", 1029)
+    assert launches == ["APRS", "Apps"]
+
+    # Frequency computation and state updates are real, RF register I/O is stubbed.
+    r.hook("BK4819_SetFrequency", lambda *_: None)
+    r.hook("BK4819_RX_TurnOn", lambda *_: None)
+    r.cpu.mem_write(SCRATCH, struct.pack("<I", 43880000))
+    r.cpu.mem_write(SCRATCH+saved, struct.pack("<H", 1029))
+    r.cpu.mem_write(SCRATCH+step, struct.pack("<H", 1250))
+    r.cpu.mem_write(SCRATCH+band, b"\x05")
+    press(11, 1, 0)
+    assert struct.unpack("<I",r.cpu.mem_read(SCRATCH,4))[0] == 43881250
+    press(12, 1, 0)
+    assert struct.unpack("<I",r.cpu.mem_read(SCRATCH,4))[0] == 43880000
+
+    # Replay the empty bank found in the operator's saved K10 image.
+    assert r.command(0x02c5, body(0, 64) + b"\xff"*64)
+    for name in ("UI_DisplayClear", "UI_PrintStringSmallBold", "UI_PrintStringSmallNormal",
+                 "ST7565_BlitFullScreen", "SYSTEM_DelayMs", "SYSTICK_DelayUs"):
+        r.hook(name, lambda *_: None)
+    keys = iter([13, 19, 10, 19])  # EXIT/release, then MENU/release
+    r.hook("KEYBOARD_GetKey", lambda *_: r.cpu.reg_write(REGS[0], next(keys)))
+    writes = len(r.writes)
+    press(vm_key, 0, 0)
+    assert len(r.writes) == writes and r.cpu.mem_read(eeprom, 2) == struct.pack("<H", 1029)
+    press(vm_key, 0, 0)
+    assert r.cpu.mem_read(eeprom, 2) == b"\0\0"
+    assert struct.unpack_from("<I", r.nor)[0] == 43880000
+
+    r.cpu.mem_map(gpio_a, 4096)
+    pins = [(gpio_b, 6), (gpio_a, 15), (gpio_b, 5), (gpio_a, 13)]
+    state = {}
+    def gpio_write(cpu, access, addr, size, value, user):
+        for bank, pin in pins:
+            if addr in (bank+set_pin,bank+clear_pin) and value & (1<<pin):
+                state[bank,pin] = addr == bank+set_pin
+    r.cpu.hook_add(UC_HOOK_MEM_WRITE,gpio_write,begin=gpio_a,end=gpio_a+4095)
+    for index in range(7):
+        r.cpu.mem_write(r.sym["gSetting_k10_rgb"], bytes([index]))
+        r.call("K10_RgbState", 128, 1)
+        observed = sum(int(state[pin]) << bit for bit,pin in enumerate(pins[:3]))
+        assert observed == (index or 7) and state[pins[3]]
+    for flag, expected in [(1,2),(2,1)]:
+        r.call("K10_RgbState", flag, 1)
+        assert sum(int(state[p])<<i for i,p in enumerate(pins[:3])) == expected
+
+    def gps(lat, lon):
+        r.cpu.mem_write(SCRATCH, lat+b"\0"+lon+b"\0")
+        return r.call("K10_GPS_ParseAprs", SCRATCH, SCRATCH+len(lat)+1, SCRATCH+32, SCRATCH+36)
+    assert gps(b"3100.01N", b"12100.02E")
+    assert not gps(b"9000.01N", b"12100.02E")
+    assert not gps(b"3161.00N", b"12100.02E")
+    assert not gps(b"3X00.01N", b"12100.02E")
+    print("K10 ELF: BLE channel program/read/delete and bounds, V/M, WX, Dial, app shortcuts, VFO/app direction, RGB GPIO and GPS parsing passed")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]))

@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/language.h"
 #include <string.h>
 
 #include "app/app.h"
@@ -323,6 +324,9 @@ void UI_DisplayStatus()
                         ? (const void *)gFontPttOnePush
                         : (const void *)gFontPttClassic;
 
+#ifdef ENABLE_K10
+        x = 47u; /* VOX ends at 46, PTT uses 47..58. */
+#endif
         FW_ASSETS_Read(src, line + x, sizeof(gFontPttClassic));
         x1 = x + sizeof(gFontPttClassic) + 1u;
     }
@@ -339,6 +343,13 @@ void UI_DisplayStatus()
         src = gFontKeyLock;
         size = sizeof(gFontKeyLock);
     }
+#ifdef ENABLE_K10
+    else if (gK10DialArmed) {
+        static const uint8_t dial[] = {0x7f,0x41,0x41,0x22,0x1c};
+        src = dial;
+        size = sizeof(dial);
+    }
+#endif
     else if (gWasFKeyPressed) {
         src = gFontF;
         size = sizeof(gFontF);
@@ -376,26 +387,22 @@ void UI_DisplayStatus()
      * backlight share it, against the voltage), G, bluetooth. G = GPS on
      * (NMEA coming), boxed white on black once it has a fix, nothing when
      * GPS is off. Bluetooth = module on, boxed while a phone is connected.
-     * 9 px rounded box. */
+     * 7 px rounded box. */
     {
         static const uint8_t gG[5]  = { 0x1C, 0x22, 0x2A, 0x2A, 0x18 };
         static const uint8_t gBt[5] = { 0x14, 0x08, 0x3E, 0x2A, 0x14 };
-        x = LCD_WIDTH - sizeof(BITMAP_BatteryLevel1) - FONT_SMALL_PITCH * 4u - 1u;
-        if (src) {
-            x -= size;
-            FW_ASSETS_Read(src, line + x, size);
-        } else {
-            x -= sizeof(gFontF);
-        }
+        /* 60..66 BLE, 68..74 GPS, 75..86 action, 87..110 voltage. */
+        if (src)
+            FW_ASSETS_Read(src, line + 87u - size, size);
         for (uint8_t k = 0; k < 2; k++) {
-            const uint8_t *g  = k ? gBt : gG;
-            const uint8_t  st = k ? (!gSetting_k10_ble ? 0u : K10_BLE_Linked() ? 2u : 1u)
-                                  : (K10_GPS_HasFix() ? 2u : K10_GPS_Active() ? 1u : 0u);
-            x -= 10u;
+            const uint8_t *g = k ? gBt : gG;
+            const uint8_t st = k ? (!gSetting_k10_ble ? 0u : K10_BLE_Linked() ? 2u : 1u)
+                                 : (K10_GPS_HasFix() ? 2u : K10_GPS_Active() ? 1u : 0u);
+            x = k ? 60u : 68u;
             if (st)
-                for (uint8_t i = 0; i < 9; i++) {
-                    const uint8_t c = (i >= 2 && i <= 6) ? g[i - 2] : 0u;
-                    line[x + i] = (st == 2) ? (uint8_t)(((i == 0 || i == 8) ? 0x3Eu : 0x7Fu) ^ c) : c;
+                for (uint8_t i = 0; i < 7; i++) {
+                    const uint8_t c = (i > 0 && i < 6) ? g[i - 1] : 0u;
+                    line[x + i] = st == 2 ? (uint8_t)(((i == 0 || i == 6) ? 0x3Eu : 0x7Fu) ^ c) : c;
                 }
         }
     }
@@ -414,14 +421,21 @@ void UI_DisplayStatus()
         char text[sizeof(CategoryNames[0])];   // longest label ("Channels") + NUL
         uint8_t n = 0;
 
+#ifdef ENABLE_K10_ZH
+    if (!LCD_IS_ENGLISH) {
+        strcpy(text, "MENU"); /* the native category title is in the body */
+    } else
+#endif
+    {
         if (gMenuLevel == MENU_LEVEL_CAT)
-            strcpy(text, "MENU");
+            strcpy(text, LCD_STR("MENU", "菜单"));
         else
             FW_ASSETS_STRCPY(text, CategoryNames, gMenuCategory);
+    }
 
-        // & 0xDF uppercases letters (labels are letters only).
+        // Preserve punctuation such as the slash in GPS/BLE.
         for (; text[n] != '\0'; n++)
-            text[n] = (char)(text[n] & 0xDFu);
+            if (text[n] >= 'a' && text[n] <= 'z') text[n] -= 'a' - 'A';
 
         // Clear through the last pixel of the three-letter receiver-mode bitmap.
         memset(line, 0, 36u);
