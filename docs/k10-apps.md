@@ -9,3 +9,22 @@ The [F4HWN v7.0 archive](https://github.com/armel/uv-k1-k5v3-firmware-custom/tre
 - 普通 App 使用 0–44 号槽，每槽 8 KiB；45 号槽留给中文字库。组合中勾选较多 App 时，剩余可用空间还取决于机器上已有的内容。USB CW 电键模式需要专用无源附件，使用期间 USB 数据连接会中断。
 - 依赖 Beam 接口的 App 需要对应的主固件。扫描进度条与 Beam 接口合用超过 120 KiB 主固件窗口。
 - The default preset keeps all v1.0.0 base features. Optional overlays share 45 general-purpose slots and do not consume one another's 4 KiB execution workspace. Existing unrelated slots are preserved during installation. A stock firmware ZIP is a separate recovery artifact.
+
+## 上架记录 / Catalogue status
+
+| 来源 / Origin | 可选 / Selectable | 核对范围 / Scope |
+| --- | ---: | --- |
+| F4HWN v7.0 发布目录 | 49 / 49 | 按上游 .app 文件名逐一核对，全部从源码构建 |
+| TonTo 和源码示例 | 4 / 4 | SW Radio、Handoff A、Handoff B、VFO Test |
+| UV Studio 社区快照 | 26 / 44 | 独立构建的社区应用，含 TPMS 的五个地区与协议组合 |
+
+尚有 18 项只列入目录。已从固定社区快照下载每项上游文件，核对提交人登记的 SHA-256、FAP1 头、代码 CRC 和资源 CRC；这些检查覆盖文件结构，无法确认应用实际操作的引脚或 Flash 地址。
+
+| 待移植项 / Pending | 当前证据 / What is missing |
+| --- | --- |
+| BandScan、CPR110、CW PRACTICE、CW Tx Rx、FC Scan、Horus RX、InvAudio、MESSENGER、NOISE FIND、RTTY RX、SimpliHam、SimpliShip、SMS for fun、SubGHz Read | 本次检索未取得与相应社区 App 匹配的可构建源码 |
+| APRS MAP | 作者公开的 v2.5.6 提交 ZIP 中只有 APRSMAP.app |
+| WRCX212 CB-40 | 作者说明公开的参考实现缺原发布版的硬件实现 |
+| BAD APPLE 1、CW TX | 已找到源文件，尚未确认公开重新分发所需的许可；前者还包含视频资源 |
+
+Each of the 18 upstream packages passed structural and CRC checks. A distributable source build and device validation are separate milestones. The default three apps have physical-device observations. All other selectable apps await hands-on acceptance.
