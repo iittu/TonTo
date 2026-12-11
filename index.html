@@ -5,25 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#181221">
   <title>通透 · K10 Pro 设备工作台</title>
-  <link rel="stylesheet" href="./ui/b938d12c38bb14a5/style.css">
-  <link rel="icon" href="./ui/b938d12c38bb14a5/icons.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./ui/18c4e5132de81a81/style.css">
+  <link rel="icon" href="./ui/18c4e5132de81a81/icons.svg" type="image/svg+xml">
 </head>
 <body>
 <header class="toolbar">
   <button id="menuToggle" class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="toolNav" aria-expanded="false"><span aria-hidden="true"></span></button>
-  <a class="brand" href="#firmware"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#signal"></use></svg></span><span>通透<small>TonTo Studio</small></span></a>
+  <a class="brand" href="#firmware"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#signal"></use></svg></span><span>通透<small>TonTo Studio</small></span></a>
   <span class="toolbar-title" id="toolbarTitle">固件与刷写</span>
   <span class="status" id="connection" role="status">串口空闲</span>
 </header>
 <div class="shell">
   <nav class="sidebar" id="toolNav" aria-label="设备工具">
     <div class="device-label"><span>UV-K10 Pro</span><small>TonTo · F4HWN v7</small></div>
-    <a href="#firmware" data-panel="firmware"><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#chip"></use></svg>固件与刷写</a>
-    <a href="#apps" data-panel="apps"><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#grid"></use></svg>应用目录</a>
-    <a href="#backup" data-panel="backup"><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#storage"></use></svg>备份与校准</a>
+    <a href="#firmware" data-panel="firmware"><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#chip"></use></svg>固件与刷写</a>
+    <a href="#apps" data-panel="apps"><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#grid"></use></svg>应用目录</a>
+    <a href="#backup" data-panel="backup"><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#storage"></use></svg>备份与校准</a>
     <div class="sidebar-bottom">
-      <a href="https://github.com/iittu/TonTo/releases/tag/v1.0.0">正式版下载 ↗</a>
-      <a href="https://github.com/iittu/TonTo/blob/main/docs/operations.md">操作手册 ↗</a>
+      <a href="https://github.com/iittu/TonTo-uvk10pro/releases/tag/v1.0.1">正式版下载 ↗</a>
+      <a href="https://github.com/iittu/TonTo-uvk10pro/blob/main/docs/operations.md">操作手册 ↗</a>
       <a href="https://github.com/iittu/TonTo">固件源码 ↗</a>
     </div>
   </nav>
@@ -37,7 +37,7 @@
       <div class="card-stack">
         <section id="firmware-view" class="card-stack">
           <section class="card">
-            <div class="section-heading"><h2>固件配置</h2><span class="muted">通透 v1.0.0</span></div>
+            <div class="section-heading"><h2>固件配置</h2><span class="muted">通透 v1.0.1</span></div>
             <h3 id="featureHeading">高级功能</h3>
             <div id="features" class="features" aria-labelledby="featureHeading"></div>
             <div class="configuration-link"><div><b>随固件安装的应用</b><p class="muted" id="selectedSummary"></p></div><a href="#apps" class="button">选择 App →</a></div>
@@ -55,6 +55,9 @@
           </section>
         </section>
         <section class="card" id="apps-view" hidden>
+          <div class="section-heading"><h2>设备上的应用</h2><button id="scanDeviceApps" type="button">通过 USB 读取</button></div>
+          <p id="appDeviceStatus" class="muted" role="status">连接正常开机的手台，可查看或删除已安装的 App。</p>
+          <div id="deviceApps"></div>
           <div class="section-heading"><h2>选择应用</h2><button class="text-button" id="reset">恢复默认组合</button></div>
           <button class="text-button app-review" type="button" id="reviewPackage">查看安装组合 ↓</button>
           <div class="segments" aria-label="应用列表"><button id="allApps" type="button" aria-pressed="true">全部</button><button id="chosenApps" type="button" aria-pressed="false">已选 <span id="chosenCount">0</span></button></div>
@@ -74,13 +77,13 @@
         <p id="size" class="muted">正在读取固件目录…</p>
         <button id="retryCatalogue" type="button" hidden>重新加载目录</button>
         <p id="alert" role="status" class="message" hidden></p>
-        <button class="primary icon-button" id="flash" disabled><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#bolt"></use></svg>刷写所选组合</button>
+        <button class="primary icon-button" id="flash" disabled><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#bolt"></use></svg>刷写所选组合</button>
         <ol id="flashSteps" class="steps" aria-label="刷写阶段">
           <li><b>1</b> 写主固件</li><li><b>2</b> 设备重启</li><li><b>3</b> 安装 App</li>
         </ol>
         <div id="progress" role="status"></div><progress id="work" value="0" max="1" aria-label="刷写进度" hidden></progress>
         <div id="reconnect" hidden><button class="secondary" id="authorizeRuntime">授权重启后的端口</button><button class="text-button" id="cancelInstall">结束刷写流程</button></div>
-        <div class="downloads"><button class="icon-button" id="downloadBundle" disabled><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#download"></use></svg>下载整包 BIN</button><button class="icon-button" id="download" disabled><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#download"></use></svg>下载 ZIP</button></div>
+        <div class="downloads"><button class="icon-button" id="downloadBundle" disabled><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#download"></use></svg>下载整包 BIN</button><button class="icon-button" id="download" disabled><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#download"></use></svg>下载 ZIP</button></div>
       </section>
     </section>
     <section id="backup-panel" class="workspace" aria-label="备份与校准" hidden>
@@ -93,7 +96,7 @@
             <label><input type="radio" name="method" value="calibration" checked><span><b>出厂校准</b><small>单独读取两遍，比对校准扇区。</small></span><code>4 KiB</code></label>
             <label><input type="radio" name="method" value="full"><span><b>片外 Flash 可读区</b><small>511 个扇区读两遍，再单独读取校准区。</small></span><code>511 扇区</code></label>
           </fieldset>
-          <div class="buttons"><button id="readBackup" class="primary icon-button"><svg class="icon" aria-hidden="true"><use href="./ui/b938d12c38bb14a5/icons.svg#storage"></use></svg>连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
+          <div class="buttons"><button id="readBackup" class="primary icon-button"><svg class="icon" aria-hidden="true"><use href="./ui/18c4e5132de81a81/icons.svg#storage"></use></svg>连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
           <p id="readStatus" role="status" class="muted">备份由浏览器本地处理，可下载保存。</p><progress id="readProgress" max="1" value="0" aria-label="备份读取进度" hidden></progress>
           <div id="readResult" class="read-result" hidden><h3 id="verdict"></h3><dl id="details"></dl><div class="buttons"><button id="saveBin">下载校准 BIN</button><button id="saveZip">下载备份 ZIP</button></div></div>
         </div>
@@ -115,7 +118,7 @@
         <summary>查看固件画面示例</summary>
         <div class="preview-body"><div class="lcd"><canvas id="lcd" width="128" height="64" aria-label="固件 LCD 画面示例"></canvas></div><label for="screen">选择画面 <select id="screen"><option value="main-zh">主界面</option><option value="SWRadio">短波接收</option><option value="SystemInfo">系统信息</option></select></label></div>
       </details>
-      <a href="https://github.com/iittu/TonTo/blob/main/docs/k10-apps.md">App 适配记录 ↗</a>
+      <a href="https://github.com/iittu/TonTo-uvk10pro/blob/main/docs/k10-apps.md">App 适配记录 ↗</a>
     </footer>
   </main>
 </div>
@@ -125,8 +128,8 @@
   <p>主固件写完后，网页接着安装中文字库和 App。若浏览器要求授权正常模式端口，请选择同一台 K10。安装完成前请保持页面和 USB 连接。</p>
   <form method="dialog"><button value="cancel">返回</button><button id="startFlash" class="primary">选择设备并开始</button></form>
 </dialog>
-<script src="./ui/b938d12c38bb14a5/vendor/fflate.js"></script>
-<script type="module" src="./ui/b938d12c38bb14a5/studio.js"></script>
-<script type="module" src="./ui/b938d12c38bb14a5/ui.js"></script>
+<script src="./ui/18c4e5132de81a81/vendor/fflate.js"></script>
+<script type="module" src="./ui/18c4e5132de81a81/studio.js"></script>
+<script type="module" src="./ui/18c4e5132de81a81/ui.js"></script>
 </body>
 </html>
