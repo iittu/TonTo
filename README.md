@@ -18,17 +18,17 @@
 
 | 功能 | 操作与表现 |
 | --- | --- |
-| 中英文切换 | 在「显示 → 语言」或 **Display → Lang** 选择并按 MENU 保存。首次安装默认英文，已保存的语言选择在升级后保留。中文使用 Dondji 的文泉驿字形，英文使用 F4 的原始标签、字体和菜单排版。 |
+| 中英文切换 | 在「显示 → 语言」或 **Display → Lang** 选择并按 MENU 保存。首次刷机默认中文，开机可使用原厂字库，安装 K10Font 后优先使用配套字库。升级时保留已保存的语言选择。中文使用 Dondji 的文泉驿字形，英文使用 F4 的原始标签、字体和菜单排版。 |
 | 面板操作 | A/B 切换活动行，V/M 切换频率与信道，Band 切换频段。调数值时左减右加，浏览列表时左上一项、右下一项。信道库为空时，V/M 可引导保存首个信道。长按 6 到达门槛即打开 Apps。 |
-| 短波与调频广播 | **SW Radio** 支持 AM、LSB、USB、FM。短按 3 Mod 切解调，MENU 选择带宽或步进，左右键调值。优化后的 Si4732 冷加载在一台样机上约 1.27 秒，LSB 与 USB 之间切换复用已加载的补丁。默认安装 **SW Radio** 后，主屏按 **0** 直接进入 FM，按 **3 Mod** 依次切换 AM 短波、LSB、USB 和 FM。 |
-| GPS 与内置 APRS | 按 GPS 快捷键后，状态栏依次用沙漏、信号柱、准星表示启动、搜星和已定位。GPSpos 显示定位状态、坐标、UTC、海拔和卫星数。主屏按 2 Msg 进入 APRS，可接收 Bell 202 / AX.25 包，发送位置或文字。位置可选实时 GPS 或手动坐标。首次手动编辑预填上海参考点，按 MENU 才保存。 |
+| 短波与调频广播 | **SW Radio** 支持 AM、LSB、USB、FM。短按 3 Mod 切解调，MENU 选择带宽或步进，左右键调值。优化后的 Si4732 冷加载在一台样机上约 1.27 秒，LSB 与 USB 之间切换复用已加载的补丁。安装 **SW Radio** 后，主屏按 **0** 直接进入 FM，按 **3 Mod** 依次切换 AM 短波、LSB、USB 和 FM。 |
+| GPS 与内置 APRS | 按 GPS 快捷键后，状态栏依次用沙漏、放大镜、准星表示启动、搜星和已定位。GPSpos 显示定位状态、坐标、UTC、海拔和卫星数。主屏按 2 Msg 进入 APRS，可接收 Bell 202 / AX.25 包，发送位置或文字。位置可选实时 GPS 或手动坐标。首次手动编辑预填上海参考点，按 MENU 才保存。 |
 | 定时位置报告 | APRS 中按 5 循环选择关闭、1、5、10 或 30 分钟。退出到主屏后继续计时，绑定启用时的发射频率，信道忙时等待。接收解码在 APRS 前台运行。 |
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
 升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。打开 **GPS/BLE → BLE** 即可用兼容客户端写频，**BTprog** 开机默认开启，可在菜单关闭。写后重新读取并在手台重选信道。[信道兼容范围](docs/k10-panel.md)
 
-网页的「刷写主固件」使用 DFU 模式。正常开机后，从「安装 / 删除 App」安装中文字库和所选 App，或读取设备列表并删除 App。安装和删除都校验整个槽位。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
+网页默认勾选 0 个 App。未选择 App 时，整包包含主固件和中文字库。网页的「刷写主固件」使用 DFU 模式。正常开机后，从「安装 / 删除 App」安装中文字库和所选 App，或读取设备列表并删除 App。安装和删除都校验整个槽位。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
 
 ### 后续规划
 
@@ -56,17 +56,17 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 
 | Feature | How to use it |
 | --- | --- |
-| English and Simplified Chinese | Select **Display → Lang** and press MENU. Fresh installs start in English. Upgrades retain the saved language setting. Chinese uses the WenQuanYi glyphs from Dondji. English uses the original F4 labels, fonts and menu layout. |
+| English and Simplified Chinese | Select **Display → Lang** and press MENU. Fresh installs use Simplified Chinese with the factory glyphs at boot and prefer K10Font once installed. Upgrades retain the saved language setting. Chinese uses the WenQuanYi glyphs from Dondji. English uses the original F4 labels, fonts and menu layout. |
 | K10 keypad | A/B selects the active VFO, V/M switches between frequency and memory, and Band selects the band. Left decreases a value or selects the previous list item. Right increases it or selects the next item. V/M offers to save the first channel when memory is empty. Hold 6 to open Apps as soon as the hold threshold is reached. |
-| Shortwave and broadcast FM | **SW Radio** supports AM, LSB, USB and FM. Press 3 Mod to change demodulation, MENU to select bandwidth or tuning step, and the arrows to adjust. One test unit took about 1.27 seconds for the optimized Si4732 cold start. LSB and USB share the loaded patch. With the default **SW Radio** installed, press **0** for FM, then **3 Mod** for shortwave AM, LSB, USB and back to FM. |
-| GPS and resident APRS | The status bar shows an hourglass at power-on, signal bars during acquisition and a crosshair for a current fix. GPSpos shows fix status, coordinates, UTC, altitude and satellite count. Press 2 Msg for the Bell 202 / AX.25 receiver, position reports and text messages. Choose a live GPS fix or enter coordinates manually. The editor initially suggests a Shanghai reference point and saves it only when confirmed. |
+| Shortwave and broadcast FM | **SW Radio** supports AM, LSB, USB and FM. Press 3 Mod to change demodulation, MENU to select bandwidth or tuning step, and the arrows to adjust. One test unit took about 1.27 seconds for the optimized Si4732 cold start. LSB and USB share the loaded patch. With **SW Radio** installed, press **0** for FM, then **3 Mod** for shortwave AM, LSB, USB and back to FM. |
+| GPS and resident APRS | The status bar shows an hourglass at power-on, a magnifying glass while searching for satellites and a crosshair for a current fix. GPSpos shows fix status, coordinates, UTC, altitude and satellite count. Press 2 Msg for the Bell 202 / AX.25 receiver, position reports and text messages. Choose a live GPS fix or enter coordinates manually. The editor initially suggests a Shanghai reference point and saves it only when confirmed. |
 | Periodic position reports | In APRS, press 5 to select Off, 1, 5, 10 or 30 minutes. The timer continues on the home screen, stays bound to the transmit frequency selected when armed, and waits on a busy channel. Packet reception runs while the APRS screen is open. |
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
 
 On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** for Bluetooth channel writes. **BTprog** starts on and can be turned off in the radio menu.
 
-Use the web workbench’s firmware button with the radio in DFU mode. Boot normally to install the Chinese font and selected apps, or to list and delete installed apps. The tool verifies each installed or erased slot. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
+The web workbench starts with zero apps selected. The default bundle contains the main firmware and Chinese font pack. Use the firmware button with the radio in DFU mode. Boot normally to install the Chinese font and selected apps, or to list and delete installed apps. The tool verifies each installed or erased slot. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
 
 ### Planned features
 

@@ -8,15 +8,25 @@
 #include <string.h>
 #include "ui/language.h"
 
+/* Keep the bilingual renderer within the K10's 120 KiB firmware window. */
+#pragma GCC optimize ("Oz")
+
 uint8_t gK10EnglishPreference;
+static bool font_pack_ready;
+
 void ZH_RefreshLanguage(void)
 {
     app_header_t h;
     PY25Q16_ReadBuffer(APP_SLOT_BASE(K10_FONT_SLOT), &h, sizeof(h));
-    bool ready = h.magic == APP_MAGIC && (h.flags & APP_FLAG_COMMITTED) &&
-                 h.code_crc32 == ZH_FONT_CODE_CRC && h.asset_crc == ZH_FONT_ASSET_CRC &&
-                 !memcmp(h.name, "K10Font", 8);
-    gK10English = gK10EnglishPreference || !ready;
+    font_pack_ready = h.magic == APP_MAGIC && (h.flags & APP_FLAG_COMMITTED) &&
+                      h.code_crc32 == ZH_FONT_CODE_CRC && h.asset_crc == ZH_FONT_ASSET_CRC;
+    gK10English = gK10EnglishPreference;
+    if (!font_pack_ready && !gK10English) {
+        uint32_t factory_glyph;
+        /* Check the center stroke of 中 in the factory GB2312 table. */
+        PY25Q16_ReadBufferPhysical(0x7e0a8u, &factory_glyph, sizeof(factory_glyph));
+        gK10English = factory_glyph != 0x080808feu;
+    }
 }
 
 bool __attribute__((noinline)) ZH_IsPair(const uint8_t *p)
@@ -70,11 +80,11 @@ static void __attribute__((noinline)) draw_factory_glyph(const uint8_t *p, unsig
     uint8_t raw[32];
     unsigned index = (p[0] - 0xa1u) * 94u + p[1] - 0xa1u;
     PY25Q16_ReadBufferPhysical(0x56c00u + 32u * index, raw, sizeof(raw));
+    raw[13] |= raw[14];
+    raw[29] |= raw[30];
     const unsigned shift = y & 7u;
     for (unsigned i = 2; i < 14; ++i) {
         unsigned ink = raw[i] | (raw[i + 16] << 8);
-        if (i == 13)
-            ink |= raw[14] | (raw[30] << 8);
         ink = ink == 0xffffu ? 0x801u : ((ink >> 2) & 0xfffu) |
               ((ink >> 1) & 1u) | ((ink >> 3) & 0x800u);
         ink <<= shift;
@@ -96,7 +106,7 @@ void ZH_Draw(const char *text, unsigned x, unsigned end, unsigned y, unsigned pi
         if (ZH_IsPair(p)) {
             if (x + 12 > limit) break;
             uint8_t storage[18];
-            const uint8_t *rows = glyph(p, storage);
+            const uint8_t *rows = font_pack_ready ? glyph(p, storage) : NULL;
             if (!rows) {
                 draw_factory_glyph(p++, x, y);
                 x += 13;
@@ -117,10 +127,15 @@ void ZH_Draw(const char *text, unsigned x, unsigned end, unsigned y, unsigned pi
             if (x + 5 > limit) break;
             if (*p > ' ' && *p < 127) {
                 const uint8_t *g = gFontSmallK10[*p-33];
-                for (unsigned col=0; col<5; col++)
-                    for (unsigned row=0; row<8; row++)
-                        if (g[col] & (1u<<row))
-                            gFrameBuffer[(y+2+row)/8][x+col] |= 1u<<((y+2+row)%8);
+                const unsigned page = (y + 2) / 8;
+                uint8_t *top = &gFrameBuffer[page][x];
+                uint8_t *bottom = &gFrameBuffer[page + 1][x];
+                const unsigned shift = (y + 2) & 7u;
+                for (unsigned col = 0; col < 5; col++) {
+                    unsigned ink = (unsigned)g[col] << shift;
+                    top[col] |= ink;
+                    bottom[col] |= ink >> 8;
+                }
             }
             x += pitch;
         }

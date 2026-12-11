@@ -45,6 +45,7 @@ def run(path):
     searching = sentence("GNRMC,120000,V,,,,,,,111226,,,N")
     locked = sentence("GNRMC,120001,A,3112.1234,N,12128.1234,E,0,0,111226,,,A")
     assert len({bytes(7), starting, searching, locked}) == 4
+    assert searching == bytes([0x0e, 0x11, 0x11, 0x11, 0x1e, 0x20, 0x40])
     assert sentence("GNGGA,120002,,,,,0,00,,,,,,,") == searching
     assert sentence("GNGGA,120003,3112.1234,N,12128.1234,E,1,07,1.0,2.0,M,0,M,,") == locked
     for english in (0,1):

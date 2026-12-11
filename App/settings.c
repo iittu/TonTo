@@ -600,7 +600,8 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         if (gSetting_k10_rgb > 6) gSetting_k10_rgb = 0;
         gSetting_set_lck = (Data[2] & 7) < SET_LCK_LEN ? (Data[2] & 7) : SET_LCK_KEYS;
 #ifdef ENABLE_K10_ZH
-        gK10EnglishPreference = Data[2] == 0xff || (Data[2] & 8u);
+        /* Use Chinese by default and retain either saved language. */
+        gK10EnglishPreference = Data[2] != 0xff && (Data[2] & 8u);
         ZH_RefreshLanguage();
 #endif
 #else

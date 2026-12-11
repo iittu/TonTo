@@ -8,6 +8,11 @@ from k10_panel_elf import Radio, REGS, SCRATCH, layout
 from elftools.elf.elffile import ELFFile
 
 
+def hook_raw_read(r, handler):
+    symbol = next(name for name in r.sym if name.split(".")[0] == "ReadBufferRaw")
+    r.hook(symbol, handler)
+
+
 def install_font(r, build):
     package = (build / "K10Font.app").read_bytes()
     code_size, = struct.unpack_from("<I", package, 8)
@@ -29,7 +34,8 @@ class Display(Radio):
             if 0x1fc000 <= addr < 0x1fe000 or 0x56c00 <= addr < 0x96c00:
                 return self.read(addr, buf, size, _)
             raise AssertionError(f"unexpected physical flash read at {addr:x}")
-        self.hook("ReadBufferRaw.lto_priv.0", read)
+        hook_raw_read(self, read)
+        self.call("ZH_RefreshLanguage")
         for sym in ("ST7565_BlitFullScreen", "ST7565_BlitStatusLine", "BACKLIGHT_TurnOn",
                     "K10_GPS_Service10ms", "SYSTEM_DelayMs", "SYSTICK_DelayUs"):
             self.hook(sym, lambda *_: None)
@@ -159,7 +165,7 @@ def verify_language_storage(build):
             self.nor[addr:addr+size] = self.cpu.mem_read(buf,size)
 
     r = SettingsRadio(build/"f4hwn.k10.elf")
-    install_font(r, build)
+    r.nor.extend(b"\xff" * (0x200000 - len(r.nor)))
     r.hook("WaitWIP.lto_priv.0", lambda *_: None)
     stock = bytearray(b"\xff"*0x12000)
     channel = bytearray(64)
@@ -171,10 +177,30 @@ def verify_language_storage(build):
     # The same number already exists in the native bank.
     r.nor[16:32] = struct.pack("<I",14550000) + bytes(12)
     r.nor[0x8002:0x8004] = bytes(2)
-    r.hook("ReadBufferRaw.lto_priv.0", lambda addr,buf,n,_: r.cpu.mem_write(buf,bytes(stock[addr:addr+n])))
-    for raw, expected in [(0xff,1), (0x52,0), (0xda,1)]:
+    def read(addr, buf, size, _):
+        if addr >= len(stock):
+            r.read(addr, buf, size, _)
+        else:
+            r.cpu.mem_write(buf, bytes(stock[addr:addr+size]))
+    hook_raw_read(r, read)
+    for raw, expected in [(0xff,0), (0x52,0), (0xda,1)]:
         r.nor[0xa15a] = raw
         r.call("SETTINGS_InitEEPROM")
+        if raw == 0xff:
+            assert r.byte("gK10English") == 1  # Neither source of Chinese glyphs is available.
+            # Factory 16x16 bitmap for 中 at its GB2312 slot.
+            r.nor[0x7e0a0:0x7e0c0] = bytes.fromhex(
+                "000000f808080808fe08080808f8000000000007020202027f02020202070000")
+            r.call("SETTINGS_InitEEPROM")
+            assert r.byte("gK10English") == 0
+            assert r.byte("font_pack_ready") == 0
+            r.cpu.mem_write(SCRATCH, "中".encode("gb2312") + b"\0")
+            r.cpu.mem_write(r.sym["gFrameBuffer"], bytes(896))
+            r.call("ZH_Draw", SCRATCH, 0, 0, 0, 6)
+            assert r.cpu.mem_read(r.sym["gFrameBuffer"] + 6, 1)[0] == 0xff
+            install_font(r, build)
+            r.call("APP_NotifySlotChanged")
+            assert r.byte("font_pack_ready") == 1
         assert r.byte("gK10English") == expected
         assert struct.unpack_from("<I",r.nor,16)[0] == 14550000
         if raw == 0xff:

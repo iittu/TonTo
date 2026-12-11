@@ -39,45 +39,6 @@
     "issue": 89
   },
   {
-    "id": "aprsmap",
-    "name": "APRS MAP",
-    "version": "2.5.6",
-    "sha256": "66a123fc266f85c03f8aa30c1ebcb4d0b42985a2074e5b683be193e10b7afe7a",
-    "category": "radio",
-    "author": "zengdingguang",
-    "owner": "zengdingguang",
-    "description": "APRS station map for convoys, hiking and search teams: callsign, full coordinates, distance, paged comments. No GPS needed.",
-    "source": "https://github.com/zengdingguang/aprsmap/blob/main/README.md",
-    "firmware": "v7.0.0 Fusion",
-    "issue": 86
-  },
-  {
-    "id": "badapple1",
-    "name": "BAD APPLE 1",
-    "version": "1.0",
-    "sha256": "f5cb02659decd07f82a2120cde3f54b8d7fdcc3b9a2393c1a968a5c541a876df",
-    "category": "demos",
-    "author": "CD4OGN",
-    "owner": "lu-meiagui",
-    "description": "BAD APPLE APP(s)!! for version V6.0.0 && V7.0.0 (Full video in .app on GitHub)",
-    "source": "https://github.com/lu-meiagui/BAD-APPLE-F4HWN-APP",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 83
-  },
-  {
-    "id": "bandscan",
-    "name": "BandScan",
-    "version": "1.0",
-    "sha256": "066b113cb3ecb5e551f25599e81d6fdae9274545dbce7dcb2ffdf98def6578a5",
-    "category": "radio",
-    "author": "atakusi",
-    "owner": "MagyarHeker",
-    "description": "'Broadband' UHF Scanner with AM.",
-    "source": "",
-    "firmware": "F4HWN v6.3.0",
-    "issue": 21
-  },
-  {
     "id": "cbskaner",
     "name": "CBSkaner",
     "version": "1.0",
@@ -104,19 +65,6 @@
     "issue": 93
   },
   {
-    "id": "cpr110",
-    "name": "CPR110",
-    "version": "2.2",
-    "sha256": "ca3b1a3d10f6e3c5340bebe643d6af8cfed60477bda659fae7074e4c5d6db784",
-    "category": "tools",
-    "author": "Onyx93",
-    "owner": "fwuser93",
-    "description": "CPR110 is a CPR chest compression metronome for the UV-K1.",
-    "source": "",
-    "firmware": "FALCON 7.0/4.0K",
-    "issue": 85
-  },
-  {
     "id": "cssfinder",
     "name": "CSS Finder",
     "version": "0.1",
@@ -128,19 +76,6 @@
     "source": "https://github.com/RedLighter/uv-k1-k5v3-firmware-custom/blob/v6.3.0-work/App/apps/cssfinder/README.md",
     "firmware": "F4HWN v6.3.0",
     "issue": 92
-  },
-  {
-    "id": "cwpractice",
-    "name": "CW PRACTICE",
-    "version": "1.2",
-    "sha256": "2c6fa69747a2405fa32a6e9b714cbe007c286e96f360279d746c9440e1d56e3c",
-    "category": "radio",
-    "author": "Claudiu Panga",
-    "owner": "SmartReFleX",
-    "description": "Simple CW Practice app for learning :)",
-    "source": "",
-    "firmware": "ReFleX v6.3.0",
-    "issue": 37
   },
   {
     "id": "cwqsotrainer",
@@ -156,32 +91,6 @@
     "issue": 54
   },
   {
-    "id": "cwtx",
-    "name": "CW TX",
-    "version": "1.0",
-    "sha256": "6044eb2b8dabba991080c871658d0e0cb8d1369d2a4faafc80e9c53cef57b902",
-    "category": "radio",
-    "author": "CD4OGN",
-    "owner": "lu-meiagui",
-    "description": "CW APP for version V6.0.0+ of Armel's F4HWN filmware / THE ORIGINAL ONE",
-    "source": "https://github.com/lu-meiagui/CW-F4HWN-APP",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 82
-  },
-  {
-    "id": "cwtxrx",
-    "name": "CW Tx Rx",
-    "version": "1.3",
-    "sha256": "591ca89d1b6cb96dae34626f792399e4b74304485e2a223d72862daa0f86ff09",
-    "category": "radio",
-    "author": "BernieMad",
-    "owner": "BernieMad",
-    "description": "Tx and Rx CW in a single app",
-    "source": "",
-    "firmware": "",
-    "issue": 33
-  },
-  {
     "id": "doppler",
     "name": "Doppler",
     "version": "1.0",
@@ -193,19 +102,6 @@
     "source": "https://github.com/MarcBoettinger/uv-k1-k5v3_Doppler",
     "firmware": "6.3.0",
     "issue": 47
-  },
-  {
-    "id": "fcscan",
-    "name": "FC Scan",
-    "version": "1.0",
-    "sha256": "2775dafa318fb2714bfab4d2887f8732d301c3846e80a1e9d9e0e1da4c1e7f9a",
-    "category": "radio",
-    "author": "SP5WP",
-    "owner": "sp5wp",
-    "description": "Continuous frequency copy: finds a nearby transmitter's frequency and CTCSS/DCS, with adjustable RSSI threshold and hold or auto-resume.",
-    "source": "",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 71
   },
   {
     "id": "flexrx",
@@ -232,32 +128,6 @@
     "source": "https://github.com/fastenaught-byte/HF-SI4732-app-for-F4HWN-forked-from-FM-app/releases/tag/MENU",
     "firmware": "F4HWN v6.3.0",
     "issue": 62
-  },
-  {
-    "id": "horusrx",
-    "name": "Horus RX",
-    "version": "0.3",
-    "sha256": "0458fa866c5d63529cc60592d4aa743060a1f12dba618d45b5fa84849a1d081f",
-    "category": "radio",
-    "author": "Alex",
-    "owner": "alexandar",
-    "description": "Receives Horus Binary 4FSK high-altitude balloon telemetry",
-    "source": "",
-    "firmware": "F4HWN v6.3.0",
-    "issue": 27
-  },
-  {
-    "id": "invaudio",
-    "name": "InvAudio",
-    "version": "1.2.1",
-    "sha256": "5b15027a18318fa42b79a6009cc67e575c4907856082e0baa0e0ae5bfbf89984",
-    "category": "radio",
-    "author": "DO7OO",
-    "owner": "DE8MSH",
-    "description": "Audio inverter -- 2kHz to 5kHz",
-    "source": "",
-    "firmware": "F4HWN v6.3.0",
-    "issue": 18
   },
   {
     "id": "kchat",
@@ -312,32 +182,6 @@
     "issue": 53
   },
   {
-    "id": "messenger",
-    "name": "MESSENGER",
-    "version": "1.8",
-    "sha256": "701f7d20d05e3de9b53a7bba4edd0b3944862af259fff6fc1ed852c76b3fc192",
-    "category": "radio",
-    "author": "Claudiu Panga",
-    "owner": "SmartReFleX",
-    "description": "Send/receive messages over FSK Modem. MENU=write/send, 0=space, *=ABC/abc/123, F=erase, EXIT=quit",
-    "source": "",
-    "firmware": "ReFleX v6.3.0",
-    "issue": 36
-  },
-  {
-    "id": "noisefind",
-    "name": "NOISE FIND",
-    "version": "1.7",
-    "sha256": "e0ee5d30bd4ef0c45b1443fc4e78a9c354182fbc456d5ca35cdfb5a8647b846d",
-    "category": "radio",
-    "author": "Claudiu Panga",
-    "owner": "SmartReFleX",
-    "description": "Noise Finder the beep gets faster and higher as you get closer to the noise source. No tuning — locks on 8 frequencies",
-    "source": "",
-    "firmware": "ReFleX v6.3.0",
-    "issue": 30
-  },
-  {
     "id": "pickray",
     "name": "PICKRAY",
     "version": "1.0",
@@ -349,19 +193,6 @@
     "source": "https://github.com/lu-meiagui/PICKRAY-F4HWN-APP",
     "firmware": "",
     "issue": 94
-  },
-  {
-    "id": "rttyrx",
-    "name": "RTTY RX",
-    "version": "0.1",
-    "sha256": "46a8a4e7f4d2b72b4fd047f4d7e0ee22f40e4cc2e235658d9aedf49499d94597",
-    "category": "radio",
-    "author": "Alex",
-    "owner": "alexandar",
-    "description": "RTTY decoder (ASCII/Baudot, 45–300 Bd, auto shift) with UKHAS telemetry and QR Map hand-off.",
-    "source": "",
-    "firmware": "F4HWN v6.3.0",
-    "issue": 34
   },
   {
     "id": "satfm",
@@ -390,45 +221,6 @@
     "issue": 35
   },
   {
-    "id": "simpliham",
-    "name": "SimpliHam",
-    "version": "1.8",
-    "sha256": "668d833538334cad7ab95a063aa20e6557c2db27189369b2c8912da3ca8279f5",
-    "category": "radio",
-    "author": "Darkbulb",
-    "owner": "Darkbulbish",
-    "description": "Easy-to-read APRS receiver that shows nearby ham stations with speed, heading, altitude, status, etc - not raw packet data. Novice friendly.",
-    "source": "",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 79
-  },
-  {
-    "id": "simpliship",
-    "name": "SimpliShip",
-    "version": "0.4",
-    "sha256": "60667e9abd77729fc9d2c088c89fa87809820c28e8ee9bdf3f392c01d86ae2c2",
-    "category": "radio",
-    "author": "Darkbulb",
-    "owner": "Darkbulbish",
-    "description": "Easy-to-read AIS receiver that shows nearby ships with name, course, speed, flag, etc - not raw packet data.",
-    "source": "",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 80
-  },
-  {
-    "id": "smsforfun",
-    "name": "SMS for fun",
-    "version": "2.3",
-    "sha256": "4cc1003cd95e82fe1946e5325e32a7f5ed5191d25f1349a37abfe8e0ceca4595",
-    "category": "tools",
-    "author": "14GCF1375 Fabrice",
-    "owner": "tazepic",
-    "description": "A simple app to send/receive sms",
-    "source": "",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 55
-  },
-  {
     "id": "sondedfm17",
     "name": "Sonde DFM17",
     "version": "0.1",
@@ -453,19 +245,6 @@
     "source": "https://github.com/lishuangtong/SpectrumLink",
     "firmware": "F4HWN v6.3.0",
     "issue": 87
-  },
-  {
-    "id": "subghzread",
-    "name": "SubGHz Read",
-    "version": "0.1",
-    "sha256": "85a71cb9e348d09adabf801b9a14ba0c07821675d9f82fb8230b6a8e4b3739a3",
-    "category": "radio",
-    "author": "Alex",
-    "owner": "alexandar",
-    "description": "Receive-only Flipper-style reader for garage remotes, doorbells and sensors: 35+ protocols named, unknown signals shown as PWM/PPM/MAN hex.",
-    "source": "",
-    "firmware": "F4HWN v7.0.0",
-    "issue": 52
   },
   {
     "id": "temp433",
@@ -557,18 +336,5 @@
     "source": "https://github.com/swooningfish/uv-k1-k5v3_tpmsrx",
     "firmware": "F4HWN v7.0.0",
     "issue": 61
-  },
-  {
-    "id": "wrcx212cb40",
-    "name": "WRCX212 CB-40",
-    "version": "0.3",
-    "sha256": "c0f6cfecb7e8008d7bbde6d84b0c53a592045f6ed116fcd0d0e5d9456573c1e3",
-    "category": "radio",
-    "author": "WRCX212",
-    "owner": "Iceburgh746",
-    "description": "WRCX212 CB-40 v0.3: Experimental 40-channel AM/FM/DSB CB receiver with scanning and squelch for the UV-K1.",
-    "source": "https://github.com/Iceburgh746/Iceburgh746/blob/main/uv-k1-cb40-multimode/OPERATING-MANUAL.md",
-    "firmware": "F4HWN v6.3.0",
-    "issue": 17
   }
 ]
