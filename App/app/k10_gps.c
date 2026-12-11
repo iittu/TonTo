@@ -44,7 +44,8 @@ typedef struct {
 } gps_info_t;
 
 static gps_info_t gGps;
-static uint32_t lastRmc;
+static uint32_t lastRmc, lastFixReport;
+static bool reportedFix;
 static bool pagePower;
 static bool       gSi;   /* Si4732 fitted (detected when the page opens) */
 static char       gLine[96];
@@ -107,8 +108,13 @@ static void parse_line(void)
         field(9, f, sizeof(f));
         if (strlen(f) >= 6)
             split3(gGps.date, f, '/');
+        reportedFix = gGps.valid == 'A';
+        lastFixReport = lastRmc;
         gGps.sentences++;
     } else if (memcmp(type, "GGA", 3) == 0) {
+        field(6, f, sizeof(f)); /* GGA fix quality, zero means lost */
+        reportedFix = f[0] >= '1' && f[0] <= '5' && !f[1];
+        lastFixReport = SCHEDULER_GetTick10ms();
         field(7, gGps.sats, sizeof(gGps.sats));
         field(9, gGps.alt, sizeof(gGps.alt));
         gGps.sentences++;
@@ -188,6 +194,7 @@ static void draw(bool on)
 }
 
 /* ---- background service: the "GPS" setting keeps the module on ---- */
+static uint8_t bootTicks;
 static bool    gApplied;        /* hardware state currently applied */
 static uint8_t gRd;             /* our read index in the USART1 RX DMA ring */
 
@@ -196,10 +203,13 @@ static void apply(bool on)
     if (on == gApplied)
         return;
     gApplied = on;
+    bootTicks = on ? 100 : 0;
+    gUpdateStatus = true;
     K10_GpsPower(on);
     UART_SetBaudRate(on ? 9600 : 38400);     /* GPS 9600 / K-port programming 38400 */
     gRd = (uint8_t)(sizeof(UART_DMA_Buffer) - LL_DMA_GetDataLength(DMA1, GPS_DMA_CHANNEL));
     if (on) {
+        reportedFix = false;
         memset(&gGps, 0, sizeof(gGps));
         gLineLen = 0;
     }
@@ -218,15 +228,16 @@ void K10_GPS_SetEnabled(bool on)
     apply(on);
 }
 
-/* GPS on and NMEA coming (status bar "G") */
-bool K10_GPS_Active(void)
+K10_GpsState K10_GPS_State(void)
 {
-    return gApplied && gGps.sentences != 0;
+    if (!gApplied) return GPS_OFF;
+    if (!gGps.sentences) return GPS_STARTING;
+    return reportedFix && SCHEDULER_GetTick10ms() - lastFixReport < 1500 ? GPS_LOCKED : GPS_SEARCHING;
 }
 
 bool K10_GPS_HasFix(void)
 {
-    return gApplied && gGps.valid == 'A' && SCHEDULER_GetTick10ms() - lastRmc < 1500;
+    return gApplied && reportedFix && gGps.valid == 'A' && SCHEDULER_GetTick10ms() - lastRmc < 1500;
 }
 
 /* APRS position "ddmm.mmN" / "dddmm.mmE" from the last RMC (fix only) */
@@ -302,17 +313,13 @@ bool K10_GPS_Epoch(uint32_t *t)
 
 void K10_GPS_Service10ms(void)
 {
-    static uint8_t boot;
-    const bool was = gApplied;
 #ifdef ENABLE_FEAT_F4HWN_SLEEP
     apply(pagePower || (gSetting_k10_gps && !gWakeUp));      /* follows the menu / side-key setting, off in deep sleep */
 #else
     apply(pagePower || gSetting_k10_gps);      /* follows the menu / side-key setting */
 #endif
-    if (gApplied && !was)
-        boot = 100;                           /* send the stock sentence setup in 1 s */
     if (gApplied) {
-        if (boot && --boot == 0) {
+        if (bootTicks && --bootTicks == 0) {
             static const char pcas[] = "$PCAS03,1,1,1,0,1,1,1,1*03\r\n";
             UART_Send(pcas, sizeof(pcas) - 1);
         }
@@ -320,7 +327,7 @@ void K10_GPS_Service10ms(void)
     }
     {   /* status-bar "G" icon: redraw when NMEA starts or the fix changes */
         static uint8_t shown = 0xFF;
-        const uint8_t now = (uint8_t)(K10_GPS_Active() | (K10_GPS_HasFix() << 1));
+        const uint8_t now = K10_GPS_State();
         if (now != shown) { shown = now; gUpdateStatus = true; }
     }
 }

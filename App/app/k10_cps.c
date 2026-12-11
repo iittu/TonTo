@@ -45,6 +45,15 @@ static uint8_t mobile_band(const channel_t *c)
     return i;
 }
 
+static uint16_t tone_value(unsigned type, unsigned index)
+{
+    if (type == CODE_TYPE_CONTINUOUS_TONE && index < 50)
+        return CTCSS_Options[index];
+    if ((type == CODE_TYPE_DIGITAL || type == CODE_TYPE_REVERSE_DIGITAL) && index < DCS_OPTION_COUNT)
+        return DCS_GetOption(index);
+    return 0;
+}
+
 static void encode(const channel_t *c, uint8_t out[RECORD])
 {
     if (empty(c)) {
@@ -63,10 +72,10 @@ static void encode(const channel_t *c, uint8_t out[RECORD])
         out[24 + i] = c->name[i];
     for (unsigned i = 0; i < 2; i++) {
         unsigned type = (c->data[10] >> (4 * i)) & 15, index = c->data[8 + i];
-        if (type == CODE_TYPE_CONTINUOUS_TONE && index < 50) {
-            out[10 + i] = 1;
-            uint32_t hz10 = CTCSS_Options[index];
-            memcpy(out + 40 + 4 * i, &hz10, 4);
+        uint32_t value = tone_value(type, index);
+        if (value) {
+            out[10 + i] = type;
+            memcpy(out + 40 + 4 * i, &value, 4);
         }
     }
 }
@@ -104,26 +113,21 @@ static bool decode(const uint8_t *in, channel_t *c)
     }
     c->data[14] = in[23];
     memset(c->name, 0, sizeof(c->name));
-    for (unsigned i = 0; i < 16 && in[24 + i]; i++) {
-        if (i >= 10 || in[24 + i] < 32 || in[24 + i] > 126)
-            return false;
+    for (unsigned i = 0; i < 10 && in[24 + i] && in[24 + i] != 0xff; i++) {
+        if (in[24 + i] < 32) return false;
         c->name[i] = in[24 + i];
     }
     for (unsigned i = 0; i < 2; i++) {
-        uint32_t tone = get32(in + 40 + 4 * i);
-        if (in[10 + i] > 1 || (!!tone != !!in[10 + i]))
-            return false;
-        if (tone == get32(before + 40 + 4 * i) && in[10 + i] == before[10 + i])
-            continue;
-        unsigned index = 0;
-        if (tone) {
-            while (index < 50 && CTCSS_Options[index] != tone)
-                index++;
-            if (index == 50)
-                return false;
+        unsigned type = in[10 + i], index = 0;
+        if (type > CODE_TYPE_REVERSE_DIGITAL) return false;
+        if (type) {
+            unsigned count = type == CODE_TYPE_CONTINUOUS_TONE ? 50 : DCS_OPTION_COUNT;
+            uint32_t tone = get32(in + 40 + 4 * i);
+            while (index < count && tone_value(type, index) != tone) index++;
+            if (index == count) return false;
         }
         c->data[8 + i] = index;
-        c->data[10] = (c->data[10] & ~(15u << (4 * i))) | ((tone ? 1u : 0u) << (4 * i));
+        c->data[10] = (c->data[10] & ~(15u << (4 * i))) | (type << (4 * i));
     }
     return true;
 }
@@ -155,6 +159,51 @@ bool K10_CPS_Read(uint32_t addr, uint8_t *dst, unsigned n)
     return true;
 }
 
+static bool store(unsigned ch, const channel_t *c)
+{
+    channel_t actual;
+    load(ch, &actual);
+    if (!memcmp(c, &actual, sizeof(actual))) return true;
+    PY25Q16_WriteBuffer(16 * ch, c->data, 16, false);
+    PY25Q16_WriteBuffer(0x4000 + 16 * ch, c->name, 16, false);
+    MR_SetChannelAttributes(ch, &c->attr);
+    load(ch, &actual);
+    return !memcmp(c, &actual, sizeof(actual));
+}
+
+/* One-time merge by channel number. Commit the marker only after all writes
+ * read back. A reset during import can resume without replacing native slots. */
+void K10_CPS_ImportStock(void)
+{
+    enum { IMPORT_MARK = 0xa178, STOCK_CHANNELS = 999 };
+    const uint8_t done = 0x51;
+    uint8_t marker, attrs[64], wire[RECORD];
+    PY25Q16_ReadBuffer(IMPORT_MARK, &marker, 1);
+    if (marker == done) return;
+    static const uint8_t steps[] = {
+        STEP_1kHz, STEP_1_25kHz, STEP_2_5kHz, STEP_2_5kHz, STEP_5kHz,
+        STEP_6_25kHz, STEP_8_33kHz, STEP_9kHz, STEP_10kHz, STEP_12_5kHz,
+        STEP_15kHz, STEP_20kHz, STEP_25kHz
+    };
+    for (unsigned ch = 0; ch < STOCK_CHANNELS; ch++) {
+        if (!(ch % sizeof(attrs)))
+            PY25Q16_ReadBufferPhysical(ATTR + ch, attrs, sizeof(attrs));
+        if ((attrs[ch % sizeof(attrs)] & 15) >= 7) continue;
+        channel_t c;
+        load(ch, &c);
+        if (!empty(&c)) continue;
+        PY25Q16_ReadBufferPhysical(RECORD * ch, wire, RECORD);
+        if (!get32(wire) || get32(wire) == UINT32_MAX) continue;
+        /* The stock record carries step at 0x0e. The mobile editor uses 0x17. */
+        wire[23] = wire[14] < sizeof(steps) ? steps[wire[14]] : STEP_25kHz;
+        if (!decode(wire, &c)) continue;
+        if (wire[17] == 1) c.data[12] |= 0x20;
+        if (wire[18] == 1) c.data[12] |= 1;
+        if (!store(ch, &c)) return;
+    }
+    PY25Q16_WriteBuffer(IMPORT_MARK, &done, 1, false);
+}
+
 bool K10_CPS_Write(uint32_t addr, const uint8_t *src, unsigned n)
 {
     if (!n || n > 128)
@@ -174,14 +223,7 @@ bool K10_CPS_Write(uint32_t addr, const uint8_t *src, unsigned n)
             return false;
     }
     for (unsigned i = 0; i < count; i++) {
-        unsigned ch = start + i;
-        channel_t *c = &batch[i], verify;
-        PY25Q16_WriteBuffer(16 * ch, c->data, 16, false);
-        PY25Q16_WriteBuffer(0x4000 + 16 * ch, c->name, 16, false);
-        MR_SetChannelAttributes(ch, &c->attr);
-        load(ch, &verify);
-        if (memcmp(c, &verify, sizeof(*c)))
-            return false;
+        if (!store(start + i, &batch[i])) return false;
     }
     return true;
 }

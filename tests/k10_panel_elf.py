@@ -141,6 +141,31 @@ def check(path):
     assert r.command(0x02c5, body(0, 64)+b"\xff"*64)
     assert r.command(0x02c3, body(0, 64))[12:] == b"\xff"*64
 
+    # Official CPS 0.56 declares only the fixed header, unlike the compact client.
+    r.cpu.mem_map(0x40020000, 4096)
+    r.cpu.mem_write(r.sym["gOn.lto_priv.0"], b"\x01")
+    cursor = 0
+    def receive(cmd, declared, payload):
+        nonlocal cursor
+        raw = struct.pack("<HH",cmd,declared) + payload
+        crc = 0xffff
+        for value in raw:
+            crc ^= value
+            for _ in range(8): crc = (crc >> 1) ^ (0x8408 if crc & 1 else 0)
+        frame = b"\xab\xcd"+struct.pack("<H",len(raw))+raw+struct.pack("<H",crc^0xffff)+b"\xdc\xba"
+        for value in frame:
+            r.cpu.mem_write(r.sym["BLE_DMA_Buffer"]+cursor, bytes([value]))
+            cursor=(cursor+1)%256
+        r.cpu.mem_write(0x40020070,struct.pack("<I",256-cursor))
+        r.replies.clear()
+        if r.call("UART_IsCommandAvailable",2): r.call("UART_HandleCommand",2)
+        return r.replies
+    assert receive(0x02bc,4,struct.pack("<II",token,0)+bytes(16))
+    assert receive(0x02c5,12,body(64,64)+record+bytes(64)) == [struct.pack("<HHI",0x2c6,4,64)]
+    assert r.command(0x02c3,body(64,64))[12:] == record
+    assert not receive(0x02c5,12,body(64,64)+bytes(2))
+    assert receive(0x02c5,12,body(64,64)+bytes([255])*64+bytes(64))
+
     # Key identities and short / long handling at the resident dispatcher.
     press = lambda key, down, held: r.call("MAIN_ProcessKeys", key, down, held)
     press(15, 1, 0)

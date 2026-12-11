@@ -8,7 +8,7 @@ from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from k10_panel_elf import Radio, REGS, layout
 
 
-def overlay(firmware, app, cold_reopen=False):
+def overlay(firmware, app, cold_reopen=False, shortcut=False):
     r = Radio(firmware)
     package = app.read_bytes()
     base = r.sym["__mb_workspace_start"]
@@ -21,6 +21,9 @@ def overlay(firmware, app, cold_reopen=False):
             menu, back, dial, 9, 8, 3, 0, 0, menu, back]
     if cold_reopen:
         keys = [back]
+    if shortcut:
+        keys = [3, back]
+        r.cpu.mem_write(r.sym["fm_shortcut.lto_priv.0"], b"\x01")
     reports = []
     ticks = 0
     def cycle(*_):
@@ -75,6 +78,10 @@ def overlay(firmware, app, cold_reopen=False):
     r.cpu.mem_write(r.sym["gEeprom"] + layout(firmware.parent)[0], b"\x01")
     r.call("SW Radio", r.sym["app_api"])
     commands = lambda k: [cmd for key,cmd in events if key == k]
+    if shortcut:
+        assert bytes.fromhex("011005") in commands(19)  # FM power-up
+        assert bytes.fromhex("011105") in commands(3)   # AM after Mod
+        return
     if cold_reopen:
         assert [cmd for _,cmd in events if cmd[0] == 1] == [bytes.fromhex("013105")]
         assert commands(19).count(b"PATCH") == 1 and commands(back)[-1] == b"\x11"
@@ -129,7 +136,7 @@ def patch_loader(firmware):
             assert cmd in (b"\x11", b"\x01\x31\x05")
             resets.append(cmd)
         result(1)
-    r.hook("si_cmd", sw_cmd)
+    r.hook("si_cmd" if "si_cmd" in r.sym else "si_cmd.lto_priv.0", sw_cmd)
     for sym in ("I2C_Start", "I2C_Stop", "I2C_Write", "SYSTICK_DelayUs"):
         r.hook(sym, lambda *_: result(0))
     fault = ""
@@ -186,5 +193,6 @@ if __name__ == "__main__":
     firmware, app = map(Path, sys.argv[1:])
     overlay(firmware, app)
     overlay(firmware, app, cold_reopen=True)
+    overlay(firmware, app, cold_reopen=True, shortcut=True)
     patch_loader(firmware)
     print("SW Radio keys, tuning, patch reuse, all patch bytes and chip error handling passed")

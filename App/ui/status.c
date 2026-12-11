@@ -383,27 +383,26 @@ void UI_DisplayStatus()
     #endif
 
 #ifdef ENABLE_K10
-    /* as K1 APRS r84: right to left = battery, voltage, F (lock / mute /
-     * backlight share it, against the voltage), G, bluetooth. G = GPS on
-     * (NMEA coming), boxed white on black once it has a fix, nothing when
-     * GPS is off. Bluetooth = module on, boxed while a phone is connected.
-     * 7 px rounded box. */
-    {
-        static const uint8_t gG[5]  = { 0x1C, 0x22, 0x2A, 0x2A, 0x18 };
-        static const uint8_t gBt[5] = { 0x14, 0x08, 0x3E, 0x2A, 0x14 };
-        /* 60..66 BLE, 68..74 GPS, 75..86 action, 87..110 voltage. */
-        if (src)
-            FW_ASSETS_Read(src, line + 87u - size, size);
-        for (uint8_t k = 0; k < 2; k++) {
-            const uint8_t *g = k ? gBt : gG;
-            const uint8_t st = k ? (!gSetting_k10_ble ? 0u : K10_BLE_Linked() ? 2u : 1u)
-                                 : (K10_GPS_HasFix() ? 2u : K10_GPS_Active() ? 1u : 0u);
-            x = k ? 60u : 68u;
-            if (st)
-                for (uint8_t i = 0; i < 7; i++) {
-                    const uint8_t c = (i > 0 && i < 6) ? g[i - 1] : 0u;
-                    line[x + i] = st == 2 ? (uint8_t)(((i == 0 || i == 6) ? 0x3Eu : 0x7Fu) ^ c) : c;
-                }
+    /* Keep fixed slots between PTT and the four-character voltage readout. */
+    static const uint8_t gps_icons[][7] = {
+        [GPS_OFF]       = {0},
+        [GPS_STARTING]  = {0x41,0x63,0x55,0x49,0x55,0x63,0x41}, /* hourglass */
+        [GPS_SEARCHING] = {0x40,0x00,0x60,0x00,0x78,0x00,0x7e}, /* signal bars */
+        [GPS_LOCKED]    = {0x08,0x1c,0x22,0x6b,0x22,0x1c,0x08}, /* crosshair */
+    };
+    static const uint8_t bt_icons[][7] = {
+        {0,0x14,0x08,0x3e,0x2a,0x14,0}, {0x3e,0x6b,0x77,0x41,0x55,0x6b,0x3e}
+    };
+    if (gSetting_k10_ble)
+        memcpy(line + 59, bt_icons[K10_BLE_Linked()], 7);
+    memcpy(line + 66, gps_icons[K10_GPS_State()], 7);
+    if (src) {
+        unsigned voltage_x = LCD_WIDTH - sizeof(BITMAP_BatteryLevel1) - 4u * FONT_SMALL_PITCH;
+        if (size > voltage_x - 73u) {
+            static const uint8_t mute[10] = {28,28,20,34,65,127,0,20,8,20};
+            memcpy(line + voltage_x - sizeof(mute), mute, sizeof(mute));
+        } else {
+            FW_ASSETS_Read(src, line + voltage_x - size, size);
         }
     }
 #else

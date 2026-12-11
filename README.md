@@ -1,10 +1,10 @@
-# 通透 TonTo v1.0.0 · Quansheng UV-K10 Pro
+# 通透 TonTo v1.0.1 · Quansheng UV-K10 Pro
 
-[中文](#中文) · [English](#english) · [v1.0.0 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.0)
+[中文](#中文) · [English](#english) · [v1.0.1 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.1)
 
-**[下载 v1.0.0 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo/releases/download/v1.0.0/TonTo-v1.0.0-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo/releases/download/v1.0.0/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo/releases/tag/v1.0.0)
+**[下载 v1.0.1 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo/releases/download/v1.0.1/TonTo-v1.0.1-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo/releases/download/v1.0.1/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo/releases/tag/v1.0.1)
 
-**[在线选择 App、下载与刷写 / Configure, download and flash](https://iittu.github.io/TonTo/)** · [K10 App 适配目录 / Porting notes](docs/k10-apps.md)
+**[在线选择 App、下载与刷写 / Configure, download and flash](https://iittu.github.io/TonTo-uvk10pro/)** · [K10 App 适配目录 / Porting notes](docs/k10-apps.md)
 
 ## 中文
 
@@ -18,24 +18,33 @@
 
 | 功能 | 操作与表现 |
 | --- | --- |
-| 中英文切换 | 在「显示 → 语言」或 **Display → Lang** 选择并按 MENU 保存。主界面、菜单和三个配套 App 随之切换。中文使用 Dondji 的文泉驿字形，英文使用 F4 的原始标签、字体和菜单排版。 |
+| 中英文切换 | 在「显示 → 语言」或 **Display → Lang** 选择并按 MENU 保存。首次安装默认英文，已保存的语言选择在升级后保留。中文使用 Dondji 的文泉驿字形，英文使用 F4 的原始标签、字体和菜单排版。 |
 | 面板操作 | A/B 切换活动行，V/M 切换频率与信道，Band 切换频段。调数值时左减右加，浏览列表时左上一项、右下一项。信道库为空时，V/M 可引导保存首个信道。长按 6 到达门槛即打开 Apps。 |
-| 短波与调频广播 | **SW Radio** 支持 AM、LSB、USB、FM。短按 3 Mod 切解调，MENU 选择带宽或步进，左右键调值。优化后的 Si4732 冷加载在一台样机上约 1.27 秒，LSB 与 USB 之间切换复用已加载的补丁。主屏按 0 可进入 **BroadcastFM**。 |
-| GPS 与内置 APRS | GPSpos 显示定位状态、坐标、UTC、海拔和卫星数。主屏按 2 Msg 进入 APRS，可接收 Bell 202 / AX.25 包，发送位置或文字。位置可选实时 GPS 或手动坐标。首次手动编辑预填上海参考点，按 MENU 才保存。 |
+| 短波与调频广播 | **SW Radio** 支持 AM、LSB、USB、FM。短按 3 Mod 切解调，MENU 选择带宽或步进，左右键调值。优化后的 Si4732 冷加载在一台样机上约 1.27 秒，LSB 与 USB 之间切换复用已加载的补丁。默认安装 **SW Radio** 后，主屏按 **0** 直接进入 FM，按 **3 Mod** 依次切换 AM 短波、LSB、USB 和 FM。 |
+| GPS 与内置 APRS | 按 GPS 快捷键后，状态栏依次用沙漏、信号柱、准星表示启动、搜星和已定位。GPSpos 显示定位状态、坐标、UTC、海拔和卫星数。主屏按 2 Msg 进入 APRS，可接收 Bell 202 / AX.25 包，发送位置或文字。位置可选实时 GPS 或手动坐标。首次手动编辑预填上海参考点，按 MENU 才保存。 |
 | 定时位置报告 | APRS 中按 5 循环选择关闭、1、5、10 或 30 分钟。退出到主屏后继续计时，绑定启用时的发射频率，信道忙时等待。接收解码在 APRS 前台运行。 |
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
+升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。BLE 写频前打开 **GPS/BLE → BLE、BTprog**，写后重新读取并在手台重选信道。[信道兼容范围](docs/k10-panel.md)
+
+网页「应用目录 → 设备上的应用」支持通过 USB 读取和删除已安装的 App，删除后校验整个槽位。
+
 网页提供完整基础固件、可选主固件功能和独立 App。勾选后点「刷写所选组合」，网页写入主固件，并在重启后接续安装字库和 App。若浏览器要求给正常模式端口授权，选同一台机器即可继续。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
+
+### 后续规划
+
+- 网页通过蓝牙连接手台并安装 App。
+- 探索奥维地图联动。K10 Pro 通过蓝牙连接手机或车机，将收到的 APRS 位置报告交给奥维地图，按呼号标注队友并更新位置。先验证目标平台可用的地图接入方式。
 
 ### 首次安装
 
 1. 在原厂固件正常开机时，用 USB 数据线连接手台。安装 Python 的 `pyserial`，运行 `python3 tools/k10_backup.py --list` 查看端口，再运行 `python3 tools/k10_backup.py --port <端口>`。保存并核对两遍镜像、独立校准文件和校验清单。备份范围是原厂串口开放的片外区域，MCU Bootloader 和片内应用需单独考虑。[备份与恢复流程](docs/operations.md)
 2. 按下方命令构建 **K10-ZH** 双语版。关机，按住 PTT 开机进入 K10 DFU，用支持 UV-K10 Pro 原始应用镜像的上传工具写入下表的主固件。
-3. 正常重启，用支持 F4 App 槽位的安装工具先装字库，再装三个同版 App。表中槽号从 0 起算；若安装工具从 1 编号，请按表中物理地址核对。覆盖前先检查槽位内容。
+3. 正常重启，用支持 F4 App 槽位的安装工具先装字库，再装同版 SystemInfo 和 SW Radio。表中槽号从 0 起算；若安装工具从 1 编号，请按表中物理地址核对。覆盖前先检查槽位内容。
 4. 打开 SystemInfo 查看版本，在 Display 切一次语言，然后依次打开短波和调频广播。APRS 已内置，主屏短按 2 即可进入。[完整键位说明](docs/k10-panel.md) · [双语界面验收](docs/k10-zh.md)
 
-**验证范围。** 开发样机完成了短波与 FM 广播接收，并与运行 F4 v7 的 UV-K1 在 438.800 MHz 完成无亚音双向语音测试。发布前的双语构建已在样机写入，三个 App 和字库槽位逐字节回读通过，原厂校准与同机备份一致。APRS 编解码、手动位置和后台定时逻辑通过软件回环或 ARM 仿真。APRS 空口收发、手机端 BLE 写频及射频仪表指标仍待实机验收。
+**验证范围。** 开发样机完成了短波与 FM 广播接收，并与运行 F4 v7 的 UV-K1 在 438.800 MHz 完成无亚音双向语音测试。v1.0.0 的双语构建已在样机写入，三个 App 和字库槽位逐字节回读通过，原厂校准与同机备份一致。APRS 编解码、手动位置和后台定时逻辑通过软件回环或 ARM 仿真。APRS 空口收发、手机端 BLE 写频及射频仪表指标仍待实机验收。
 
 ## English
 
@@ -49,38 +58,47 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 
 | Feature | How to use it |
 | --- | --- |
-| English and Simplified Chinese | Select **Display → Lang** and press MENU. The setting applies to the home screen, menus and three companion apps. Chinese uses the WenQuanYi glyphs from Dondji. English uses the original F4 labels, fonts and menu layout. |
+| English and Simplified Chinese | Select **Display → Lang** and press MENU. Fresh installs start in English. Upgrades retain the saved language setting. Chinese uses the WenQuanYi glyphs from Dondji. English uses the original F4 labels, fonts and menu layout. |
 | K10 keypad | A/B selects the active VFO, V/M switches between frequency and memory, and Band selects the band. Left decreases a value or selects the previous list item. Right increases it or selects the next item. V/M offers to save the first channel when memory is empty. Hold 6 to open Apps as soon as the hold threshold is reached. |
-| Shortwave and broadcast FM | **SW Radio** supports AM, LSB, USB and FM. Press 3 Mod to change demodulation, MENU to select bandwidth or tuning step, and the arrows to adjust. One test unit took about 1.27 seconds for the optimized Si4732 cold start. LSB and USB share the loaded patch. Press 0 on the home screen for **BroadcastFM**. |
-| GPS and resident APRS | GPSpos shows fix status, coordinates, UTC, altitude and satellite count. Press 2 Msg for the Bell 202 / AX.25 receiver, position reports and text messages. Choose a live GPS fix or enter coordinates manually. The editor initially suggests a Shanghai reference point and saves it only when confirmed. |
+| Shortwave and broadcast FM | **SW Radio** supports AM, LSB, USB and FM. Press 3 Mod to change demodulation, MENU to select bandwidth or tuning step, and the arrows to adjust. One test unit took about 1.27 seconds for the optimized Si4732 cold start. LSB and USB share the loaded patch. With the default **SW Radio** installed, press **0** for FM, then **3 Mod** for shortwave AM, LSB, USB and back to FM. |
+| GPS and resident APRS | The status bar shows an hourglass at power-on, signal bars during acquisition and a crosshair for a current fix. GPSpos shows fix status, coordinates, UTC, altitude and satellite count. Press 2 Msg for the Bell 202 / AX.25 receiver, position reports and text messages. Choose a live GPS fix or enter coordinates manually. The editor initially suggests a Shanghai reference point and saves it only when confirmed. |
 | Periodic position reports | In APRS, press 5 to select Off, 1, 5, 10 or 30 minutes. The timer continues on the home screen, stays bound to the transmit frequency selected when armed, and waits on a busy channel. Packet reception runs while the APRS screen is open. |
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
 
+On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** and **BTprog** for Bluetooth channel writes.
+
+In the web app catalogue, connect a normally booted radio over USB to list and delete installed apps. The tool verifies the entire erased slot.
+
 The web selector checks dependencies, firmware size and the 45 general-purpose app slots. Select your options and start one installation. The web tool flashes the DFU image and continues with the font and apps after your radio reboots. Authorize the normal-mode port if prompted. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
+
+### Planned features
+
+- Install apps from the browser over Bluetooth.
+- Explore sending received APRS positions over Bluetooth to Ovi Maps on a phone or vehicle head unit, with a map marker updated for each teammate’s callsign.
 
 ### First installation
 
 1. Boot stock firmware normally and connect a USB data cable. Install the Python package `pyserial`. Run `python3 tools/k10_backup.py --list`, then `python3 tools/k10_backup.py --port <port>`. Keep both external-flash images, the calibration copy and the verification manifest. The stock serial window excludes the internal MCU application and bootloader.
 2. Build **K10-ZH** using the commands below. Power off, hold PTT and power on to enter K10 DFU. Use a UV-K10 Pro uploader that accepts a raw K10 application image to write the main firmware.
-3. Reboot normally. Use an installer that supports the F4 app-slot protocol to install the matching font pack first, then the three companion apps. The table uses **zero-based** slots. Check the physical address if the installer numbers them from one, and inspect a slot before overwriting it.
-4. Check the version in SystemInfo, switch languages in Display, and open SW Radio and BroadcastFM. APRS ships in the main firmware and opens with a short press of 2 on the home screen.
+3. Reboot normally. Use an installer that supports the F4 app-slot protocol to install the matching font pack first, then SystemInfo and SW Radio. The table uses **zero-based** slots. Check the physical address if the installer numbers them from one, and inspect a slot before overwriting it.
+4. Check the version in SystemInfo, switch languages in Display, and press 0 followed by 3 Mod to test FM and shortwave. APRS ships in the main firmware and opens with a short press of 2 on the home screen.
 
-**Verification scope.** A development unit received shortwave and FM broadcasts and exchanged two-way voice at 438.800 MHz without subtones with an F4 v7 UV-K1. The pre-release bilingual build was installed on the K10. All three app slots and the font slot passed byte-for-byte readback, and factory calibration matched the original backup. Software loopback and ARM emulation covered APRS frames, manual coordinates and the background timer. Over-the-air APRS, phone-based BLE programming and instrumented RF measurements still need hardware acceptance.
+**Verification scope.** A development unit received shortwave and FM broadcasts and exchanged two-way voice at 438.800 MHz without subtones with an F4 v7 UV-K1. The v1.0.0 bilingual build was installed on the K10. All three app slots and the font slot passed byte-for-byte readback, and factory calibration matched the original backup. Software loopback and ARM emulation covered APRS frames, manual coordinates and the background timer. Over-the-air APRS, phone-based BLE programming and instrumented RF measurements still need hardware acceptance.
 
 ## 构建与文件 / Build and files
 
 工具 / Requirements: Arm GNU Toolchain **13.3.Rel1** (`arm-none-eabi-gcc` on PATH), CMake ≥ 3.22, Ninja, Python 3, Bash. 从仓库根目录执行 / Run from the repository root:
 
 ```bash
-git clone --branch v1.0.0 https://github.com/iittu/TonTo.git
-cd TonTo
+git clone https://github.com/iittu/TonTo-uvk10pro.git
+cd TonTo-uvk10pro
 cmake --preset K10-ZH
 cmake --build --preset K10-ZH
 (
     set -e
     mkdir -p build/K10-ZH/apps
-    for app in sysinfo siradio fm; do
+    for app in sysinfo siradio; do
         (cd "App/apps/$app" && APP_LANG=zh_CN APP_EXTRA_CFLAGS=-DAPP_K10 bash build.sh)
         cp "App/apps/$app/"*.app build/K10-ZH/apps/
     done
@@ -94,7 +112,6 @@ cmake --build --preset K10-ZH
 | `K10Font.app` | External flash slot 45, `0x1FC000` |
 | `apps/SystemInfo.app` | Slot 0, `0x1A2000` |
 | `apps/SWRadio.app` | Slot 1, `0x1A4000` |
-| `apps/BroadcastFM.app` | Slot 2, `0x1A6000` |
 
 ## 来源与许可 / Credits and licenses
 

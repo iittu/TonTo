@@ -138,10 +138,30 @@ def verify_language_storage(build):
 
     r = SettingsRadio(build/"f4hwn.k10.elf")
     install_font(r, build)
-    for raw, expected in [(0xff,0), (0x52,0), (0xda,1)]:
+    r.hook("WaitWIP.lto_priv.0", lambda *_: None)
+    stock = bytearray(b"\xff"*0x12000)
+    channel = bytearray(64)
+    struct.pack_into("<II",channel,0,43880000,0)
+    channel[14] = 12  # stock step index for 25 kHz
+    channel[24:28] = b"TEST"
+    stock[:128] = channel*2
+    stock[0x11000:0x11002] = bytes([5,5])
+    # The same number already exists in the native bank.
+    r.nor[16:32] = struct.pack("<I",14550000) + bytes(12)
+    r.nor[0x8002:0x8004] = bytes(2)
+    r.hook("ReadBufferRaw.lto_priv.0", lambda addr,buf,n,_: r.cpu.mem_write(buf,bytes(stock[addr:addr+n])))
+    for raw, expected in [(0xff,1), (0x52,0), (0xda,1)]:
         r.nor[0xa15a] = raw
         r.call("SETTINGS_InitEEPROM")
         assert r.byte("gK10English") == expected
+        assert struct.unpack_from("<I",r.nor,16)[0] == 14550000
+        if raw == 0xff:
+            assert struct.unpack_from("<I",r.nor)[0] == 43880000
+            assert r.nor[14] == 5 and r.nor[0x4000:0x4004] == b"TEST"
+            r.nor[:16] = b"\xff"*16
+            r.nor[0x8000:0x8002] = b"\xff"*2
+        else:
+            assert r.nor[:16] == b"\xff"*16
     for choice in (0,1):
         r.cpu.mem_write(r.sym["gK10EnglishPreference"],bytes([choice]))
         r.call("ZH_RefreshLanguage")

@@ -46,6 +46,7 @@ SCREEN_SAVE_LEN = cdefine("app_overlay.h", "APP_SCREEN_SAVE_LEN")
 FLAG_SHORTCUT_SHIFT = cdefine("app_overlay.h", "APP_FLAG_SHORTCUT_SHIFT")
 SHORTCUTS = {
     "none": 0,
+    "receiver": cdefine("app_overlay.h", "APP_SHORTCUT_RECEIVER"),
     "fm": cdefine("app_overlay.h", "APP_SHORTCUT_FM"),
     "foxhunt": cdefine("app_overlay.h", "APP_SHORTCUT_FOXHUNT"),
     "beacon": cdefine("app_overlay.h", "APP_SHORTCUT_BEACON"),

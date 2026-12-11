@@ -398,6 +398,9 @@ void app_main(const app_api_t *api)
     }
     uint32_t start = A->cycles_48mhz();
     load();
+    if (A->api_size >= offsetof(app_api_t, fm_shortcut) + sizeof(A->fm_shortcut) &&
+        A->fm_shortcut && *A->fm_shortcut)
+        g.c.mode = M_FM;
 
     A->set_af(APP_AF_MUTE);                 /* BK4829 quiet, Si4732 owns the speaker */
     A->audio_path(true);

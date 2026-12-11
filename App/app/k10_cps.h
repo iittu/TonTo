@@ -6,3 +6,4 @@
 extern bool gK10ChannelProgramming;
 bool K10_CPS_Read(uint32_t addr, uint8_t *dst, unsigned n);
 bool K10_CPS_Write(uint32_t addr, const uint8_t *src, unsigned n);
+void K10_CPS_ImportStock(void);

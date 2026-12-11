@@ -810,6 +810,20 @@ static void CMD_0602_WriteBK4819Reg(const uint8_t *pBuffer)
 }
 #endif
 
+#ifdef ENABLE_K10
+static bool k10_stock_length(UART_Command_t *cmd, unsigned size)
+{
+    if (cmd->Header.ID == 0x02bc && cmd->Header.Size == 4 && size == 28)
+        cmd->Header.Size = 24;
+    if (cmd->Header.ID == 0x02c5 && cmd->Header.Size == 12 && size >= 16) {
+        const unsigned count = cmd->Buffer[8] | ((unsigned)cmd->Buffer[9] << 8);
+        if (!count || count > 128 || (size != 16 + count && size != 16 + 128)) return false;
+        cmd->Header.Size += count;
+    }
+    return cmd->Header.Size <= size - sizeof(Header_t);
+}
+#endif
+
 bool UART_IsCommandAvailable(uint32_t Port)
 {
     uint16_t Index;
@@ -966,7 +980,7 @@ bool UART_IsCommandAvailable(uint32_t Port)
             (pUART_Command->Buffer[Size] | (pUART_Command->Buffer[Size + 1] << 8)))
     {   /* stock K10 frame, plain */
         gK10Dialect[Port] = K10_DIALECT_PLAIN;
-        return pUART_Command->Header.Size <= Size - sizeof(Header_t);
+        return k10_stock_length(pUART_Command, Size);
     }
 #endif
 
@@ -988,7 +1002,7 @@ bool UART_IsCommandAvailable(uint32_t Port)
     }
     if (k10_stock_id(pUART_Command->Header.ID) && K10_BLE_Crc8408(pUART_Command->Buffer, Size) == Crc) {
         gK10Dialect[Port] = K10_DIALECT_XOR;      /* stock after 0x6EAA */
-        return true;
+        return k10_stock_length(pUART_Command, Size);
     }
     return false;
 #else
@@ -1065,7 +1079,7 @@ void UART_K10_EndBleSession(void)
 {
     k10_ble_handshake = false;
     BLE_Timestamp = 0;
-    gK10ChannelProgramming = false;
+    /* Disconnect expires the handshake. The local menu setting survives reconnection. */
 }
 
 static bool K10_StockCommand(uint32_t Port, uint8_t *b)
@@ -1104,7 +1118,8 @@ static bool K10_StockCommand(uint32_t Port, uint8_t *b)
             return true;
         memcpy(r + 4, b + 4, 4);
         r[8] = (uint8_t)n; r[9] = (uint8_t)(n >> 8);
-        if (Port == UART_PORT_BLE && gK10ChannelProgramming) {
+        if (Port == UART_PORT_BLE && (addr < 64u * MR_CHANNELS_MAX ||
+                (addr >= 0x11000u && addr < 0x11000u + MR_CHANNELS_MAX))) {
             if (!k10_ble_handshake || !K10_CPS_Read(addr, r+12, n)) return true;
         } else {
             PY25Q16_ReadBufferPhysical(addr, r + 12, n);

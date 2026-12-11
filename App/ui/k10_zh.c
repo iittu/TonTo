@@ -2,7 +2,6 @@
 #include "ui/k10_zh.h"
 #include "driver/st7565.h"
 #include "font.h"
-#include "ui/k10_zh_font.inc"
 #include "k10_font_resource.h"
 #include "apps/app_overlay.h"
 #include "driver/py25q16.h"
@@ -44,16 +43,22 @@ unsigned ZH_Width(const char *text, unsigned pitch)
 
 static const uint8_t *glyph(const uint8_t *p, uint8_t rows[18])
 {
-    unsigned key = p[0] * 256u + p[1], lo = 0, hi = sizeof(zh_keys)/sizeof(*zh_keys);
-    while (lo < hi) {
-        unsigned mid = (lo + hi) / 2;
-        if (zh_keys[mid] == key) {
-            uint32_t offset = mid < ZH_FONT_FIRST ? APP_ASSET_OFFSET + 18u * mid :
-                APP_CODE_OFFSET + 2u + 18u * (mid - ZH_FONT_FIRST);
+    uint16_t key = ((unsigned)p[0] << 8) | p[1];
+    unsigned block = 0;
+    while (block + 1 < sizeof(zh_blocks)/sizeof(*zh_blocks) && zh_blocks[block+1] <= key)
+        block++;
+    uint16_t keys[16];
+    unsigned start = block * 16, count = ZH_FONT_COUNT - start < 16 ? ZH_FONT_COUNT - start : 16;
+    PY25Q16_ReadBuffer(APP_SLOT_BASE(K10_FONT_SLOT) + APP_CODE_OFFSET + ZH_FONT_INDEX +
+                       2u * start, keys, count * sizeof(*keys));
+    for (unsigned i = 0; i < count; i++) {
+        if (keys[i] == key) {
+            unsigned idx = start + i;
+            uint32_t offset = idx < ZH_FONT_FIRST ? APP_ASSET_OFFSET + 18u * idx :
+                APP_CODE_OFFSET + 2u + 18u * (idx - ZH_FONT_FIRST);
             PY25Q16_ReadBuffer(APP_SLOT_BASE(K10_FONT_SLOT) + offset, rows, 18);
             return rows;
         }
-        if (zh_keys[mid] < key) lo = mid + 1; else hi = mid;
     }
     static const uint8_t missing[18] = {0,0x07,0xfe,0x40,0x24,0x02,0x40,0x24,0x02,
                                         0x40,0x24,0x02,0x40,0x27,0xfe,0,0,0};

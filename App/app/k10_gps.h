@@ -11,7 +11,8 @@ void K10_GPS_PagePower(bool on);
 void K10_GPS_SetEnabled(bool on);
 void K10_GPS_Service10ms(void);
 bool K10_GPS_HasFix(void);
-bool K10_GPS_Active(void);     /* GPS on and NMEA coming */
+typedef enum { GPS_OFF, GPS_STARTING, GPS_SEARCHING, GPS_LOCKED } K10_GpsState;
+K10_GpsState K10_GPS_State(void);
 bool K10_GPS_AprsPos(char lat[9], char lon[10]);
 bool K10_GPS_Pos(int32_t *lat_ude, int32_t *lon_ude);
 bool K10_GPS_ParseAprs(const char *la, const char *lo, int32_t *lat_ude, int32_t *lon_ude);

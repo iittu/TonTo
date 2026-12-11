@@ -26,9 +26,6 @@
 #include "apps/app_menu.h"
 #include "app/app.h"
 #include "app/uart.h"
-#ifdef ENABLE_K10
-#include "app/k10_aprs.h"
-#endif
 #include "driver/backlight.h"
 #include "driver/st7565.h"
 #include "driver/keyboard.h"
@@ -267,19 +264,13 @@ static void app_show_error(const app_header_t *header, uint8_t rc)
 
 /* Five visible apps; line 0 holds the separator and line 6 the key hints. */
 #define APP_MENU_ROWS LCD_TEXT(5u,4u)
-#ifdef ENABLE_K10
-#define APP_MENU_BUILTIN_APRS APP_SLOT_COUNT
-#define APP_MENU_SLOT_COUNT (APP_SLOT_COUNT + 1u)
-#else
-#define APP_MENU_SLOT_COUNT APP_SLOT_COUNT
-#endif
 #define APP_MENU_DIGIT_TIMEOUT 100u  /* 10 ms ticks: one second */
 
 
-_Static_assert(APP_MENU_SLOT_COUNT <= UINT8_MAX,
+_Static_assert(APP_SLOT_COUNT <= UINT8_MAX,
                "app menu slot indexes exceed uint8_t");
 
-static uint8_t app_scan_slots(uint8_t slots[APP_MENU_SLOT_COUNT])
+static uint8_t app_scan_slots(uint8_t slots[APP_SLOT_COUNT])
 {
     uint8_t count = 0u;
     for (uint8_t slot = 0; slot < APP_SLOT_COUNT; slot++)
@@ -292,13 +283,10 @@ static uint8_t app_scan_slots(uint8_t slots[APP_MENU_SLOT_COUNT])
             (hdr.flags & APP_FLAG_COMMITTED))
             slots[count++] = slot;
     }
-#ifdef ENABLE_K10
-    slots[count++] = APP_MENU_BUILTIN_APRS;
-#endif
     return count;
 }
 
-static uint8_t app_find_slot(const uint8_t slots[APP_MENU_SLOT_COUNT],
+static uint8_t app_find_slot(const uint8_t slots[APP_SLOT_COUNT],
                              uint8_t count, uint8_t slot)
 {
     for (uint8_t index = 0; index < count; index++)
@@ -326,7 +314,7 @@ void APP_MenuOpen(uint8_t run_slot)
     /* Apps are installed from UV Studio (0x073x) into physical slots 0..N-1.
      * The radio is a launcher, so list only committed apps while preserving
      * their physical slot numbers for diagnostics and host-tool consistency. */
-    uint8_t installed_slots[APP_MENU_SLOT_COUNT];
+    uint8_t installed_slots[APP_SLOT_COUNT];
     uint8_t slot_revision = APP_SlotRevision();
     uint8_t installed_count = app_scan_slots(installed_slots);
 
@@ -411,14 +399,6 @@ void APP_MenuOpen(uint8_t run_slot)
                 const uint8_t slot = installed_slots[index];
                 const uint8_t visible_number = (uint8_t)(slot + 1u);
                 const uint8_t fbLine = (uint8_t)LCD_TEXT(index - top + 1u, 14u*(index-top));
-#ifdef ENABLE_K10
-                if (slot == APP_MENU_BUILTIN_APRS) {
-                    app_row_text("APRS", APP_NAME_TEXT_X, fbLine);
-                    GUI_DisplaySmallest("ROM", LCD_WIDTH - 14u, LCD_TEXT(fbLine * 8u + 1u, fbLine + 4u), false, true);
-                    if (index == sel) app_invert_name(fbLine);
-                    continue;
-                }
-#endif
                 char number[3];
                 char name[14];
                 char size[6];
@@ -527,12 +507,6 @@ run_app:
                 if (installed_count == 0u)
                     break;
 
-#ifdef ENABLE_K10
-                if (installed_slots[sel] == APP_MENU_BUILTIN_APRS) {
-                    K10_APRS_Page();
-                    break;
-                }
-#endif
                 const uint8_t rc = APP_LaunchOverlay(installed_slots[sel]);  /* runs until the app exits */
                 /* The last app of a hand-off chain, not always the selected one:
                  * a target that failed is named, and the app that ended the

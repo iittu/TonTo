@@ -150,7 +150,7 @@ enum {
 
 /* Keep the small zero-initialized state together so callbacks can address it
  * from one base. The nonzero RNG seed stays separate to keep this in .bss. */
-#define APP_SHORTCUT_COUNT 5u   /* positions used by app_shortcut_index() */
+#define APP_SHORTCUT_COUNT 6u   /* positions used by app_shortcut_index() */
 
 static struct {
     uint16_t asset_size;
@@ -1375,6 +1375,7 @@ void APP_NotifySlotChanged(void)
     (int8_t)(p); })
 static int8_t app_shortcut_index(uint8_t shortcut)
 {
+    if (shortcut == APP_SHORTCUT_RECEIVER) return SHORTCUT_POS(5);
     if (shortcut == APP_SHORTCUT_FM)       return SHORTCUT_POS(0);
     if (shortcut == APP_SHORTCUT_FOXHUNT)  return SHORTCUT_POS(1);
     if (shortcut == APP_SHORTCUT_BEACON)   return SHORTCUT_POS(2);
@@ -1414,6 +1415,10 @@ static uint8_t app_shortcut_slot(uint8_t shortcut)
     if (index < 0)
         return 0xFFu;
     app_cache_shortcuts();
+#ifdef ENABLE_K10
+    if (shortcut == APP_SHORTCUT_FM && app_state.shortcut_slots[SHORTCUT_POS(5)] != 0xffu)
+        return app_state.shortcut_slots[SHORTCUT_POS(5)];
+#endif
     return app_state.shortcut_slots[index];
 }
 
@@ -1422,10 +1427,20 @@ bool APP_OverlayShortcutInstalled(uint8_t shortcut)
     return app_shortcut_slot(shortcut) != 0xFFu;
 }
 
+#ifdef ENABLE_K10
+static bool fm_shortcut;
+#endif
 uint8_t APP_LaunchOverlayShortcut(uint8_t shortcut)
 {
     const uint8_t slot = app_shortcut_slot(shortcut);
-    return slot != 0xFFu ? APP_LaunchOverlay(slot) : APP_ERR_MAGIC;
+#ifdef ENABLE_K10
+    fm_shortcut = shortcut == APP_SHORTCUT_FM;
+#endif
+    uint8_t rc = slot != 0xFFu ? APP_LaunchOverlay(slot) : APP_ERR_MAGIC;
+#ifdef ENABLE_K10
+    fm_shortcut = false;
+#endif
+    return rc;
 }
 
 uint8_t APP_SlotInfo(uint8_t slot, app_header_t *out_header)
@@ -1599,6 +1614,7 @@ static const app_api_t app_api = {
     .tx_power            = app_tx_power,
     .gps_position        = app_gps_position,
 #ifdef ENABLE_K10
+    .fm_shortcut      = &fm_shortcut,
     .si_detect        = SI4732_Detect,
     .si_io            = SI4732_Io,
     .si_patch         = SI4732_LoadSsbPatch,

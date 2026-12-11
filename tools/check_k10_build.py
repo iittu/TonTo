@@ -70,7 +70,7 @@ def inspect_build(build=ROOT / "build/K10"):
         for line in (build / "CMakeCache.txt").read_text().splitlines())
     app_dir = build / "apps" if zh else ROOT / "build/Apps-K10"
     apps = [inspect_app(app_dir / filename, CAPABILITIES | (0x380 if zh else 0)) for filename in
-            ("SystemInfo.app", "SWRadio.app", "BroadcastFM.app")]
+            ("SystemInfo.app", "SWRadio.app")]
     report = dict(target="K10", bytes=len(image), initial_sp=hex(sp), reset_vector=hex(reset),
                 image_base=hex(IMAGE_BASE), overlay_vma=hex(WORKSPACE),
                 sha256=hashlib.sha256(image).hexdigest(), apps=apps)

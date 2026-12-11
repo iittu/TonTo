@@ -16,6 +16,9 @@
  */
 
 #include "ui/language.h"
+#ifdef ENABLE_K10
+#include "app/k10_cps.h"
+#endif
 #include <string.h>
 
 #include "app/dtmf.h"
@@ -513,6 +516,10 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         }
     }
 
+#ifdef ENABLE_K10
+    K10_CPS_ImportStock();
+#endif
+
     // 0F30..0F3F
     PY25Q16_ReadBuffer(0x00A138, gCustomAesKey, sizeof(gCustomAesKey));
     bHasCustomAesKey = false;
@@ -590,7 +597,7 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
         if (gSetting_k10_rgb > 6) gSetting_k10_rgb = 0;
         gSetting_set_lck = (Data[2] & 7) < SET_LCK_LEN ? (Data[2] & 7) : SET_LCK_KEYS;
 #ifdef ENABLE_K10_ZH
-        gK10EnglishPreference = Data[2] != 0xff && (Data[2] & 8u);
+        gK10EnglishPreference = Data[2] == 0xff || (Data[2] & 8u);
         ZH_RefreshLanguage();
 #endif
 #else
