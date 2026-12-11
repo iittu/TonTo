@@ -15,6 +15,9 @@
  */
 
 #include "ui/language.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #include <string.h>
 #include <stdlib.h>  // abs()
 
@@ -2034,13 +2037,16 @@ void UI_DisplayMain(void)
                         break;
 
                     case MDF_NAME:      // show the channel name
-                    case MDF_NAME_FREQ: // show the channel name and frequency
+                    case MDF_NAME_FREQ: { // show the channel name and frequency
 
                         SETTINGS_FetchChannelName(String, displayChannel);
                         if (String[0] == 0)
                         {   // no channel name, show the channel number instead
                             sprintf(String, LCD_STR("CH-%04u", "信道%04u"), displayChannel + 1);
                         }
+#ifdef ENABLE_K10_ZH
+                        const bool chinese_name = ZH_HasText(String);
+#endif
 
                         if (gEeprom.CHANNEL_DISPLAY_MODE == MDF_NAME) {
                             String[10] = 0;
@@ -2087,6 +2093,11 @@ void UI_DisplayMain(void)
                             else
                             {
                                 sprintf(String, "%03u.%05u", frequency / 100000, frequency % 100000);
+#ifdef ENABLE_K10_ZH
+                                if (chinese_name)
+                                    GUI_DisplaySmallest(String, 36, line * 8u + 12u, false, true);
+                                else
+#endif
                                 UI_PrintStringSmallNormal(String, 32 + 4, 0, line + 1);
                             }
 #else                           // show the channel frequency below the channel number/name
@@ -2096,6 +2107,7 @@ void UI_DisplayMain(void)
                         }
 
                         break;
+                    }
                 }
             }
             else

@@ -126,6 +126,13 @@ if(ENABLE_LTO)
 endif()
 
 if(ENABLE_K10_ZH)
+    if(ENABLE_FEAT_F4HWN_SCAN_PROGRESS)
+        # Limit link padding in bilingual builds with the larger scan display.
+        target_link_options(${EXE_NAME} PRIVATE -Wl,--sort-section=alignment)
+        if(ENABLE_LTO)
+            target_link_options(${EXE_NAME} PRIVATE -flto-partition=one)
+        endif()
+    endif()
     set(font_resource_header "${CMAKE_CURRENT_BINARY_DIR}/k10_font_resource.h")
     add_custom_command(OUTPUT "${font_resource_header}" "${CMAKE_CURRENT_BINARY_DIR}/K10Font.app"
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/pack_k10_font.py" --header "${font_resource_header}"

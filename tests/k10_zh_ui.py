@@ -26,7 +26,8 @@ class Display(Radio):
         self.cpu.mem_write(self.sym["gBatteryVoltageAverage"], struct.pack("<H", 763))
         self.cpu.mem_write(self.sym["gBatteryDisplayLevel"], b"\x05")
         def read(addr, buf, size, _):
-            if 0x1fc000 <= addr < 0x1fe000: return self.read(addr, buf, size, _)
+            if 0x1fc000 <= addr < 0x1fe000 or 0x56c00 <= addr < 0x96c00:
+                return self.read(addr, buf, size, _)
             raise AssertionError(f"unexpected physical flash read at {addr:x}")
         self.hook("ReadBufferRaw.lto_priv.0", read)
         for sym in ("ST7565_BlitFullScreen", "ST7565_BlitStatusLine", "BACKLIGHT_TurnOn",
@@ -108,6 +109,27 @@ def screens(build, nor):
         for x in range(12):
             py = 18+y
             assert bool(frame[(py//8)*128+x] & (1<<(py%8))) == bool(row & (0x8000>>x))
+
+    # UV CPS stores GB2312 names. Keep complete characters even when the
+    # 10-byte field ends halfway through the next one.
+    channel_name = "A绿谷无线".encode("gb2312")
+    r.nor[0x4000:0x400a] = channel_name + b"\xc4"
+    r.nor[0x8000:0x8002] = bytes(2)
+    r.call("SETTINGS_FetchChannelName", SCRATCH, 0)
+    assert r.cpu.mem_read(SCRATCH, 10) == channel_name + b"\0"
+
+    # 巅 is absent from the compact interface font. Put distinct pixels on
+    # both pages of its factory glyph and check that they reach the display.
+    lead, trail = "巅".encode("gb2312")
+    address = 0x56c00 + 32 * ((lead - 0xa1) * 94 + trail - 0xa1)
+    r.nor[address:address + 32] = bytes(32)
+    r.nor[address + 2] = 1 << 2
+    r.nor[address + 17 + 2] = 1 << 6
+    r.call("UI_DisplayClear")
+    r.call("UI_PrintString", r.put(0, "巅"), 0, 0, 1, 8)
+    frame = r.frame()
+    assert frame[2 * 128] == 1 << 2
+    assert frame[3 * 128 + 1] == 1 << 5
 
     # Exercise the actual message editor (including EXIT) at every row boundary.
     r.hook("KEYBOARD_GetKey", lambda *_: r.cpu.reg_write(REGS[0], next(keys)))

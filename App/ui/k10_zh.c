@@ -19,7 +19,7 @@ void ZH_RefreshLanguage(void)
     gK10English = gK10EnglishPreference || !ready;
 }
 
-static bool pair(const uint8_t *p)
+bool __attribute__((noinline)) ZH_IsPair(const uint8_t *p)
 {
     return p[0] >= 0xa1 && p[0] <= 0xf7 && p[1] >= 0xa1 && p[1] <= 0xfe;
 }
@@ -35,7 +35,7 @@ unsigned ZH_Width(const char *text, unsigned pitch)
 {
     unsigned w = 0;
     for (const uint8_t *p = (const uint8_t *)text; *p; ++p) {
-        if (pair(p)) { w += 13; ++p; }
+        if (ZH_IsPair(p)) { w += 13; ++p; }
         else w += pitch;
     }
     return w;
@@ -60,9 +60,30 @@ static const uint8_t *glyph(const uint8_t *p, uint8_t rows[18])
             return rows;
         }
     }
-    static const uint8_t missing[18] = {0,0x07,0xfe,0x40,0x24,0x02,0x40,0x24,0x02,
-                                        0x40,0x24,0x02,0x40,0x27,0xfe,0,0,0};
-    return missing;
+    return NULL;
+}
+
+static void __attribute__((noinline)) draw_factory_glyph(const uint8_t *p, unsigned x, unsigned y)
+{
+    /* The factory GB2312 table contains two LCD pages per 16-column glyph.
+     * Fold the outer strokes into the 12x12 box used by the Chinese UI. */
+    uint8_t raw[32];
+    unsigned index = (p[0] - 0xa1u) * 94u + p[1] - 0xa1u;
+    PY25Q16_ReadBufferPhysical(0x56c00u + 32u * index, raw, sizeof(raw));
+    const unsigned shift = y & 7u;
+    for (unsigned i = 2; i < 14; ++i) {
+        unsigned ink = raw[i] | (raw[i + 16] << 8);
+        if (i == 13)
+            ink |= raw[14] | (raw[30] << 8);
+        ink = ink == 0xffffu ? 0x801u : ((ink >> 2) & 0xfffu) |
+              ((ink >> 1) & 1u) | ((ink >> 3) & 0x800u);
+        ink <<= shift;
+        uint8_t *dst = &gFrameBuffer[y / 8u][x + i - 2u];
+        dst[0] |= ink;
+        dst[LCD_WIDTH] |= ink >> 8;
+        if (shift > 4u)
+            dst[2u * LCD_WIDTH] |= ink >> 16;
+    }
 }
 
 void ZH_Draw(const char *text, unsigned x, unsigned end, unsigned y, unsigned pitch)
@@ -72,10 +93,16 @@ void ZH_Draw(const char *text, unsigned x, unsigned end, unsigned y, unsigned pi
     unsigned width = ZH_Width(text,pitch);
     if (end > x && width < limit - x) x += (limit - x - width) / 2;
     for (const uint8_t *p = (const uint8_t *)text; *p; ++p) {
-        if (pair(p)) {
+        if (ZH_IsPair(p)) {
             if (x + 12 > limit) break;
             uint8_t storage[18];
-            const uint8_t *rows = glyph(p++, storage);
+            const uint8_t *rows = glyph(p, storage);
+            if (!rows) {
+                draw_factory_glyph(p++, x, y);
+                x += 13;
+                continue;
+            }
+            ++p;
             for (unsigned row = 0; row < 12; row++) {
                 const uint8_t *pair_rows = rows + 3u * (row / 2u);
                 uint16_t ink = (row & 1u) ? ((pair_rows[1] & 15u) << 8 | pair_rows[2])

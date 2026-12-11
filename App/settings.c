@@ -16,6 +16,9 @@
  */
 
 #include "ui/language.h"
+#ifdef ENABLE_K10_ZH
+#include "ui/k10_zh.h"
+#endif
 #ifdef ENABLE_K10
 #include "app/k10_cps.h"
 #endif
@@ -955,9 +958,16 @@ void SETTINGS_FetchChannelName(char *s, const uint16_t channel)
     PY25Q16_ReadBuffer(0x004000 + (channel * 16), s, 10);
 
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < 10; i++) {
+#ifdef ENABLE_K10_ZH
+        if (i + 1 < 10 && ZH_IsPair((const uint8_t *)s + i)) {
+            ++i;
+            continue;
+        }
+#endif
         if (s[i] < 32 || s[i] > 127)
             break;                // invalid char
+    }
 
     s[i--] = 0;                   // null term
 
