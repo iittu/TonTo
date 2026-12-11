@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#181221">
   <title>通透 · K10 Pro 设备工作台</title>
-  <link rel="stylesheet" href="./ui/57fba525bc268f68/style.css">
-  <link rel="icon" href="./ui/57fba525bc268f68/icons.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./ui/74052e519b9426b1/style.css">
+  <link rel="icon" href="./ui/74052e519b9426b1/icons.svg" type="image/svg+xml">
 </head>
 <body>
 <header class="toolbar">
   <button id="menuToggle" class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="toolNav" aria-expanded="false"><span aria-hidden="true"></span></button>
-  <a class="brand" href="#firmware"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#signal"></use></svg></span><span>通透<small>TonTo Studio</small></span></a>
+  <a class="brand" href="#firmware"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#signal"></use></svg></span><span>通透<small>TonTo Studio</small></span></a>
   <span class="toolbar-title" id="toolbarTitle">固件与刷写</span>
   <span class="status" id="connection" role="status">串口空闲</span>
 </header>
 <div class="shell">
   <nav class="sidebar" id="toolNav" aria-label="设备工具">
     <div class="device-label"><span>UV-K10 Pro</span><small>TonTo · F4HWN v7</small></div>
-    <a href="#firmware" data-panel="firmware"><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#chip"></use></svg>固件与刷写</a>
-    <a href="#apps" data-panel="apps"><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#grid"></use></svg>应用目录</a>
-    <a href="#backup" data-panel="backup"><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#storage"></use></svg>备份与校准</a>
+    <a href="#firmware" data-panel="firmware"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#chip"></use></svg>固件与刷写</a>
+    <a href="#apps" data-panel="apps"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#grid"></use></svg>App 管理</a>
+    <a href="#backup" data-panel="backup"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#storage"></use></svg>备份与校准</a>
     <div class="sidebar-bottom">
       <a href="https://github.com/iittu/TonTo-uvk10pro/releases/tag/v1.0.1">正式版下载 ↗</a>
       <a href="https://github.com/iittu/TonTo-uvk10pro/blob/main/docs/operations.md">操作手册 ↗</a>
@@ -33,6 +33,10 @@
       <span class="badge" id="pageMode">DFU · USB</span>
     </div>
     <p id="serialHelp" class="notice" hidden>当前浏览器无法打开串口。仍可配置固件和验证文件，连接设备时请使用支持 Web Serial 的浏览器。</p>
+    <div class="device-actions" id="deviceActions">
+      <button class="primary icon-button" id="flash" type="button" disabled><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#bolt"></use></svg>刷写主固件</button>
+      <a class="button primary icon-button" href="#apps"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#grid"></use></svg>安装 / 删除 App</a>
+    </div>
     <section id="firmware-panel" class="workspace" aria-label="固件与应用">
       <div class="card-stack">
         <section id="firmware-view" class="card-stack">
@@ -40,7 +44,6 @@
             <div class="section-heading"><h2>固件配置</h2><span class="muted">通透 v1.0.1</span></div>
             <h3 id="featureHeading">高级功能</h3>
             <div id="features" class="features" aria-labelledby="featureHeading"></div>
-            <div class="configuration-link"><div><b>随固件安装的应用</b><p class="muted" id="selectedSummary"></p></div><a href="#apps" class="button">选择 App →</a></div>
           </section>
           <section class="card">
             <h2>载入已有组合</h2>
@@ -59,7 +62,9 @@
           <p id="appDeviceStatus" class="muted" role="status">连接正常开机的手台，可查看或删除已安装的 App。</p>
           <div id="deviceApps"></div>
           <div class="section-heading"><h2>选择应用</h2><button class="text-button" id="reset">恢复默认组合</button></div>
-          <button class="text-button app-review" type="button" id="reviewPackage">查看安装组合 ↓</button>
+          <div class="buttons"><button class="primary icon-button" id="installApps" type="button" disabled><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#grid"></use></svg>安装所选 App 与字库</button></div>
+          <p class="muted" id="installStatus" role="status"></p>
+          <progress id="installProgress" value="0" max="1" aria-label="App 安装进度" hidden></progress>
           <div class="segments" aria-label="应用列表"><button id="allApps" type="button" aria-pressed="true">全部</button><button id="chosenApps" type="button" aria-pressed="false">已选 <span id="chosenCount">0</span></button></div>
           <div class="filters">
             <input type="search" id="search" placeholder="搜索名称或 ID" aria-label="搜索应用名称">
@@ -71,19 +76,21 @@
         </section>
       </div>
       <section class="card config-summary" aria-labelledby="packageHeading">
-        <div class="section-heading"><h2 id="packageHeading" tabindex="-1">安装组合</h2><span class="badge">中文字库</span></div>
+        <div class="section-heading"><h2 id="packageHeading">设备操作</h2></div>
+        <details class="operation-guide" open>
+          <summary>刷机与 App 安装说明</summary>
+          <dl>
+            <dt>刷写主固件</dt><dd>连接 USB，关机后按住 PTT 开机进入 DFU，再点「刷写主固件」。写完后正常开机。</dd>
+            <dt>安装或删除 App</dt><dd>手台正常开机，进入「安装 / 删除 App」。勾选应用后安装，或读取设备列表后删除。首次刷通透后请在这里安装中文字库。Beam 类 App 需要已刷入启用 Beam 的主固件。</dd>
+          </dl>
+        </details>
         <div class="capacity"><span>已选 App</span><b><span id="slots">—</span> / 45</b></div>
         <progress id="space" max="45" value="0" aria-label="应用槽容量"></progress>
         <p id="size" class="muted">正在读取固件目录…</p>
         <button id="retryCatalogue" type="button" hidden>重新加载目录</button>
         <p id="alert" role="status" class="message" hidden></p>
-        <button class="primary icon-button" id="flash" disabled><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#bolt"></use></svg>刷写所选组合</button>
-        <ol id="flashSteps" class="steps" aria-label="刷写阶段">
-          <li><b>1</b> 写主固件</li><li><b>2</b> 设备重启</li><li><b>3</b> 安装 App</li>
-        </ol>
         <div id="progress" role="status"></div><progress id="work" value="0" max="1" aria-label="刷写进度" hidden></progress>
-        <div id="reconnect" hidden><button class="secondary" id="authorizeRuntime">授权重启后的端口</button><button class="text-button" id="cancelInstall">结束刷写流程</button></div>
-        <div class="downloads"><button class="icon-button" id="downloadBundle" disabled><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#download"></use></svg>下载整包 BIN</button><button class="icon-button" id="download" disabled><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#download"></use></svg>下载 ZIP</button></div>
+        <div class="downloads"><button class="icon-button" id="downloadBundle" disabled><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#download"></use></svg>下载整包 BIN</button><button class="icon-button" id="download" disabled><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#download"></use></svg>下载 ZIP</button></div>
       </section>
     </section>
     <section id="backup-panel" class="workspace" aria-label="备份与校准" hidden>
@@ -96,7 +103,7 @@
             <label><input type="radio" name="method" value="calibration" checked><span><b>出厂校准</b><small>单独读取两遍，比对校准扇区。</small></span><code>4 KiB</code></label>
             <label><input type="radio" name="method" value="full"><span><b>片外 Flash 可读区</b><small>511 个扇区读两遍，再单独读取校准区。</small></span><code>511 扇区</code></label>
           </fieldset>
-          <div class="buttons"><button id="readBackup" class="primary icon-button"><svg class="icon" aria-hidden="true"><use href="./ui/57fba525bc268f68/icons.svg#storage"></use></svg>连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
+          <div class="buttons"><button id="readBackup" class="primary icon-button"><svg class="icon" aria-hidden="true"><use href="./ui/74052e519b9426b1/icons.svg#storage"></use></svg>连接并读取备份</button><button id="stopBackup" hidden>停止读取</button></div>
           <p id="readStatus" role="status" class="muted">备份由浏览器本地处理，可下载保存。</p><progress id="readProgress" max="1" value="0" aria-label="备份读取进度" hidden></progress>
           <div id="readResult" class="read-result" hidden><h3 id="verdict"></h3><dl id="details"></dl><div class="buttons"><button id="saveBin">下载校准 BIN</button><button id="saveZip">下载备份 ZIP</button></div></div>
         </div>
@@ -123,13 +130,13 @@
   </main>
 </div>
 <dialog id="confirm">
-  <h2>刷写 K10 Pro 所选组合</h2>
+  <h2>刷写 K10 Pro 主固件</h2>
   <p>先保存本机校准。关机后按住 PTT 开机进入 DFU，再选择 USB 设备。</p>
-  <p>主固件写完后，网页接着安装中文字库和 App。若浏览器要求授权正常模式端口，请选择同一台 K10。安装完成前请保持页面和 USB 连接。</p>
+  <p>刷写期间请保持页面和 USB 连接。写完后正常开机，可在 App 管理中安装中文字库和应用。</p>
   <form method="dialog"><button value="cancel">返回</button><button id="startFlash" class="primary">选择设备并开始</button></form>
 </dialog>
-<script src="./ui/57fba525bc268f68/vendor/fflate.js"></script>
-<script type="module" src="./ui/57fba525bc268f68/studio.js"></script>
-<script type="module" src="./ui/57fba525bc268f68/ui.js"></script>
+<script src="./ui/74052e519b9426b1/vendor/fflate.js"></script>
+<script type="module" src="./ui/74052e519b9426b1/studio.js"></script>
+<script type="module" src="./ui/74052e519b9426b1/ui.js"></script>
 </body>
 </html>
