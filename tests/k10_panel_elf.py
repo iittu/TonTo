@@ -117,10 +117,12 @@ def check(path):
     def body(addr, n, session=token):
         return struct.pack("<IHHI", addr, n, 0, session)
 
-    assert not r.command(0x02c5, body(0, 64)+record)
-    r.cpu.mem_write(r.sym["gK10ChannelProgramming"], b"\x01")
+    assert r.byte("gK10ChannelProgramming") == 1
     assert not r.command(0x02c5, body(0, 64)+record)
     assert r.command(0x02bc, struct.pack("<II", token, 0))[:2] == b"\xbd\x02"
+    r.cpu.mem_write(r.sym["gK10ChannelProgramming"], b"\x00")
+    assert not r.command(0x02c5, body(0, 64)+record)
+    r.cpu.mem_write(r.sym["gK10ChannelProgramming"], b"\x01")
     assert not r.command(0x02c5, body(0, 64, token+1)+record)
     assert not r.command(0x02c5, body(0, 128)+record)
     assert not r.writes
@@ -165,6 +167,19 @@ def check(path):
     assert r.command(0x02c3,body(64,64))[12:] == record
     assert not receive(0x02c5,12,body(64,64)+bytes(2))
     assert receive(0x02c5,12,body(64,64)+bytes([255])*64+bytes(64))
+    # WeChat UV CPS declares the entire padded 128-byte array and sets the
+    # advance flag even when a single channel record is being written.
+    fixed = struct.pack("<IHHI", 64, 64, 1, token)
+    ack = [struct.pack("<HHI", 0x2c6, 4, 64)]
+    assert not receive(0x02c5,140,fixed+record)
+    assert receive(0x02c5,140,fixed+record+bytes(64)) == ack
+    assert r.command(0x02c3,body(64,64))[12:] == record
+    reserved_flag = struct.pack("<IHHI", 64, 64, 0x0101, token)
+    assert not receive(0x02c5,140,reserved_flag+bytes(128))
+    assert not receive(0x02c5,140,fixed+bytes(63)+b"\x01"+bytes(64))
+    assert r.command(0x02c3,body(64,64))[12:] == record
+    assert receive(0x02c5,140,fixed+bytes(128)) == ack
+    assert r.command(0x02c3,body(64,64))[12:] == b"\xff"*64
 
     # Key identities and short / long handling at the resident dispatcher.
     press = lambda key, down, held: r.call("MAIN_ProcessKeys", key, down, held)

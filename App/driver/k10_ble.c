@@ -13,7 +13,6 @@
 #include <string.h>
 #include "driver/k10_ble.h"
 #include "app/uart.h"
-#include "app/k10_cps.h"
 #include "driver/bk4819.h"
 #include "misc.h"
 #include "py32f071_ll_bus.h"
@@ -54,10 +53,8 @@ void K10_BLE_SetEnabled(bool on)
     if (on == gOn)
         return;
     gOn = on;
-    if (!on) {
+    if (!on)
         UART_K10_EndBleSession();
-        gK10ChannelProgramming = false;
-    }
     if (on) {
         K10_BlePower(true);
         LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_USART3);

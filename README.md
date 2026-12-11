@@ -26,11 +26,9 @@
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
-升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。BLE 写频前打开 **GPS/BLE → BLE、BTprog**，写后重新读取并在手台重选信道。[信道兼容范围](docs/k10-panel.md)
+升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。打开 **GPS/BLE → BLE** 即可用兼容客户端写频，**BTprog** 开机默认开启，可在菜单关闭。写后重新读取并在手台重选信道。[信道兼容范围](docs/k10-panel.md)
 
-网页「应用目录 → 设备上的应用」支持通过 USB 读取和删除已安装的 App，删除后校验整个槽位。
-
-网页提供完整基础固件、可选主固件功能和独立 App。勾选后点「刷写所选组合」，网页写入主固件，并在重启后接续安装字库和 App。若浏览器要求给正常模式端口授权，选同一台机器即可继续。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
+网页的「刷写主固件」使用 DFU 模式。正常开机后，从「安装 / 删除 App」安装中文字库和所选 App，或读取设备列表并删除 App。安装和删除都校验整个槽位。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
 
 ### 后续规划
 
@@ -66,11 +64,9 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
 
-On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** and **BTprog** for Bluetooth channel writes.
+On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** for Bluetooth channel writes. **BTprog** starts on and can be turned off in the radio menu.
 
-In the web app catalogue, connect a normally booted radio over USB to list and delete installed apps. The tool verifies the entire erased slot.
-
-The web selector checks dependencies, firmware size and the 45 general-purpose app slots. Select your options and start one installation. The web tool flashes the DFU image and continues with the font and apps after your radio reboots. Authorize the normal-mode port if prompted. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
+Use the web workbench’s firmware button with the radio in DFU mode. Boot normally to install the Chinese font and selected apps, or to list and delete installed apps. The tool verifies each installed or erased slot. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
 
 ### Planned features
 

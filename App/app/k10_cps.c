@@ -7,7 +7,7 @@
 #include "settings.h"
 #include "radio.h"
 
-bool gK10ChannelProgramming;
+bool gK10ChannelProgramming = true;
 enum { RECORD = 64, ATTR = 0x11000 };
 typedef struct {
     uint8_t data[16], name[16];
@@ -87,11 +87,14 @@ static bool decode(const uint8_t *in, channel_t *c)
     if (!memcmp(before, in, RECORD))
         return true;
     uint32_t freq = get32(in), offset = get32(in + 4);
-    if (freq == UINT32_MAX) {
+    if (freq == 0 || freq == UINT32_MAX) {
+        /* UV CPS sends an all-zero record for an empty channel. */
+        const uint8_t blank = (uint8_t)freq;
         for (unsigned i = 0; i < RECORD; i++)
-            if (in[i] != 0xff)
+            if (in[i] != blank)
                 return false;
-        memset(c, 0xff, sizeof(*c));
+        if (!empty(c))
+            memset(c, 0xff, sizeof(*c));
         return true;
     }
     if (RX_freq_check(freq) || in[12] > 2 || in[13] > 1 || in[16] > 2 || in[21] > MODULATION_USB ||

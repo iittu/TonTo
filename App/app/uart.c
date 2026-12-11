@@ -815,10 +815,17 @@ static bool k10_stock_length(UART_Command_t *cmd, unsigned size)
 {
     if (cmd->Header.ID == 0x02bc && cmd->Header.Size == 4 && size == 28)
         cmd->Header.Size = 24;
-    if (cmd->Header.ID == 0x02c5 && cmd->Header.Size == 12 && size >= 16) {
+    if (cmd->Header.ID == 0x02c5) {
+        if (size < 16 || cmd->Header.Size > size - sizeof(Header_t))
+            return false;
         const unsigned count = cmd->Buffer[8] | ((unsigned)cmd->Buffer[9] << 8);
-        if (!count || count > 128 || (size != 16 + count && size != 16 + 128)) return false;
-        cmd->Header.Size += count;
+        if (!count || count > 128 || (size != 16 + count && size != 16 + 128))
+            return false;
+        /* UV CPS declares the whole fixed block, while other clients declare
+         * the prefix alone or the prefix plus the bytes to write. */
+        if (cmd->Header.Size != 12 && cmd->Header.Size != 12 + count && cmd->Header.Size != 12 + 128)
+            return false;
+        cmd->Header.Size = 12 + count;
     }
     return cmd->Header.Size <= size - sizeof(Header_t);
 }
@@ -1134,7 +1141,9 @@ static bool K10_StockCommand(uint32_t Port, uint8_t *b)
             rd16(b+2) < 12 || rd32(b+12) != BLE_Timestamp)
             return true;
         const uint16_t n = rd16(b+8);
-        if (n > 128 || rd16(b+2) != 12u+n || rd16(b+10) ||
+        /* The stock advance flag can be set on channel writes. The reserved
+         * byte must be zero, and K10_CPS_Write still bounds the address. */
+        if (n > 128 || rd16(b+2) != 12u+n || rd16(b+10) > 1 ||
             !K10_CPS_Write(rd32(b+4), b+16, n))
             return true;
         memcpy(r+4,b+4,4);
