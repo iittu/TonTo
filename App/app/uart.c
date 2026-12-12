@@ -118,6 +118,9 @@ typedef struct {
         uint8_t  Padding[2];
         uint32_t Challenge[4];
     } Data;
+#ifdef ENABLE_K10
+    uint8_t UUID[16];                 // Stock K10 handshake extension
+#endif
 } REPLY_0514_t;
 
 typedef struct {
@@ -410,11 +413,22 @@ static uint16_t gVersionReplyId = 0x0515;   /* 0x02BD for the stock K10 dialect 
 static void SendVersion(uint32_t Port)
 {
     REPLY_0514_t Reply;
+    uint16_t payloadSize = sizeof(Reply.Data);
 
+#ifdef ENABLE_K10
+    if (Port == UART_PORT_BLE && gVersionReplyId == 0x02BD)
+    {
+        // Stock 8.02.16 leaves the UUID field zero. Android requires all 52 bytes.
+        memset(Reply.UUID, 0, sizeof(Reply.UUID));
+        payloadSize += sizeof(Reply.UUID);
+    }
+#endif
+
+    // The stock K10 reply uses these bytes for parameter version 0 and reserved 0.
     Reply.Data.Padding[0] = Reply.Data.Padding[1] = 0;
     Reply.Header.ID = gVersionReplyId;
     gVersionReplyId = 0x0515;
-    Reply.Header.Size = sizeof(Reply.Data);
+    Reply.Header.Size = payloadSize;
     strncpy(Reply.Data.Version, Version, sizeof(Reply.Data.Version));
     Reply.Data.bHasCustomAesKey = bHasCustomAesKey;
     Reply.Data.bIsInLockScreen = bIsInLockScreen;
@@ -423,7 +437,7 @@ static void SendVersion(uint32_t Port)
     Reply.Data.Challenge[2] = gChallenge[2];
     Reply.Data.Challenge[3] = gChallenge[3];
 
-    SendReply(Port, &Reply, sizeof(Reply));
+    SendReply(Port, &Reply, sizeof(Reply.Header) + payloadSize);
 }
 
 #ifndef ENABLE_FEAT_F4HWN

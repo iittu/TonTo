@@ -1,8 +1,8 @@
-# 通透 TonTo v1.0.1 · Quansheng UV-K10 Pro
+# 通透 TonTo v1.0.2 · Quansheng UV-K10 Pro
 
-[中文](#中文) · [English](#english) · [v1.0.1 source / 版本源码](https://github.com/iittu/TonTo/tree/v1.0.1)
+[中文](#中文) · [English](#english) · [v1.0.2 source / 版本源码](https://github.com/iittu/TonTo-uvk10pro/tree/v1.0.2)
 
-**[下载 v1.0.1 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo/releases/download/v1.0.1/TonTo-v1.0.1-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo/releases/download/v1.0.1/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo/releases/tag/v1.0.1)
+**[下载 v1.0.2 固件包 / Download firmware ZIP](https://github.com/iittu/TonTo-uvk10pro/releases/download/v1.0.2/TonTo-v1.0.2-UV-K10-Pro.zip)** · [SHA-256 校验文件 / Checksums](https://github.com/iittu/TonTo-uvk10pro/releases/download/v1.0.2/SHA256SUMS.txt) · [中英双语发布说明 / Release notes](https://github.com/iittu/TonTo-uvk10pro/releases/tag/v1.0.2)
 
 **[在线选择 App、下载与刷写 / Configure, download and flash](https://iittu.github.io/TonTo-uvk10pro/)** · [K10 App 适配目录 / Porting notes](docs/k10-apps.md)
 
@@ -26,7 +26,7 @@
 | 背光与蓝牙写频 | **Display → RGB** 提供七种待机背光颜色。GPS/BLE 分类提供 BLE 和 BTprog 写频开关，支持兼容客户端读取、编辑和回读信道。 |
 | 系统信息与备份 | **SystemInfo** 显示版本、提交号和系统状态。随仓库提供的只读 USB 工具可将原厂开放的 511 个片外 Flash 扇区读两遍，逐扇区校验，再独立读取 4 KiB 校准区。 |
 
-升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。打开 **GPS/BLE → BLE** 即可用兼容客户端写频，**BTprog** 开机默认开启，可在菜单关闭。写后重新读取并在手台重选信道。[信道兼容范围](docs/k10-panel.md)
+升级后首次启动会把原厂 1–999 号中的可转换信道导入同号的空 F4 槽。按 **V/M** 查看。已有 F4 信道优先，原厂区保留。打开 **GPS/BLE → BLE** 即可用兼容客户端写频，**BTprog** 开机默认开启，可在菜单关闭。写后重新读取并在手台重选信道。使用泉盛官方安卓 App 时，在 App 内连接 `UV-K10Pro-F4HWN`，再选择「读频」。[信道兼容范围](docs/k10-panel.md)
 
 网页默认勾选 0 个 App。未选择 App 时，整包包含主固件和中文字库。网页的「刷写主固件」使用 DFU 模式。正常开机后，从「安装 / 删除 App」安装中文字库和所选 App，或读取设备列表并删除 App。安装和删除都校验整个槽位。组合可保存为通透工作台读取的整包 BIN，也可下载 ZIP 或提交 GitHub Issue 重新编译。刷写前可从「备份与校准」只读导出本机校准和 511 扇区镜像。
 
@@ -42,7 +42,7 @@
 3. 正常重启，用支持 F4 App 槽位的安装工具先装字库，再装同版 SystemInfo 和 SW Radio。表中槽号从 0 起算；若安装工具从 1 编号，请按表中物理地址核对。覆盖前先检查槽位内容。
 4. 打开 SystemInfo 查看版本，在 Display 切一次语言，然后依次打开短波和调频广播。APRS 已内置，主屏短按 2 即可进入。[完整键位说明](docs/k10-panel.md) · [双语界面验收](docs/k10-zh.md)
 
-**验证范围。** 开发样机完成了短波与 FM 广播接收，并与运行 F4 v7 的 UV-K1 在 438.800 MHz 完成无亚音双向语音测试。v1.0.0 的双语构建已在样机写入，三个 App 和字库槽位逐字节回读通过，原厂校准与同机备份一致。APRS 编解码、手动位置和后台定时逻辑通过软件回环或 ARM 仿真。APRS 空口收发、手机端 BLE 写频及射频仪表指标仍待实机验收。
+**验证范围。** 开发样机完成了短波与 FM 广播接收，并与运行 F4 v7 的 UV-K1 在 438.800 MHz 完成无亚音双向语音测试。v1.0.0 的双语构建已在样机写入，三个 App 和字库槽位逐字节回读通过，原厂校准与同机备份一致。APRS 编解码、手动位置和后台定时逻辑通过软件回环或 ARM 仿真。v1.0.2 的蓝牙握手修复已在 REDMI K90（Android 16、泉盛官方 App 1.2.0）上验证连接与读频，读频完成后 App 打开了信道列表。官方安卓 App 写频、APRS 空口收发和射频仪表指标仍待实机验收。
 
 ## English
 
@@ -64,7 +64,7 @@ These are 128 × 64 LCD frames rendered by the firmware in ARM emulation and enl
 | Backlight and Bluetooth programming | **Display → RGB** offers seven idle backlight colors. The GPS/BLE menu provides BLE and BTprog switches for reading, editing and verifying channels with a compatible client. |
 | Diagnostics and backup | **SystemInfo** shows the firmware version, commit and system information. The read-only USB backup tool reads all 511 sectors exposed by stock firmware twice, compares each sector, then reads the 4 KiB factory calibration sector separately. |
 
-On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** for Bluetooth channel writes. **BTprog** starts on and can be turned off in the radio menu.
+On the first boot of this update, supported stock channels 1–999 are copied into empty F4 slots of the same number. Press **V/M** to view them. Existing F4 channels take priority. Enable **BLE** for Bluetooth channel writes. **BTprog** starts on and can be turned off in the radio menu. In the official Quansheng Android app, connect to `UV-K10Pro-F4HWN` and select Read Channels.
 
 The web workbench starts with zero apps selected. The default bundle contains the main firmware and Chinese font pack. Use the firmware button with the radio in DFU mode. Boot normally to install the Chinese font and selected apps, or to list and delete installed apps. The tool verifies each installed or erased slot. Save the selection as a TonTo installation BIN or a ZIP, or request a fresh build via GitHub. The backup workspace can read factory calibration and the 511-sector external Flash window before flashing.
 
@@ -80,7 +80,7 @@ The web workbench starts with zero apps selected. The default bundle contains th
 3. Reboot normally. Use an installer that supports the F4 app-slot protocol to install the matching font pack first, then SystemInfo and SW Radio. The table uses **zero-based** slots. Check the physical address if the installer numbers them from one, and inspect a slot before overwriting it.
 4. Check the version in SystemInfo, switch languages in Display, and press 0 followed by 3 Mod to test FM and shortwave. APRS ships in the main firmware and opens with a short press of 2 on the home screen.
 
-**Verification scope.** A development unit received shortwave and FM broadcasts and exchanged two-way voice at 438.800 MHz without subtones with an F4 v7 UV-K1. The v1.0.0 bilingual build was installed on the K10. All three app slots and the font slot passed byte-for-byte readback, and factory calibration matched the original backup. Software loopback and ARM emulation covered APRS frames, manual coordinates and the background timer. Over-the-air APRS, phone-based BLE programming and instrumented RF measurements still need hardware acceptance.
+**Verification scope.** A development unit received shortwave and FM broadcasts and exchanged two-way voice at 438.800 MHz without subtones with an F4 v7 UV-K1. The v1.0.0 bilingual build was installed on the K10. All three app slots and the font slot passed byte-for-byte readback, and factory calibration matched the original backup. Software loopback and ARM emulation covered APRS frames, manual coordinates and the background timer. The v1.0.2 Bluetooth handshake fix was verified on a REDMI K90 running Android 16 and the official Quansheng app 1.2.0. The app connected, completed a channel read and opened the channel list. Channel writes in the official Android app, over-the-air APRS and instrumented RF measurements still need hardware acceptance.
 
 ## 构建与文件 / Build and files
 

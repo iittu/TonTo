@@ -162,7 +162,14 @@ def check(path):
         r.replies.clear()
         if r.call("UART_IsCommandAvailable",2): r.call("UART_HandleCommand",2)
         return r.replies
-    assert receive(0x02bc,4,struct.pack("<II",token,0)+bytes(16))
+    # Android's K8 parser requires the 52-byte 0x02BD payload, including the
+    # zero UUID sent by stock firmware and parameter version 0 at offset 18.
+    hello = struct.pack("<II", token, 0) + bytes(16)
+    for declared in (4, 24):
+        reply, = receive(0x02bc, declared, hello)
+        assert len(reply) == 56 and reply[:4] == struct.pack("<HH", 0x02bd, 52)
+        assert reply[4:20].rstrip(b"\0") == b"F4HWN v7.0.0"
+        assert reply[22:24] == bytes(2) and reply[40:56] == bytes(16)
     assert receive(0x02c5,12,body(64,64)+record+bytes(64)) == [struct.pack("<HHI",0x2c6,4,64)]
     assert r.command(0x02c3,body(64,64))[12:] == record
     assert not receive(0x02c5,12,body(64,64)+bytes(2))
